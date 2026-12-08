@@ -1,12 +1,19 @@
 # Start Action
 
 1. Read current-feature.md and verify Goals are populated. If empty, error: "Run /feature load first".
-2. Check `git status`. If there are uncommitted changes unrelated to this feature, tell the user and ask before continuing.
-3. Set Status to "In Progress".
-4. Create and checkout the feature branch from `main`, derived from the H1 heading in kebab-case (e.g. `feature/todo-app`).
-5. List the goals, then implement them one by one:
+2. Check `git status` and the current branch. If there are uncommitted changes unrelated to this feature, or you are not on `main`, tell the user and ask before continuing.
+3. Ask the user how they want to work on this feature (mentor, not shortcut): **Claude implements and explains**, **the user writes and Claude gives hints and reviews**, or a mix per goal. Note the answer under `## Notes`.
+4. Set Status to "In Progress".
+5. Create and checkout the feature branch from `main`, derived from the H1 heading in kebab-case (e.g. `feature/todo-app`).
+6. **Setup**, depending on the category in `## Project`:
+   - **Static**: create `docs/<level>/<project-name>/`. No commands needed beyond serving `docs/` (`npx serve docs`), which ES modules / Web Components require.
+   - **Static + SASS**: create the folder with `scss/`, and start the sass watch command from `## Commands`.
+   - **Build step**: run the scaffold and install commands from `## Commands`, from the folder each one names. Then apply the spec's config (relative base, output folder in `docs/<level>/<project-name>/`) and add its `.gitignore` rules (un-ignore `package.json`, `package-lock.json`, `tsconfig*.json` and other needed JSON; ignore `node_modules/`). Check with `git status` that `node_modules/` does not show up and the JSON files do.
+   - Before every command, say in one line what it does and why (see SKILL.md). If a command fails, stop and explain the error instead of working around it.
+7. List the goals, then work through them one by one:
    - Before each goal, say in 1-3 sentences **how** you will approach it and **why** that approach (and, if relevant, the alternative you did not pick).
-   - Follow the repo conventions in CLAUDE.md: plain HTML/CSS/vanilla JS unless the spec says otherwise, relative asset paths, mobile-first media queries, keep existing file names.
-   - If the user wants to write a goal themselves, give hints and review their code instead of writing it.
-6. For a new challenge, also do the "Add a new challenge" steps from CLAUDE.md (entry in `docs/assets/rawProjectsData.json` and the root `README.md` table).
-7. When all goals are done, suggest running `/feature review`.
+   - Follow the repo conventions in CLAUDE.md and the spec: the spec's tech and its idioms, relative asset paths, mobile-first media queries, keep existing file names.
+   - If the user writes a goal themselves, give hints and review their code instead of writing it.
+   - For build-step projects, as soon as the project renders something (after the setup goals), run the [build action](build.md) once, so a first navigable version and the showcase card exist early. Do not rebuild after every goal.
+8. When all goals are done, run the [build action](build.md): it builds the deployable version into `docs/<level>/<project-name>/`, adds or updates the card in `docs/assets/rawProjectsData.json` (which the showcase `docs/index.html` renders) and the `README.md` row, and checks the project loads from its sub-path. `start` is not finished until this succeeds.
+9. Tell the user how to navigate it (from the build report), then suggest running `/feature review`.

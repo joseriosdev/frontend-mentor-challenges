@@ -63,9 +63,9 @@ npx sass scss/main.scss docs/assets/main.min.css --style=compressed --no-source-
 ### Spec a new challenge
 Use the `/create-spec` skill ([.claude/skills/create-spec/SKILL.md](skills/create-spec/SKILL.md)):
 ```
-/create-spec <tech> <images-folder> <style-guide.md> <description>
+/create-spec <tech> <starter-folder> [extra notes]
 ```
-It writes `.claude/specs/<level>_<project_name>.md` (snake_case), with mandatory mobile-first media queries. When a spec exists for a challenge, follow it while building.
+It writes `.claude/specs/<level>_<project_name>.md` (snake_case), with mandatory mobile-first media queries and a commands section (each command with what it does) for the chosen tech. When a spec exists for a challenge, follow it while building.
 
 ### Add a new challenge
 1. Create `docs/<level>/<project-name>/` with an `index.html` and its CSS/JS.
@@ -93,8 +93,9 @@ It writes `.claude/specs/<level>_<project_name>.md` (snake_case), with mandatory
 Use the `/feature` skill ([.claude/skills/feature/SKILL.md](skills/feature/SKILL.md)) to track the current challenge in `.claude/context/current-feature.md`:
 ```
 /feature load <spec-name>   # e.g. a file from .claude/specs/
-/feature start | review | explain | complete
+/feature start | build | review | explain | complete
 ```
+`build` writes the deployable version to `docs/<level>/<project-name>/` (running the build or SASS compile when the tech needs one), adds or updates the showcase card in `rawProjectsData.json` and the README row, and checks the page loads from its sub-path. `start` runs it at the end.
 `explain` gives an educational walkthrough: flow, code, concepts, patterns and principles.
 
 ## Git

@@ -6,11 +6,17 @@ Not Started
 
 ## Project
 
-<!-- <level>/<project-folder> under docs/, or "main app" for the showcase page -->
+<!-- Deploy folder: docs/<level>/<project-name>/ (or "main app" for the showcase page) -->
+<!-- Source folder: same as deploy for static projects, apps/<project-name>/ for build-step projects -->
+<!-- Tech: <tech> · Category: Static | Static + SASS | Build step -->
 
 ## Goals
 
 <!-- Bullet points of what success looks like -->
+
+## Commands
+
+<!-- From the spec's Commands section: command, folder to run it from, what it does -->
 
 ## Notes
 

@@ -1,0 +1,34 @@
+# Build Action
+
+Produces a **deployable, navigable version** of the current feature in `docs/` and registers it on the showcase page, so the user can open it from `docs/index.html` (served locally or on Netlify) right away.
+
+`docs/` is deployed as-is with no build on the server, so whatever this action writes to `docs/` is exactly what goes live after a push.
+
+Safe to run any number of times: every step either regenerates output or updates in place, never duplicates.
+
+## Steps
+
+1. Read current-feature.md: deploy folder, source folder, tech, category and `## Commands`. If `## Project` is empty, error: "Run /feature load first".
+
+2. **Build the project**, depending on the category. Before every command, say in one line what it does and why (see SKILL.md). If a command fails, stop and explain the error; don't touch the showcase.
+   - **Static**: nothing to compile. Check that `docs/<level>/<project-name>/index.html` exists.
+   - **Static + SASS**: run the final compile command from `## Commands` (`--style=compressed --no-source-map`), from the project folder. Check that `index.html` links the compiled `.css` file, not the `.scss`.
+   - **Build step**: from `apps/<project-name>/`, run `npm install` if `node_modules/` is missing, then the build command from `## Commands` (`npm run build`, or `npx ng build --base-href ./` for Angular). Check that the output landed directly in `docs/<level>/<project-name>/` (not in a `dist/` or `browser/` subfolder) and contains an `index.html`.
+   - **main app** (showcase page feature): compile the showcase styles with the SASS command from CLAUDE.md (`npx sass scss/main.scss docs/assets/main.min.css --style=compressed --no-source-map`) and skip step 3.
+
+3. **Register the project on the showcase.** The showcase page `docs/index.html` has no project markup of its own: `docs/assets/script.js` renders the cards from `docs/assets/rawProjectsData.json`. So:
+   - In `rawProjectsData.json`, find the object whose `level` matches and look for an entry whose `url` is `./<level>/<project-name>/`. If it exists, update it; otherwise append it to that level's `projects` array. Use the entry from the spec's "Showcase entry" section (`url`, `img`, `name`, `title`, `subtitle`). If the spec has no preview `img` URL, ask the user for it (Frontend Mentor's preview image URL) instead of inventing one.
+   - Keep values free of unescaped HTML (the grid uses `innerHTML`), and check the file still parses as JSON afterwards (e.g. `node -e "JSON.parse(require('fs').readFileSync('docs/assets/rawProjectsData.json','utf8'))"`).
+   - Check that `docs/index.html` has a radio tab for the level (`id="<level>"`). All five levels exist today; if one is ever missing, tell the user instead of editing the page.
+   - In the root `README.md`, add or update the project's row in its level's table (`[Code](<source folder>/) · [Live](https://front-challenges-jdr.netlify.app/<level>/<project-name>/)`), replacing "Coming soon" for that level if it was there.
+
+4. **Verify it is navigable**, the way Netlify serves it:
+   - Check the built `index.html` and its CSS/JS use **relative** asset paths (`./` or no leading slash). An absolute `/assets/...` path works in the dev server but breaks under `/<level>/<project-name>/`. If you find one, it usually means the relative base config is missing (`base: './'` in Vite, `--base-href ./` in Angular): fix the config and rebuild, explaining why.
+   - Serve `docs/` (`npx serve docs`, in the background) and request `/`, `/assets/rawProjectsData.json` and `/<level>/<project-name>/`, plus one CSS and one JS file referenced by the project's `index.html`. All must return 200. Stop the server afterwards.
+
+5. **Report**:
+   - What was built and where (deploy folder), and which files changed in `docs/assets/` and `README.md`.
+   - How to navigate it: `npx serve docs` (repo root), then open `http://localhost:3000/` → the `<level>` tab → the card, or directly `http://localhost:3000/<level>/<project-name>/`. Live URL after pushing `main`: `https://front-challenges-jdr.netlify.app/<level>/<project-name>/`.
+   - For build-step projects, remind the user that the build output is a snapshot: after changing the source, run `/feature build` again (or `npm run build`) so `docs/` stays in sync.
+
+Do not commit here; `complete` commits the source, the build output and the showcase changes together.

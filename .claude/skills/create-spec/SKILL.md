@@ -1,80 +1,168 @@
 ---
 name: create-spec
-description: Generate an implementation spec for a new Frontend Mentor challenge and save it to .claude/specs/<level>_<project_name>.md. Use when the user wants to plan or spec a new challenge before building it, giving the frontend tech, a folder of design images, a style-guide.md and the app description.
-argument-hint: <tech> <images-folder> <style-guide.md> <description>
+description: Generate an implementation spec for a new Frontend Mentor challenge and save it to .claude/specs/<level>_<project_name>.md. Use when the user wants to plan or spec a new challenge before building it, giving the frontend tech (HTML/CSS/JS, Web Components, SASS, React, Vue, Svelte, SolidJS, Angular...) and the challenge starter folder (design images, style-guide.md, README brief).
+argument-hint: <tech> <starter-folder> [extra notes]
 ---
 
 # Create a challenge spec
 
 Produce a written spec for one Frontend Mentor challenge. The spec is the plan a developer (the user, or Claude in a later session) follows to build the project in this repo. **Do not write any implementation code** in this skill: only the spec file.
 
+Each challenge is an independent project and may use a different tech. The spec must make the chosen tech concrete: where the source lives, how it is built, and **every command needed, each with a one-line explanation of what it does**.
+
 ## Inputs
 
 Arguments given: `$ARGUMENTS`
 
-Expect four parameters, in this order:
+Expect these parameters, in this order:
 
-1. **Frontend tech**: e.g. `HTML CSS JS`, `Web Components`, `React`, `Vue`, `Svelte`, `SolidJS`, `Angular`, `SASS`.
-2. **Starter folder**: local path to starter folder with the challenge resources to extract: images (usually the Frontend Mentor starter's `design/` and/or `images/` folders). `style-guide.md`. And the app description / brief (text, or a path to the challenge `README.md`).
+1. **Frontend tech** (required): e.g. `HTML CSS JS`, `Web Components`, `SASS`, `React`, `React TS`, `Vue`, `Svelte`, `SolidJS`, `Angular`. Several can be combined (e.g. `React TS SASS`).
+2. **Starter folder** (required): local path to the Frontend Mentor starter (often named `<challenge>-main`). It usually contains:
+   - `design/`: design images (`mobile-design.jpg`, `desktop-design.jpg`, `active-states.jpg`, state variants)
+   - `images/` or `assets/`: icons, svgs, illustrations used by the page
+   - `style-guide.md`: widths, colors, typography
+   - `README.md`: the brief with the user stories
+   - optional data files (`data.json`) and `preview.jpg`
+3. **Extra notes** (optional): anything else the user wants in the spec (constraints, libraries, things to practise).
 
-If any parameter is missing or a path does not exist, ask the user for it with AskUserQuestion before continuing. Don't guess paths.
+If the tech or starter folder is missing, the path does not exist, or the folder lacks `style-guide.md` or design images, ask the user with AskUserQuestion. Don't guess paths. If the tech is ambiguous (e.g. `Svelte`: plain Svelte + Vite or SvelteKit; `React`: JS or TS), pick the simpler option (plain Vite template, TypeScript if the user said TS) and list it under open questions.
 
 ## Steps
 
 ### 1. Read every input
 
 - **Style guide**: read it fully. Extract: layout widths (mobile/desktop), colors (with names and their HSL/HEX values), typography (font families, weights, body size), and any extra notes.
-- **Images**: list the folder recursively. **Open every design image** (`*.jpg`, `*.png`) with the Read tool and study it. Typical files: `mobile-design.jpg`, `desktop-design.jpg`, `active-states.jpg`, `*-preview.jpg`, and state variants like `*-error.jpg`, `*-success.jpg`, `*-dark.jpg`. Note layout, spacing, alignment, component hierarchy, hover/active/focus states and differences between mobile and desktop. Also list the assets (icons, svgs, illustrations, avatars) that the final page will use.
-- **Description**: read it and extract the user stories ("Users should be able to...") and any data/API requirements.
+- **Images**: list the starter folder recursively. **Open every design image** (`*.jpg`, `*.png`) with the Read tool and study it. Note layout, spacing, alignment, component hierarchy, hover/active/focus states and differences between mobile and desktop. Also list the assets (icons, svgs, illustrations, avatars, fonts) that the final page will use.
+- **Brief**: read the starter `README.md` (and the extra notes). Extract the user stories ("Users should be able to...") and any data/API requirements. Read any data file (`data.json`) to know its shape.
 
-### 2. Work out level and project name
+### 2. Work out level, names and locations
 
-- **Level**: one of `newbie`, `junior`, `intermediate`, `advanced`, `guru`. Infer it if the description, the images path (e.g. `docs/junior/...`) or the arguments say it. If it can't be inferred with confidence, **ask the user**.
-- **Project name**: take it from the challenge title in the description, or the starter folder name with a trailing `-main` dropped (e.g. `interactive-rating-component-main` becomes `interactive_rating_component`).
-- Convert both to **snake_case**: lowercase, words separated by `_`, no other symbols.
-- Output file: `.claude/specs/<level>_<project_name>.md` (e.g. `.claude/specs/junior_advice_generator_app.md`). Create `.claude/specs/` if it doesn't exist. If the file already exists, ask before overwriting.
+- **Level**: one of `newbie`, `junior`, `intermediate`, `advanced`, `guru`. Infer it if the brief, the path or the arguments say it. If it can't be inferred with confidence, **ask the user**.
+- **Project name**: take it from the challenge title in the brief, or the starter folder name with a trailing `-main` dropped. Derive both forms:
+  - `snake_case` for the spec file: `interactive_rating_component`
+  - `kebab-case` for folders and URLs: `interactive-rating-component`
+- **Spec file**: `.claude/specs/<level>_<project_name>.md`. Create `.claude/specs/` if it doesn't exist. If the file already exists, ask before overwriting.
+- **Tech category**, which decides source and deploy locations:
+
+| Category | Techs | Source lives in | Deployed folder |
+| --- | --- | --- | --- |
+| Static | HTML CSS JS, Web Components | `docs/<level>/<project-name>/` | same folder |
+| Static + SASS | any static tech with SASS | `.scss` in `docs/<level>/<project-name>/scss/` | compiled `.css` in the same project folder |
+| Build step | React, Vue, Svelte, SolidJS, Angular (any with `package.json`) | `apps/<project-name>/` | build output in `docs/<level>/<project-name>/` |
+
+  `docs/` is served as-is (no build on deploy), so for build-step projects only the **build output** goes into `docs/` and is committed. If the user prefers a separate repo (as with some existing showcase entries), the showcase `url` becomes an absolute URL; mention this option under open questions.
 
 ### 3. Write the spec
 
-Use the template below. Fill every section from the inputs; write `N/A` only when a section truly doesn't apply. Be concrete: real color values, font sizes, measured spacing estimates, exact text content seen in the designs.
+Use the template below. Fill every section from the inputs; write `N/A` only when a section truly doesn't apply. Be concrete: real color values, font sizes, measured spacing estimates, exact text seen in the designs, exact file paths and commands.
+
+**Commands are mandatory in every spec** (section 4). Rules:
+- List every command needed from an empty folder to a deployed build, in the order they are run: scaffold, install, extra dependencies, dev server, SASS compile/watch, lint/type-check, build, preview the build, serve `docs/` to check the showcase.
+- Each command gets a **"Run from"** folder and a **one-line explanation** of what it does and why it is needed.
+- Use cross-platform commands (`npm`/`npx`, no shell-specific syntax). Pin scaffolders to `@latest` and state the Node.js version assumed (current LTS).
+- Use the "Commands by tech" reference below as the starting point and adapt names and paths to the project.
+
+**Build-step projects must also state** (section 3):
+- The config that makes the build work under a sub-path of the showcase site: relative base (`base: './'` in Vite, `--base-href ./` in Angular) and the output folder pointing to `docs/<level>/<project-name>/`.
+- The `.gitignore` rules needed: this repo ignores every `*.json` and only ignores the root `/node_modules`. So list `!apps/<project-name>/package.json`, `!apps/<project-name>/package-lock.json`, `!apps/<project-name>/tsconfig*.json` (and any other JSON the source needs, e.g. `angular.json`, data files), plus `node_modules/`.
+- How static assets are referenced in that tech (`public/` folder vs imported from `src/assets/`).
 
 **Media queries are mandatory in every spec**, even when the design looks the same at all sizes. Always:
 - Build **mobile first**, with the style guide's mobile width (usually `375px`) as the base.
-- Define at least one breakpoint for desktop based on the style guide's desktop width (usually `1440px`). Add tablet (around `768px`) when the layout needs it in between.
+- Use `min-width` queries in `rem`/`em`. The style-guide widths (375px, 1440px) are **design canvas sizes, not breakpoints**: put the desktop breakpoint where the desktop layout starts to fit (usually `64rem` / 1024px, sometimes `56.25rem`/900px), and check the layout still holds at 1440px and above (max-width container).
+- Add a tablet breakpoint (around `48rem` / 768px) when the layout needs one in between.
 - State, per breakpoint, what changes (grid/flex direction, column count, image swap, font sizes, spacing, hidden/shown elements).
-- Use `min-width` queries and `rem`/`em` units; list the exact breakpoint values.
+- Say where the media queries live for the tech: one stylesheet for static projects; global stylesheet plus each component's own styles for frameworks (Vue/Svelte `<style>` blocks, Angular component styles, CSS Modules in React).
 
 ### 4. Finish
 
-Tell the user the path of the spec, the level and name you picked, and any assumptions or open questions (things the designs leave unclear).
+Tell the user the path of the spec, the level, names and tech category you picked, and any assumptions or open questions (things the designs leave unclear).
+
+## Commands by tech
+
+Reference for section 4 of the spec. Replace `<project-name>` and `<level>`.
+
+**Static (HTML CSS JS, Web Components)**: no install, no build.
+
+| Command | Run from | What it does |
+| --- | --- | --- |
+| `npx serve docs` | repo root | Serves `docs/` on a local HTTP server. Needed for ES modules / Web Components, which fail when `index.html` is opened via `file://`. |
+| `python -m http.server 8080 -d docs` | repo root | Same as above without Node, on port 8080. |
+
+**SASS (added to a static project)**
+
+| Command | Run from | What it does |
+| --- | --- | --- |
+| `npx sass --watch scss/main.scss css/style.css` | project folder | Recompiles the CSS every time a `.scss` file is saved, while developing. |
+| `npx sass scss/main.scss css/style.css --style=compressed --no-source-map` | project folder | Final minified compile; the `.css` is what `index.html` links to and what gets committed. |
+
+**Vite-based (React, Vue, Svelte, SolidJS)**
+
+| Command | Run from | What it does |
+| --- | --- | --- |
+| `npm create vite@latest <project-name> -- --template <template>` | `apps/` | Scaffolds the project. Templates: `react`, `react-ts`, `vue`, `vue-ts`, `svelte`, `svelte-ts`, `solid`, `solid-ts`. The `--` passes the flag through npm to the scaffolder. |
+| `npm install` | `apps/<project-name>/` | Installs the dependencies listed in `package.json` into `node_modules/`. |
+| `npm install -D sass` | `apps/<project-name>/` | (Only with SASS) lets Vite compile `.scss` imports; no separate sass command needed. |
+| `npm run dev` | `apps/<project-name>/` | Starts the Vite dev server with hot reload, for development. |
+| `npm run lint` / `npx tsc --noEmit` | `apps/<project-name>/` | Checks code style (if the template added ESLint) / checks TypeScript types without emitting files. |
+| `npm run build` | `apps/<project-name>/` | Production build into `outDir` (`../../docs/<level>/<project-name>`), minified and with hashed file names. |
+| `npm run preview` | `apps/<project-name>/` | Serves the production build locally to check it before committing. |
+
+Required `vite.config` options: `base: './'` (relative asset URLs, so it works under `/<level>/<project-name>/`), `build.outDir: '../../docs/<level>/<project-name>'`, `build.emptyOutDir: true` (Vite will not clear a folder outside its root without it).
+
+**Angular**
+
+| Command | Run from | What it does |
+| --- | --- | --- |
+| `npx @angular/cli@latest new <project-name> --style=css --ssr=false --skip-git` | `apps/` | Scaffolds the app (use `--style=scss` for SASS). `--ssr=false` because the showcase is static hosting; `--skip-git` because it lives inside this repo. |
+| `npm install` | `apps/<project-name>/` | Installs dependencies (the CLI usually does this already). |
+| `npx ng generate component <name>` | `apps/<project-name>/` | Creates a component folder with its `.ts`, `.html` and `.css` files. |
+| `npm start` | `apps/<project-name>/` | Runs `ng serve`: dev server with live reload on port 4200. |
+| `npx ng build --base-href ./` | `apps/<project-name>/` | Production build with a relative base href so it works under a sub-path. |
+
+Required `angular.json` change: `"outputPath": { "base": "../../docs/<level>/<project-name>", "browser": "" }`, so the files land directly in the deploy folder instead of `dist/<project-name>/browser`.
+
+**Always, for every tech** (final check of the showcase):
+
+| Command | Run from | What it does |
+| --- | --- | --- |
+| `npx serve docs` | repo root | Serves the whole showcase so you can open the card and check the deployed project works from its sub-path, as on Netlify. |
 
 ## Spec template
 
 ````markdown
 # <level>_<project_name>
 
-> Frontend Mentor challenge · Level: **<Level>** · Tech: **<tech>**
+> Frontend Mentor challenge · Level: **<Level>** · Tech: **<tech>** · Category: **<Static | Static + SASS | Build step>**
 
 ## 1. Overview
 One paragraph: what the app is and what it does.
 
 ## 2. User stories
 - [ ] Users should be able to ...
-(Copy from the description; add implied ones such as "see hover states for all interactive elements" and "view the optimal layout depending on their device's screen size".)
+(Copy from the brief; add implied ones such as "see hover states for all interactive elements" and "view the optimal layout depending on their device's screen size".)
 
 ## 3. Tech stack & project setup
-- Tech: <tech>, and how it is used here.
-- Location in repo: `docs/<level>/<kebab-case-project-name>/`
-- File structure:
+- **Tech:** <tech>, versions, and how it is used here (state management, styling approach, libraries; prefer none unless needed).
+- **Source location:** `docs/<level>/<project-name>/` (static) or `apps/<project-name>/` (build step)
+- **Deploy location:** `docs/<level>/<project-name>/`
+- **File structure** (source), with a short comment per important file:
   ```
-  docs/<level>/<project-name>/
-  ├── index.html
+  <source folder>/
   ├── ...
-  └── images/
   ```
-- Build/run notes (no bundler for plain HTML/CSS/JS; for a framework, say how it is built and that the build output goes in the folder above, or that it lives in a separate repo and is linked by URL).
+- **Config** (build step only): relative base and output folder (see the skill reference), and any other config the tech needs.
+- **Assets:** where static files go for this tech (`images/` next to `index.html`, Vite `public/`, imported from `src/assets/`, Angular `public/`).
+- **.gitignore rules** (build step only): the exact lines to add.
 
-## 4. Design tokens (from style-guide.md)
+## 4. Commands
+Node.js <version> (LTS) assumed. In the order they are run:
+
+| # | Command | Run from | What it does |
+| --- | --- | --- | --- |
+| 1 | `...` | `...` | ... |
+
+## 5. Design tokens (from style-guide.md)
 ### Colors
 | Token (CSS variable) | Value | Usage |
 | --- | --- | --- |
@@ -83,44 +171,44 @@ One paragraph: what the app is and what it does.
 ### Typography
 | Token | Value |
 | --- | --- |
-| Font family | ... (Google Fonts link) |
+| Font family | ... (Google Fonts link or local font files) |
 | Weights | ... |
 | Base size | ... |
 
 ### Spacing & radius
 Estimated scale taken from the designs (e.g. 0.5rem, 1rem, 1.5rem, 2rem), border radii and shadows.
 
-## 5. Layout & responsive behavior (media queries)
-Mobile first.
+## 6. Layout & responsive behavior (media queries)
+Mobile first. Media queries live in: <global stylesheet / component styles>.
 
 | Breakpoint | Query | Layout |
 | --- | --- | --- |
 | Mobile (base) | none, `375px` design | ... |
 | Tablet | `@media (min-width: 48rem)` | ... |
-| Desktop | `@media (min-width: 90rem)` or chosen value | ... |
+| Desktop | `@media (min-width: 64rem)` (or chosen value), checked against the `1440px` design | ... |
 
-Detail what changes at each breakpoint: direction, columns, image swaps (`<picture>`/`srcset`), typography scale, spacing, visibility.
+Detail what changes at each breakpoint: direction, columns, image swaps (`<picture>`/`srcset`), typography scale, spacing, visibility, max-width of the main container.
 
-## 6. Components
+## 7. Components
 For each component (top to bottom of the page):
 ### <Component name>
 - **Purpose**
-- **Structure**: semantic HTML elements
+- **Structure**: semantic HTML elements; for frameworks also the component file, its props/inputs, events/outputs and local state
 - **Content**: exact text, images/icons used
 - **States**: default / hover / focus-visible / active / disabled / error / success
 - **Responsive notes**
 
-## 7. Behavior & logic
-Interactivity, form validation rules and messages, state handling, data flow, API endpoints (URL, method, response shape, loading and error handling), persistence (localStorage etc.).
+## 8. Behavior & logic
+Interactivity, form validation rules and messages, state handling (in the idiom of the tech: DOM + module state, React hooks/reducer, Vue refs, Svelte runes/stores, Angular signals/services), data flow, API endpoints (URL, method, response shape, loading and error handling), persistence (localStorage etc.).
 
-## 8. Assets
-| File | Used in | Notes |
-| --- | --- | --- |
+## 9. Assets
+| File | Location in source | Used in | Notes |
+| --- | --- | --- | --- |
 
-## 9. Accessibility
+## 10. Accessibility
 Landmarks, heading order, alt text, labels for inputs, keyboard navigation, focus styles, color contrast, `aria-*` where needed, reduced motion.
 
-## 10. Showcase entry
+## 11. Showcase entry
 Entry to add to `docs/assets/rawProjectsData.json` under level `<level>`:
 ```json
 {
@@ -133,14 +221,17 @@ Entry to add to `docs/assets/rawProjectsData.json` under level `<level>`:
 ```
 And a matching row in the root `README.md` project table.
 
-## 11. Acceptance criteria
+## 12. Acceptance criteria
 - [ ] Matches the mobile design at 375px and the desktop design at 1440px
-- [ ] Layout adapts at every breakpoint in section 5 without horizontal scroll (down to 320px)
+- [ ] Layout adapts at every breakpoint in section 6 without horizontal scroll (down to 320px)
 - [ ] All interactive states implemented
 - [ ] All user stories in section 2 work
 - [ ] Accessible: keyboard operable, visible focus, valid semantic HTML
+- [ ] Every command in section 4 runs without errors (build step: build has no errors or type errors)
+- [ ] Works when served with `npx serve docs` from its sub-path `/<level>/<project-name>/` (no broken asset paths)
+- [ ] Only source and deploy files are committed (no `node_modules/`); needed JSON files are un-ignored
 - [ ] Showcase JSON and README updated
 
-## 12. Open questions / assumptions
-Anything the designs or description leave unclear.
+## 13. Open questions / assumptions
+Anything the designs or brief leave unclear, and any tech choice made on the user's behalf.
 ````
