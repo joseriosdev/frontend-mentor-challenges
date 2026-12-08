@@ -1,3 +1,97 @@
-# Challenge Resolved From [Frontend Mentor](https://www.frontendmentor.io/challenges)
-Here I use a set of different tools, helps me to explore.
+# Frontend Mentor Challenges
 
+A collection of my solutions to [Frontend Mentor](https://www.frontendmentor.io/challenges) challenges, from **Newbie** to **Guru**, including solo work and team collaborations.
+
+**🔗 Live showcase: [front-challenges-jdr.netlify.app](https://front-challenges-jdr.netlify.app/)**
+
+> AI is used as a mentor, not a shortcut. This repo is my playground for mastering frontend fundamentals and architecture through intentional practice, trying a different tool or approach in each challenge.
+
+---
+
+## Projects
+
+### 🟦 Newbie
+
+| Project | Stack | Links |
+| --- | --- | --- |
+| Interactive Rating | HTML · CSS · JS | [Code](docs/newbie/interactive-rating/) · [Live](https://front-challenges-jdr.netlify.app/newbie/interactive-rating/) |
+| FAQ Component | React | [Live](https://joseriosdev.github.io/faq-cmp-frontendMentor/) *(separate repo)* |
+| Social Proof Section | HTML · CSS | [Code](docs/newbie/social-proof-section/) · [Live](https://front-challenges-jdr.netlify.app/newbie/social-proof-section/) |
+| Article Preview Component | HTML · CSS · JS | [Code](docs/newbie/article-preview-component/) · [Live](https://front-challenges-jdr.netlify.app/newbie/article-preview-component/) |
+| Four Card Feature | HTML · CSS | [Code](docs/newbie/four-cards/) · [Live](https://front-challenges-jdr.netlify.app/newbie/four-cards/) |
+| Ping Coming Soon | HTML · CSS · JS | [Code](docs/newbie/ping-coming-soom/) · [Live](https://front-challenges-jdr.netlify.app/newbie/ping-coming-soom/) |
+| 3 Column Card | HTML · CSS | [Code](docs/newbie/3-col-card/) · [Live](https://front-challenges-jdr.netlify.app/newbie/3-col-card/) |
+| Profile Card | HTML · CSS | [Code](docs/newbie/profile-card-component/) · [Live](https://front-challenges-jdr.netlify.app/newbie/profile-card-component/) |
+| Single Price | HTML · CSS | [Code](docs/newbie/single-price/) · [Live](https://front-challenges-jdr.netlify.app/newbie/single-price/) |
+
+### 🟩 Junior
+
+| Project | Stack | Links |
+| --- | --- | --- |
+| Crowdfunding Product Page | Web Components · JS modules | [Code](docs/junior/crowdfunding/) · [Live](https://front-challenges-jdr.netlify.app/junior/crowdfunding/) *(collaborative)* |
+| Advice Generator | HTML · CSS · JS · API | [Code](docs/junior/advice-generator/) · [Live](https://front-challenges-jdr.netlify.app/junior/advice-generator/) |
+| Blogr Landing Page | HTML · CSS · JS | [Live](https://brownny87.github.io/blogr-landing-page-main/) *(collaborative, separate repo)* |
+| Testimonials Grid Section | HTML · CSS | [Code](docs/junior/testimonials-grid-section-main/) · [Live](https://front-challenges-jdr.netlify.app/junior/testimonials-grid-section-main/) |
+
+### 🟨 Intermediate
+
+| Project | Stack | Links |
+| --- | --- | --- |
+| Todo App | HTML · CSS · JS | [Code](docs/intermediate/to-do-app/) · [Live](https://front-challenges-jdr.netlify.app/intermediate/to-do-app/) |
+
+### 🟧 Advanced · 🟥 Guru
+
+Coming soon 🧰
+
+---
+
+## Repository structure
+
+```
+docs/                        # Deployed site root
+├── index.html               # Showcase page
+├── assets/
+│   ├── rawProjectsData.json # Cards shown on the showcase
+│   ├── script.js            # Renders the cards per level
+│   └── main.min.css         # Compiled from /scss
+├── newbie/
+├── junior/
+└── intermediate/
+scss/                        # Showcase page styles (SASS)
+```
+
+Every challenge is a self-contained static project with its own `index.html`, CSS and JS: no shared code, no build step.
+
+## Running locally
+
+Serve the `docs/` folder with any static server:
+
+```bash
+npx serve docs
+# or
+python -m http.server 8080 -d docs
+```
+
+Then open http://localhost:8080 (or the port shown). Some projects use ES modules, so opening files directly with `file://` won't work.
+
+To recompile the showcase styles after editing `scss/`:
+
+```bash
+npx sass scss/main.scss docs/assets/main.min.css --style=compressed --no-source-map
+```
+
+## Adding a new challenge
+
+1. Create `docs/<level>/<project-name>/` with the solution.
+2. Add an entry under the matching level in `docs/assets/rawProjectsData.json`.
+3. Add a row to the table above.
+
+## Connect
+
+- Portfolio: [joseriosdev.github.io](https://joseriosdev.github.io/)
+- Twitter/X: [@joseriosdev](https://twitter.com/joseriosdev)
+- Frontend Mentor: [frontendmentor.io](https://www.frontendmentor.io/)
+
+---
+
+<p align="center"><em>All Glory to Jesus Christ my All.</em></p>

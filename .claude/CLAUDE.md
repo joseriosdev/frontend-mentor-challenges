@@ -1,0 +1,105 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository.
+
+## What this repo is
+
+A monorepo of solutions to [Frontend Mentor](https://www.frontendmentor.io/challenges) challenges, plus a showcase page that links to all of them.
+
+- Live site: https://front-challenges-jdr.netlify.app/ (served from `docs/`)
+- Each challenge is an **independent, self-contained static project**. Projects share no code, build or dependencies.
+- The owner uses AI as a **mentor, not a shortcut**. When asked to help with a challenge, explain the reasoning, suggest approaches and review code. Do not silently write whole solutions unless explicitly asked.
+
+## Layout
+
+```
+docs/                     # Deploy root (Netlify / GitHub Pages)
+├── index.html            # Showcase page (tabs per difficulty level)
+├── assets/
+│   ├── script.js         # Fetches rawProjectsData.json and renders the cards grid
+│   ├── rawProjectsData.json  # Source of truth for the showcase cards
+│   ├── main.min.css      # COMPILED from /scss, do not edit by hand
+│   └── bg-tile.gif, favicon.png, site-preview.png
+├── newbie/<project>/
+├── junior/<project>/
+├── intermediate/<project>/
+├── advanced/             # (not created yet)
+└── guru/                 # (not created yet)
+scss/                     # Sources for the showcase page only
+├── main.scss             # imports _variables, _media
+├── _variables.scss       # level colors, fonts
+└── _media.scss           # breakpoints: 900px, 600px
+```
+
+Folders under `docs/<level>/` match the Frontend Mentor difficulty levels: `newbie`, `junior`, `intermediate`, `advanced`, `guru`.
+
+## Tech and conventions
+
+- Plain HTML, CSS and vanilla JavaScript. No bundler, no `package.json`, no framework in this repo.
+  - Some showcase entries (e.g. the React FAQ component, Blogr landing page) live in **other repos** and are linked by absolute URL.
+- Each project folder has its own `index.html` and its own CSS/JS files. File names vary per project (`style.css`, `css.css`, `styles.css`...). Keep the existing names; don't rename for consistency unless asked.
+- Asset paths inside a project are **relative** to that project's folder.
+- Some projects use ES modules (`type="module"`, e.g. `junior/crowdfunding`) or Web Components (`Cmp_*.js` with `customElements.define`). ES modules need an HTTP server; opening `index.html` via `file://` will fail.
+- Folder name `newbie/ping-coming-soom` is a known typo. It is referenced by URL in `rawProjectsData.json`, so renaming it means updating that entry too.
+
+## Common tasks
+
+### Run locally
+Serve `docs/` with any static server, for example:
+```bash
+npx serve docs
+# or
+python -m http.server 8080 -d docs
+```
+VS Code Live Server also works (open `docs/index.html`).
+
+### Edit the showcase page styles
+Edit `scss/*.scss`, then recompile to the minified file:
+```bash
+npx sass scss/main.scss docs/assets/main.min.css --style=compressed --no-source-map
+```
+`main.scss` references `./bg-tile.gif` relative to the **output** CSS location (`docs/assets/`).
+
+### Spec a new challenge
+Use the `/create-spec` skill ([.claude/skills/create-spec/SKILL.md](skills/create-spec/SKILL.md)):
+```
+/create-spec <tech> <images-folder> <style-guide.md> <description>
+```
+It writes `.claude/specs/<level>_<project_name>.md` (snake_case), with mandatory mobile-first media queries. When a spec exists for a challenge, follow it while building.
+
+### Add a new challenge
+1. Create `docs/<level>/<project-name>/` with an `index.html` and its CSS/JS.
+2. Add an entry to the matching `level` in `docs/assets/rawProjectsData.json`:
+   ```json
+   {
+     "url": "./<level>/<project-name>/",
+     "img": "<preview image URL from Frontend Mentor>",
+     "name": "Project Name",
+     "title": "HTML - CSS - JS",
+     "subtitle": ""
+   }
+   ```
+   - `title` = tech stack shown on the card; `subtitle` = optional tag such as `Collaborative`.
+   - External projects use an absolute `url`.
+3. Add the project to the table in the root `README.md`.
+
+## Gotchas
+
+- `.gitignore` ignores **all** `*.json` files except `docs/assets/rawProjectsData.json`. Any new JSON file (including `.claude/settings.json`) must be explicitly un-ignored with a `!path` rule to be committed.
+- `docs/assets/main.min.css` is generated; changes made only there will be lost on the next SCSS compile.
+- The showcase grid is rendered with `innerHTML` from the JSON file; keep JSON values free of unescaped HTML.
+
+### Feature workflow
+Use the `/feature` skill ([.claude/skills/feature/SKILL.md](skills/feature/SKILL.md)) to track the current challenge in `.claude/context/current-feature.md`:
+```
+/feature load <spec-name>   # e.g. a file from .claude/specs/
+/feature start | review | explain | complete
+```
+`explain` gives an educational walkthrough: flow, code, concepts, patterns and principles.
+
+## Git
+
+- Work on `main` (the `/feature` skill uses a short-lived `feature/<name>` branch and merges it back into `main`); commit messages are short and prefixed with the project they touch, e.g.:
+  - `todo app: fixing couple of issues`
+  - `crowdfunding: added db.js ...`
+  - `main app: ...` for the showcase page (`docs/index.html`, `docs/assets/`, `scss/`)
