@@ -1,6 +1,7 @@
 # junior_typing_speed_test
 
-> Frontend Mentor challenge · Level: **Junior** · Tech: **React + TypeScript**
+> Frontend Mentor challenge · Level: **Junior** · Tech: **React + TypeScript** · Category: **Build step**
+> Starter: `C:\Users\Jose.Rios\Documents\OWN\mentor_io_challenges\JR_typing-speed-test-main\typing-speed-test-main`
 
 ## 1. Overview
 A typing speed test. The user picks a difficulty (Easy / Medium / Hard) and a mode (Timed 60s countdown, or Passage with a count-up timer). A random passage from `data.json` is shown blurred behind a "Start Typing Test" button. Once started, every typed character is marked correct (green) or wrong (red, underlined) against the passage, with a cursor on the next character. WPM, accuracy and time update live. When the test ends, a results screen shows WPM, accuracy and correct/incorrect character counts, with one of three headlines: first test ("Baseline Established!"), new personal best ("High Score Smashed!" with confetti) or a normal finish ("Test Complete!"). The personal best is kept in `localStorage`.
@@ -29,17 +30,18 @@ A typing speed test. The user picks a difficulty (Easy / Medium / Hard) and a mo
 - [ ] Operate everything with the keyboard
 
 ## 3. Tech stack & project setup
-- **Tech:** React 18+ with TypeScript, built with **Vite** (`react-ts` template). Function components and hooks only. Plain CSS (one global stylesheet with custom properties, plus CSS Modules or BEM-named files per component; pick one and stay consistent). No UI library, no state library: `useReducer` is enough.
-- **Why a build step here:** this repo has no bundler, and `docs/` is served as-is. So the React **source** lives outside `docs/`, and only the **build output** is committed into `docs/`.
-- **Source location:** `apps/typing-speed-test/` (new top-level folder; see open questions)
-- **Deploy location (build output):** `docs/junior/typing-speed-test/`
+- **Tech:** React 18+ with TypeScript, built with **Vite** (`react-ts` template). Function components and hooks only. Plain CSS: one global stylesheet with custom properties, plus **CSS Modules** (`Component.module.css`) per component (decided). No UI library, no state library: `useReducer` is enough.
+- **Why a build step here:** `docs/` is served as-is (Netlify runs no build), so the built files must be committed. Source and build output can't share a folder (the build would overwrite the dev `index.html`), so the build goes into `dist/`.
+- **Source location:** `docs/junior/typing-speed-test/` (decided)
+- **Deploy location (build output):** `docs/junior/typing-speed-test/dist/`, live at `/junior/typing-speed-test/dist/`
 - **Source file structure:**
   ```
-  apps/typing-speed-test/
+  docs/junior/typing-speed-test/
   ├── index.html
   ├── package.json
   ├── tsconfig.json / tsconfig.app.json / tsconfig.node.json
-  ├── vite.config.ts            # base: './', build.outDir: '../../docs/junior/typing-speed-test', emptyOutDir: true
+  ├── vite.config.ts            # base: './', default build.outDir 'dist'
+  ├── dist/                     # build output (committed)
   ├── public/
   │   └── favicon-32x32.png
   └── src/
@@ -67,19 +69,29 @@ A typing speed test. The user picks a difficulty (Easy / Medium / Hard) and a mo
           ├── fonts.css         # @font-face for local Sora
           └── global.css        # tokens, reset, base
   ```
-- **Build/run:**
-  - Dev: `cd apps/typing-speed-test && npm install && npm run dev`
-  - Build: `npm run build` (runs `tsc -b && vite build`), output goes to `docs/junior/typing-speed-test/`. Commit that output.
-  - `base: './'` is required so asset URLs are relative and work under `/junior/typing-speed-test/` on Netlify.
-- **.gitignore gotcha:** the repo ignores all `*.json`. Add un-ignore rules, e.g.:
+- **Commands** (Node.js 20+ LTS assumed):
+
+  | # | Command | Run from | What it does |
+  | --- | --- | --- | --- |
+  | 1 | `npm create vite@latest typing-speed-test -- --template react-ts` | `docs/junior/` | Scaffolds the React + TS project. Then delete its `.gitignore` (it ignores `dist`) and the demo files (`public/vite.svg`, `src/assets/react.svg`, demo CSS, counter). |
+  | 2 | `npm install` | `docs/junior/typing-speed-test/` | Installs dependencies into `node_modules/` (git-ignored). |
+  | 3 | `npm run dev` | `docs/junior/typing-speed-test/` | Vite dev server with hot reload. |
+  | 4 | `npm run lint` / `npx tsc -b` | `docs/junior/typing-speed-test/` | ESLint / TypeScript type check. |
+  | 5 | `npm run build` | `docs/junior/typing-speed-test/` | `tsc -b && vite build`: production bundle into `dist/`. Commit it. |
+  | 6 | `npm run preview` | `docs/junior/typing-speed-test/` | Serves `dist/` locally to check the build. |
+  | 7 | `npx serve docs` | repo root | Serves the showcase; open `/junior/typing-speed-test/dist/`. |
+  | 8 | `git check-ignore -v --no-index <path>` | repo root | Shows which `.gitignore` rule decides a path (`!` = committed). |
+
+  `base: './'` is required so asset URLs are relative and work under `/junior/typing-speed-test/dist/` on Netlify.
+- **.gitignore** (already added to the root `.gitignore`):
   ```
-  !apps/typing-speed-test/package.json
-  !apps/typing-speed-test/package-lock.json
-  !apps/typing-speed-test/tsconfig*.json
-  !apps/typing-speed-test/src/data/passages.json
+  !docs/junior/typing-speed-test/package.json
+  !docs/junior/typing-speed-test/package-lock.json
+  !docs/junior/typing-speed-test/tsconfig*.json
+  !docs/junior/typing-speed-test/src/data/passages.json
   ```
-  Also ignore `apps/**/node_modules/`.
-  If `data.json` is imported in TS (`resolveJsonModule`), it is bundled into the JS output, so no JSON file needs to ship in `docs/`.
+  `node_modules/` is ignored at any depth.
+  If `data.json` is imported in TS (`resolveJsonModule`), it is bundled into the JS output, so no JSON file needs to ship in `dist/`.
 
 ## 4. Design tokens (from style-guide.md)
 ### Colors
@@ -316,7 +328,7 @@ Recalculate WPM on each tick (not only on keystrokes) so it reflects idle time.
 Entry to add to `docs/assets/rawProjectsData.json` under level `junior`:
 ```json
 {
-  "url": "./junior/typing-speed-test/",
+  "url": "./junior/typing-speed-test/dist/",
   "img": "<preview image URL from the Frontend Mentor challenge page>",
   "name": "Typing Speed Test",
   "title": "REACT - TS",
@@ -325,9 +337,8 @@ Entry to add to `docs/assets/rawProjectsData.json` under level `junior`:
 ```
 And a matching row in the root `README.md` Junior table:
 ```
-| Typing Speed Test | React · TypeScript | [Code](apps/typing-speed-test/) · [Live](https://front-challenges-jdr.netlify.app/junior/typing-speed-test/) |
+| Typing Speed Test | React · TypeScript | [Code](docs/junior/typing-speed-test/) · [Live](https://front-challenges-jdr.netlify.app/junior/typing-speed-test/dist/) |
 ```
-Also add a short note to `.claude/CLAUDE.md` (Layout / Tech sections) that `apps/` holds framework sources built into `docs/`.
 
 ## 11. Acceptance criteria
 - [ ] Matches the mobile design at 375px and the desktop design at 1440px
@@ -338,12 +349,12 @@ Also add a short note to `.claude/CLAUDE.md` (Layout / Tech sections) that `apps
 - [ ] The three result outcomes appear in the right cases; PB persists after reload
 - [ ] Accessible: keyboard operable (including dropdowns), visible focus, valid semantic HTML
 - [ ] `tsc` passes with `strict: true`, no `any`
-- [ ] Build output in `docs/junior/typing-speed-test/` works when served from `docs/` (relative asset paths)
-- [ ] `.gitignore` un-ignores the needed JSON files; `node_modules` not committed
+- [ ] Build output in `docs/junior/typing-speed-test/dist/` works when served from `docs/` (relative asset paths)
+- [ ] `.gitignore` un-ignores the needed JSON files; `node_modules` not committed; `dist/` committed
 - [ ] Showcase JSON and README updated
 
 ## 12. Open questions / assumptions
-1. **Where the React source lives.** Assumed `apps/typing-speed-test/` in this repo, building into `docs/`. The alternative (like the FAQ component) is a separate repo linked by absolute URL. Confirm before scaffolding.
+1. **Where the React source lives.** Decided: `docs/junior/typing-speed-test/`, building into its `dist/`.
 2. **Timer format in Timed mode:** the design shows `0:60` at start and `0:46` while running. Assumed it shows remaining seconds as `0:SS` with `0:60` at the start (match the design), rather than `1:00`.
 3. **Tablet layout:** not provided (it's in the Pro Figma file). Section 5's 48rem behavior is a best guess.
 4. **Mobile New PB button text:** mobile design says "Go Again", desktop says "Beat This Score". Assumed "Beat This Score" for both first-test and new-PB outcomes, "Go Again" for normal.

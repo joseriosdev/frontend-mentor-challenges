@@ -1,4 +1,10 @@
-/node_modules
+node_modules/
 *.json
 # Do not ignore rawProjectsData.json in the root directory
 !docs/assets/rawProjectsData.json
+
+# typing-speed-test (React + Vite): keep config and source data, build output in dist/ is committed
+!docs/junior/typing-speed-test/package.json
+!docs/junior/typing-speed-test/package-lock.json
+!docs/junior/typing-speed-test/tsconfig*.json
+!docs/junior/typing-speed-test/src/data/passages.json

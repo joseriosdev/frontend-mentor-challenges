@@ -21,7 +21,7 @@ docs/                     # Deploy root (Netlify / GitHub Pages)
 │   ├── main.min.css      # COMPILED from /scss, do not edit by hand
 │   └── bg-tile.gif, favicon.png, site-preview.png
 ├── newbie/<project>/
-├── junior/<project>/
+├── junior/<project>/         # build-step projects: source here, build output in <project>/dist/
 ├── intermediate/<project>/
 ├── advanced/             # (not created yet)
 └── guru/                 # (not created yet)
@@ -35,7 +35,8 @@ Folders under `docs/<level>/` match the Frontend Mentor difficulty levels: `newb
 
 ## Tech and conventions
 
-- Plain HTML, CSS and vanilla JavaScript. No bundler, no `package.json`, no framework in this repo.
+- Most projects are plain HTML, CSS and vanilla JavaScript, with no bundler and no `package.json`.
+  - **Build-step projects** (React, Vue, Svelte, SolidJS, Angular) keep their source in `docs/<level>/<project-name>/` with their own `package.json`, and build into its `dist/` subfolder. Netlify runs no build, so `dist/` is committed, and the showcase card links to `./<level>/<project-name>/dist/`. `node_modules/` is git-ignored. Delete the `.gitignore` the scaffolder creates (it ignores `dist`).
   - Some showcase entries (e.g. the React FAQ component, Blogr landing page) live in **other repos** and are linked by absolute URL.
 - Each project folder has its own `index.html` and its own CSS/JS files. File names vary per project (`style.css`, `css.css`, `styles.css`...). Keep the existing names; don't rename for consistency unless asked.
 - Asset paths inside a project are **relative** to that project's folder.
@@ -85,7 +86,7 @@ It writes `.claude/specs/<level>_<project_name>.md` (snake_case), with mandatory
 
 ## Gotchas
 
-- `.gitignore` ignores **all** `*.json` files except `docs/assets/rawProjectsData.json`. Any new JSON file (including `.claude/settings.json`) must be explicitly un-ignored with a `!path` rule to be committed.
+- `.gitignore` ignores **all** `*.json` files except `docs/assets/rawProjectsData.json`. Any new JSON file (including `.claude/settings.json`, a build-step project's `package.json`, `package-lock.json`, `tsconfig*.json` and data files) must be explicitly un-ignored with a `!path` rule to be committed. `node_modules/` is ignored at any depth. Check a path with `git check-ignore -v --no-index <path>` and read the printed rule (`!` = committed); the exit code is 0 either way.
 - `docs/assets/main.min.css` is generated; changes made only there will be lost on the next SCSS compile.
 - The showcase grid is rendered with `innerHTML` from the JSON file; keep JSON values free of unescaped HTML.
 

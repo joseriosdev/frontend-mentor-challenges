@@ -22,7 +22,7 @@ current-feature.md has these sections:
 
 - `# Current Feature` - H1 heading with feature name when active
 - `## Status` - Not Started | In Progress (`complete` resets it to Not Started and logs the feature in History)
-- `## Project` - deploy folder `docs/<level>/<project-name>/` (or `main app` for the showcase page), source folder (same as deploy for static projects, `apps/<project-name>/` for build-step projects), tech and category
+- `## Project` - source folder `docs/<level>/<project-name>/` (or `main app` for the showcase page), deploy folder (same as source for static projects, `docs/<level>/<project-name>/dist/` for build-step projects), starter folder, tech and category
 - `## Goals` - Bullet points of what success looks like
 - `## Commands` - The commands from the spec (command, folder to run from, what it does); empty for static projects that need none
 - `## Notes` - Additional context, constraints, or details from spec
@@ -36,7 +36,7 @@ Each challenge may use a different tech. The spec (from `/create-spec`) sets one
 | --- | --- | --- | --- |
 | Static | HTML CSS JS, Web Components | `docs/<level>/<project-name>/` | same folder |
 | Static + SASS | static + `.scss` | `scss/` in the project folder | compiled `.css` in the same folder |
-| Build step | React, Vue, Svelte, SolidJS, Angular | `apps/<project-name>/` | build output in `docs/<level>/<project-name>/` |
+| Build step | React, Vue, Svelte, SolidJS, Angular | `docs/<level>/<project-name>/` | build output in `docs/<level>/<project-name>/dist/` (committed; showcase links there) |
 
 Whenever an action runs a command, first say in one line what the command does and why it is needed.
 
