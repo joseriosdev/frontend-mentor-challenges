@@ -105,3 +105,5 @@ Use the `/feature` skill ([.claude/skills/feature/SKILL.md](skills/feature/SKILL
   - `todo app: fixing couple of issues`
   - `crowdfunding: added db.js ...`
   - `main app: ...` for the showcase page (`docs/index.html`, `docs/assets/`, `scss/`)
+
+  > **<very-important>Never include as co-author Claude</very-important>**
