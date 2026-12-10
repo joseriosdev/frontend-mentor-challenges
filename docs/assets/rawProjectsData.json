@@ -72,6 +72,13 @@
         "level": "junior",
         "projects": [
             {
+                "url": "./junior/typing-speed-test/dist/",
+                "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/urgzptajdim2zmd4eume.jpg",
+                "name": "Typing Speed Test",
+                "title": "REACT - TS",
+                "subtitle": ""
+            },
+            {
                 "url": "./junior/crowdfunding/",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/luxbxwbgw9q8cj3i8d7l.jpg",
                 "name": "Crowdfunding",
@@ -97,13 +104,6 @@
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/q_auto,w_700/Challenges/hlfgqwj3chzij3t5erjv.jpg",
                 "name": "Testimonials Grid",
                 "title": "HTML - CSS",
-                "subtitle": ""
-            },
-            {
-                "url": "./junior/typing-speed-test/dist/",
-                "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/urgzptajdim2zmd4eume.jpg",
-                "name": "Typing Speed Test",
-                "title": "REACT - TS",
                 "subtitle": ""
             }
         ]
