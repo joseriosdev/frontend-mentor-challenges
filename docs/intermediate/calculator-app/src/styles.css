@@ -1,1 +1,148 @@
-/* You can add global styles to this file, and also import other style files */
+/* =========================================================================
+   Theme tokens. Components only use these semantic names; the active theme
+   is chosen by <html data-theme="1|2|3"> (ThemeService). Theme 1 is the default.
+   Hover colors are estimated from the active-states designs.
+   ========================================================================= */
+:root,
+:root[data-theme='1'] {
+  color-scheme: dark;
+  --color-bg-main: hsl(222, 26%, 31%);
+  --color-bg-keypad: hsl(223, 31%, 20%);
+  --color-bg-screen: hsl(224, 36%, 15%);
+  --color-text-header: hsl(0, 0%, 100%);
+  --color-text-screen: hsl(0, 0%, 100%);
+
+  --color-key-bg: hsl(0, 0%, 90%);
+  --color-key-shadow: hsl(28, 16%, 65%);
+  --color-key-text: hsl(221, 14%, 31%);
+  --color-key-hover: hsl(0, 0%, 100%);
+
+  --color-accent-bg: hsl(225, 21%, 49%);
+  --color-accent-shadow: hsl(224, 28%, 35%);
+  --color-accent-text: hsl(0, 0%, 100%);
+  --color-accent-hover: hsl(224, 51%, 76%);
+
+  --color-primary-bg: hsl(6, 63%, 50%);
+  --color-primary-shadow: hsl(6, 70%, 34%);
+  --color-primary-text: hsl(0, 0%, 100%);
+  --color-primary-hover: hsl(6, 93%, 67%);
+}
+
+:root[data-theme='2'] {
+  color-scheme: light;
+  --color-bg-main: hsl(0, 0%, 90%);
+  --color-bg-keypad: hsl(0, 5%, 81%);
+  --color-bg-screen: hsl(0, 0%, 93%);
+  --color-text-header: hsl(60, 10%, 19%);
+  --color-text-screen: hsl(60, 10%, 19%);
+
+  --color-key-bg: hsl(0, 0%, 90%);
+  --color-key-shadow: hsl(35, 11%, 61%);
+  --color-key-text: hsl(60, 10%, 19%);
+  --color-key-hover: hsl(0, 0%, 100%);
+
+  --color-accent-bg: hsl(185, 42%, 37%);
+  --color-accent-shadow: hsl(185, 58%, 25%);
+  --color-accent-text: hsl(0, 0%, 100%);
+  --color-accent-hover: hsl(185, 41%, 56%);
+
+  --color-primary-bg: hsl(25, 98%, 40%);
+  --color-primary-shadow: hsl(25, 99%, 27%);
+  --color-primary-text: hsl(0, 0%, 100%);
+  --color-primary-hover: hsl(25, 100%, 61%);
+}
+
+:root[data-theme='3'] {
+  color-scheme: dark;
+  --color-bg-main: hsl(268, 75%, 9%);
+  --color-bg-keypad: hsl(268, 71%, 12%);
+  --color-bg-screen: hsl(268, 71%, 12%);
+  --color-text-header: hsl(52, 100%, 62%);
+  --color-text-screen: hsl(52, 100%, 62%);
+
+  --color-key-bg: hsl(268, 47%, 21%);
+  --color-key-shadow: hsl(290, 70%, 36%);
+  --color-key-text: hsl(52, 100%, 62%);
+  --color-key-hover: hsl(268, 55%, 44%);
+
+  --color-accent-bg: hsl(281, 89%, 26%);
+  --color-accent-shadow: hsl(285, 91%, 52%);
+  --color-accent-text: hsl(0, 0%, 100%);
+  --color-accent-hover: hsl(281, 61%, 44%);
+
+  --color-primary-bg: hsl(176, 100%, 44%);
+  --color-primary-shadow: hsl(177, 92%, 70%);
+  --color-primary-text: hsl(198, 20%, 13%);
+  --color-primary-hover: hsl(177, 100%, 79%);
+}
+
+/* Theme-independent tokens */
+:root {
+  --font-family: 'League Spartan', Arial, sans-serif;
+  --radius-panel: 10px;
+  --radius-key: 5px;
+  --key-edge: 4px; /* height of the 3D bottom edge of every key */
+  --transition-fast: 150ms ease-out;
+}
+
+/* =========================================================================
+   Reset and base
+   ========================================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font-family);
+  font-weight: 700;
+  line-height: 1.2;
+  background-color: var(--color-bg-main);
+  color: var(--color-text-header);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+/* Hidden visually, still read by screen readers and focusable when it's a control */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

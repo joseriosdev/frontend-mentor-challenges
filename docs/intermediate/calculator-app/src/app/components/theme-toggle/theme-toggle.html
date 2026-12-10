@@ -1,0 +1,25 @@
+<fieldset class="toggle">
+  <legend class="visually-hidden">Color theme</legend>
+  <span class="toggle__label" aria-hidden="true">Theme</span>
+
+  <!-- Each label is one column: its number on top and a third of the track below, so both are clickable.
+       The radios are visually hidden but keep native keyboard (arrow keys) and screen reader support. -->
+  <div class="toggle__control" [style.--theme-index]="theme() - 1">
+    @for (n of themes; track n) {
+      <label class="toggle__option">
+        <input
+          class="visually-hidden"
+          type="radio"
+          name="theme"
+          [value]="n"
+          [checked]="theme() === n"
+          (change)="select(n)"
+        />
+        <span class="toggle__number">{{ n }}</span>
+      </label>
+    }
+    <span class="toggle__track" aria-hidden="true">
+      <span class="toggle__thumb"></span>
+    </span>
+  </div>
+</fieldset>
