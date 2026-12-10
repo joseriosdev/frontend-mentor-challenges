@@ -39,14 +39,14 @@
             },
             {
                 "url": "./newbie/ping-coming-soom/",
-                "img": "https://www.frontendmentor.io/_next/image?url=https%3A%2F%2Fres.cloudinary.com%2Fdz209s6jk%2Fimage%2Fupload%2Fq_auto%2Cw_700%2FChallenges%2Fqjiprcu1e19yvujjrflv.jpg&w=640&q=75",
+                "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/i30yb3bo5vfag44bojox.jpg",
                 "name": "Ping Comming Soon",
                 "title": "HTML - CSS - JS",
                 "subtitle": ""
             },
             {
                 "url": "./newbie/3-col-card/",
-                "img": "https://www.frontendmentor.io/_next/image?url=https%3A%2F%2Fres.cloudinary.com%2Fdz209s6jk%2Fimage%2Fupload%2Fv1617293265%2FChallenges%2Fap7h50kkrdq7zclbokox.jpg&w=828&q=75",
+                "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/juir90bwmmvlo86g9paz.jpg",
                 "name": "3 Column Card",
                 "title": "HTML - CSS",
                 "subtitle": ""
@@ -101,7 +101,7 @@
             },
             {
                 "url": "./junior/typing-speed-test/dist/",
-                "img": "./junior/typing-speed-test/preview.jpg",
+                "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/urgzptajdim2zmd4eume.jpg",
                 "name": "Typing Speed Test",
                 "title": "REACT - TS",
                 "subtitle": ""
