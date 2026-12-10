@@ -1,0 +1,12 @@
+<section class="keypad" aria-label="Keypad">
+  @for (key of keys; track key.value) {
+    <button
+      appKey
+      [label]="key.label"
+      [accessibleName]="key.ariaLabel"
+      [variant]="key.variant"
+      [wide]="key.wide ?? false"
+      (pressed)="press(key.value)"
+    ></button>
+  }
+</section>

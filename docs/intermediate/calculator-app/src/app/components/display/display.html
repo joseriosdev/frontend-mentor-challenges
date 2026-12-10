@@ -1,0 +1,9 @@
+<section
+  class="screen"
+  aria-label="Calculator display"
+  [class.screen--long]="isLong()"
+  [class.screen--error]="error()"
+>
+  <p class="screen__expression" aria-hidden="true">{{ expression() }}</p>
+  <output class="screen__value" aria-live="polite" aria-atomic="true">{{ value() }}</output>
+</section>

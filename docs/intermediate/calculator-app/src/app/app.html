@@ -3,6 +3,14 @@
     <h1 class="calculator__title">calc</h1>
     <app-theme-toggle />
   </header>
+
+  <app-display
+    [expression]="store.expressionText()"
+    [value]="store.displayValue()"
+    [error]="store.hasError()"
+  />
+
+  <app-keypad />
 </main>
 
 <footer class="attribution">

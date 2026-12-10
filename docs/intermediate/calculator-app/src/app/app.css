@@ -9,7 +9,7 @@
 .calculator {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.5rem;
   width: 100%;
   max-width: 33.75rem; /* 540px card from the desktop design */
   margin-inline: auto;
@@ -49,7 +49,12 @@
   }
 
   .calculator {
+    gap: 1.5rem;
     margin-block: auto 0;
+  }
+
+  .calculator__header {
+    margin-block-end: 0.5rem; /* 32px between header and screen on desktop */
   }
 
   .attribution {

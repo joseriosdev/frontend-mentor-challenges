@@ -1,0 +1,50 @@
+/* The host IS the <button> (attribute selector), so :host styles the key itself */
+:host {
+  --key-bg: var(--color-key-bg);
+  --key-shadow: var(--color-key-shadow);
+  --key-text: var(--color-key-text);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 4rem;
+  /* the bottom edge is drawn inside the key, so center the label on the face above it */
+  padding: 0.25rem 0 var(--key-edge);
+  border: 0;
+  border-radius: var(--radius-key);
+  background-color: var(--key-bg);
+  box-shadow: inset 0 calc(-1 * var(--key-edge)) 0 var(--key-shadow);
+  color: var(--key-text);
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+:host(.key--accent) {
+  --key-bg: var(--color-accent-bg);
+  --key-shadow: var(--color-accent-shadow);
+  --key-text: var(--color-accent-text);
+  font-size: 1.25rem;
+}
+
+:host(.key--primary) {
+  --key-bg: var(--color-primary-bg);
+  --key-shadow: var(--color-primary-shadow);
+  --key-text: var(--color-primary-text);
+  font-size: 1.25rem;
+}
+
+:host(.key--wide) {
+  grid-column: span 2;
+}
+
+@media (min-width: 48rem) {
+  :host {
+    --radius-key: 10px;
+  }
+
+  :host(.key--accent),
+  :host(.key--primary) {
+    font-size: 1.75rem;
+  }
+}
