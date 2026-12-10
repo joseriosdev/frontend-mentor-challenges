@@ -113,6 +113,13 @@
         "level": "intermediate",
         "projects": [
             {
+                "url": "./intermediate/calculator-app/dist/",
+                "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/kbiajeinu576ltgcclbt.jpg",
+                "name": "Calculator App",
+                "title": "ANGULAR - TS",
+                "subtitle": ""
+            },
+            {
                 "url": "./intermediate/to-do-app/",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/ty4ppudcq94rtgj4rv6p.jpg",
                 "name": "Todo App",

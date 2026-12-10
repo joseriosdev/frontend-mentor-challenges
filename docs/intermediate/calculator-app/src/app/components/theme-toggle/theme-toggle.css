@@ -1,0 +1,76 @@
+:host {
+  --track-width: 71px;
+  --track-height: 26px;
+  --thumb-size: 16px;
+  --thumb-inset: 5px;
+  /* distance the thumb moves per theme: (track - both insets - thumb) / 2 */
+  --thumb-step: calc((var(--track-width) - 2 * var(--thumb-inset) - var(--thumb-size)) / 2);
+}
+
+.toggle {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.625rem;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-text-header);
+}
+
+.toggle__label {
+  /* sits on the track's centre line */
+  padding-block-end: calc((var(--track-height) - 0.75rem) / 2);
+}
+
+.toggle__control {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: var(--track-width);
+}
+
+.toggle__option {
+  /* top: the number; bottom: an invisible third of the track, above it in z-order */
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto var(--track-height);
+  row-gap: 0.375rem;
+  justify-items: center;
+  cursor: pointer;
+}
+
+.toggle__track {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: var(--track-height);
+  border-radius: calc(var(--track-height) / 2);
+  background-color: var(--color-bg-keypad);
+}
+
+.toggle__thumb {
+  position: absolute;
+  inset-block-start: var(--thumb-inset);
+  inset-inline-start: var(--thumb-inset);
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  border-radius: 50%;
+  background-color: var(--color-primary-bg);
+  transform: translateX(calc(var(--theme-index, 0) * var(--thumb-step)));
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+@media (hover: hover) {
+  .toggle__control:hover .toggle__thumb {
+    background-color: var(--color-primary-hover);
+  }
+}
+
+/* Keyboard focus on any radio outlines the whole track */
+.toggle__control:has(input:focus-visible) .toggle__track {
+  outline: 2px solid var(--color-text-header);
+  outline-offset: 3px;
+}

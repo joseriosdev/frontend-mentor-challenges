@@ -38,6 +38,7 @@ A collection of my solutions to [Frontend Mentor](https://www.frontendmentor.io/
 
 | Project | Stack | Links |
 | --- | --- | --- |
+| Calculator App | Angular · TypeScript | [Code](docs/intermediate/calculator-app/) · [Live](https://front-challenges-jdr.netlify.app/intermediate/calculator-app/dist/) |
 | Todo App | HTML · CSS · JS | [Code](docs/intermediate/to-do-app/) · [Live](https://front-challenges-jdr.netlify.app/intermediate/to-do-app/) |
 
 ### 🟧 Advanced · 🟥 Guru

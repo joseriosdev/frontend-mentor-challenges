@@ -10,6 +10,16 @@ node_modules/
 !docs/junior/typing-speed-test/.oxlintrc.json
 !docs/junior/typing-speed-test/src/data/passages.json
 
+# calculator-app (Angular): keep config, build output in dist/ is committed
+!docs/intermediate/calculator-app/package.json
+!docs/intermediate/calculator-app/package-lock.json
+!docs/intermediate/calculator-app/angular.json
+!docs/intermediate/calculator-app/tsconfig*.json
+!docs/intermediate/calculator-app/.oxlintrc.json
+
+# Angular CLI build cache, at any depth
+.angular/
+
 # Playwright browser-test output, at any depth
 test-results/
 playwright-report/

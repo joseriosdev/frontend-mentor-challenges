@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Frontend Mentor | Calculator app</title>
+  <!-- "/" for ng serve; the build script replaces it with "./" so dist/ works under a sub-path -->
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700&display=swap" rel="stylesheet">
+  <script>
+    // Picks the first theme and applies it before Angular boots, so there is no flash of theme 1.
+    // The single place for this rule: ThemeService adopts whatever data-theme this sets.
+    // 'calc-theme' must match THEME_STORAGE_KEY in theme.service.ts.
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem('calc-theme'); } catch (e) {}
+      if (theme !== '1' && theme !== '2' && theme !== '3') {
+        theme = window.matchMedia('(prefers-color-scheme: light)').matches ? '2' : '1';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

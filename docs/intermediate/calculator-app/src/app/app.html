@@ -1,0 +1,20 @@
+<main class="calculator">
+  <header class="calculator__header">
+    <h1 class="calculator__title">calc</h1>
+    <app-theme-toggle />
+  </header>
+
+  <app-display
+    [expression]="store.expressionText()"
+    [value]="store.displayValue()"
+    [error]="store.hasError()"
+  />
+
+  <app-keypad />
+</main>
+
+<footer class="attribution">
+  Challenge by
+  <a href="https://www.frontendmentor.io?ref=challenge" target="_blank" rel="noopener">Frontend Mentor</a>.
+  Coded by <a href="https://joseriosdev.github.io/" target="_blank" rel="noopener">joseriosdev</a> | Thank you <strong>Jesus</strong> my <strong>LORD</strong>!
+</footer>

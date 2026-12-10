@@ -1,0 +1,66 @@
+:host {
+  display: block;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.25rem;
+  min-height: 5.5rem; /* 88px */
+  padding: 0.75rem 1.5rem 0.5rem;
+  border-radius: var(--radius-panel);
+  background-color: var(--color-bg-screen);
+  color: var(--color-text-screen);
+  text-align: end;
+}
+
+.screen__expression {
+  /* A long expression keeps its newest part visible: in a flex row aligned to the end,
+     overflow spills out on the start side, which is the side that gets clipped */
+  display: flex;
+  justify-content: flex-end;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  min-height: 1.2em; /* keeps the number from jumping when the line is empty */
+  font-size: 1rem;
+  letter-spacing: 0.5px;
+  opacity: 0.75;
+}
+
+.screen__value {
+  display: block;
+  max-width: 100%;
+  font-size: 2.5rem;
+  letter-spacing: -0.67px;
+  line-height: 1;
+  overflow-wrap: anywhere; /* last safety net: wrap instead of overflowing the card */
+}
+
+/* 15 digits with separators: shrink, and keep shrinking with the viewport on very narrow screens */
+.screen--long .screen__value,
+.screen--error .screen__value {
+  font-size: min(1.75rem, 7.5vw);
+}
+
+@media (min-width: 48rem) {
+  .screen {
+    min-height: 8rem; /* 128px */
+    padding: 1rem 2rem 0.75rem;
+  }
+
+  .screen__expression {
+    font-size: 1.25rem;
+  }
+
+  .screen__value {
+    font-size: 3.5rem;
+  }
+
+  .screen--long .screen__value,
+  .screen--error .screen__value {
+    font-size: 2.5rem;
+  }
+}

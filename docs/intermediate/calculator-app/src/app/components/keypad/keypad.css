@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.8125rem; /* 13px both ways, measured on the 375px design */
+  padding: 1.5rem;
+  border-radius: var(--radius-panel);
+  background-color: var(--color-bg-keypad);
+}
+
+@media (min-width: 48rem) {
+  .keypad {
+    gap: 1.5rem 1.5625rem; /* rows 24px, columns 25px */
+    padding: 2rem 1.875rem;
+  }
+}

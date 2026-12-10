@@ -60,7 +60,7 @@ On load: `localStorage['calc-theme'] ?? prefers-color-scheme → ThemeService.th
   ├── tsconfig.json / tsconfig.app.json / tsconfig.spec.json
   ├── .oxlintrc.json             # Oxlint config
   ├── .editorconfig              # kept from the scaffold
-  ├── playwright.config.ts       # testDir tests/e2e, chromium, webServer on 4173
+  ├── playwright.config.ts       # testDir tests/e2e, chromium, webServer on 4273
   ├── public/
   │   └── favicon-32x32.png      # from the starter (replaces the CLI's favicon.ico)
   ├── src/
@@ -94,7 +94,7 @@ On load: `localStorage['calc-theme'] ?? prefers-color-scheme → ThemeService.th
   - Unit tests: the CLI's `ng test` only picks up `src/**/*.spec.ts`, so the Playwright files in `tests/e2e/` never run in it (and vice versa: Playwright's `testDir` is `tests/e2e`).
   - `package.json` scripts: `"start": "ng serve"`, `"build": "ng build --base-href ./"`, `"test": "ng test --watch=false"`, `"test:e2e": "playwright test"`, `"lint": "oxlint"`.
   - `.oxlintrc.json`: `"plugins": ["typescript", "import"]`, `"ignorePatterns": ["dist/**", ".angular/**", "test-results/**", "playwright-report/**"]`.
-  - `playwright.config.ts`: `testDir: 'tests/e2e'`, one project `{ name: 'chromium', use: devices['Desktop Chrome'] }`, `use.baseURL: 'http://localhost:4173'`, `webServer: { command: 'npm run build && npx serve dist -l 4173', url: 'http://localhost:4173', reuseExistingServer: !process.env.CI }`.
+  - `playwright.config.ts`: `testDir: 'tests/e2e'`, one project `{ name: 'chromium', use: devices['Desktop Chrome'] }`, `use.baseURL: 'http://localhost:4273'`, `webServer: { command: 'npm run build && npx serve dist -l 4273', url: 'http://localhost:4273', reuseExistingServer: !process.env.CI }`. Port 4273 rather than 4173, because a showcase server (`npx serve docs -l 4173`) may already be running and would be reused by mistake.
 - **Scaffold clean-up:**
   - Delete the generated `.gitignore` (it ignores `/dist`); all rules live in the root `.gitignore`.
   - Delete the generated `README.md`, `.vscode/` folder and `public/favicon.ico`.
@@ -135,7 +135,7 @@ Node.js 24 LTS assumed (any version the current Angular CLI supports).
 | 9 | `npm run lint` | `docs/intermediate/calculator-app/` | Runs Oxlint over the TypeScript files and reports likely bugs (unused variables, unreachable code). |
 | 10 | `npm test` | `docs/intermediate/calculator-app/` | Runs `ng test --watch=false`: the unit tests in `src/**/*.spec.ts`, once, with the runner the CLI set up (Vitest in current Angular). `npx ng test` keeps watching while you code. |
 | 11 | `npm run build` | `docs/intermediate/calculator-app/` | Runs `ng build --base-href ./`: production build into `dist/`, minified, hashed file names and a relative base href. This is what gets deployed and committed. |
-| 12 | `npm run test:e2e` | `docs/intermediate/calculator-app/` | Runs `playwright test`: builds, serves `dist/` on port 4173 and runs the browser tests in Chromium. |
+| 12 | `npm run test:e2e` | `docs/intermediate/calculator-app/` | Runs `playwright test`: builds, serves `dist/` on port 4273 and runs the browser tests in Chromium. |
 | 13 | `npx serve docs` | repo root | Serves the whole showcase; open `/intermediate/calculator-app/dist/` (and the card on the Intermediate tab) to check it works from its sub-path, as on Netlify. |
 | 14 | `git check-ignore -v --no-index <path>` | repo root | Shows which `.gitignore` rule decides a path; run it for the four paths in section 4. |
 
