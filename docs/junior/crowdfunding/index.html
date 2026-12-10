@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="styles.css">
   
   <title>Crowdfunding product page</title>
-  <script src="Cmp_ItemSupportModal.js" defer></script>
+  <script src="Cmp_ItemSupportModal.js" type="module"></script>
 </head>
 
 <body>
@@ -54,7 +54,7 @@
       </div>
       <div class="init-btns-container">
         <button class="main-btn">Back this project</button>
-        <div class="bookmark-container" onclick="bookmarkClick(event, this)">
+        <div class="bookmark-container">
           <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56">
             <g fill="none" fill-rule="evenodd">
               <circle fill="#2F2F2F" cx="28" cy="28" r="28"/>
@@ -111,7 +111,7 @@
         </p>
         <div class="item-card-footer">
           <p><strong id="bamboo-left"></strong> left</p>
-          <button>Select Reward</button>
+          <button data-reward="item_bamboo_left">Select Reward</button>
         </div>
       </div>
 
@@ -126,7 +126,7 @@
         </p>
         <div class="item-card-footer">
           <p><strong id="black-left"></strong> left</p>
-          <button>Select Reward</button>
+          <button data-reward="item_black_left">Select Reward</button>
         </div>
       </div>
 
@@ -141,7 +141,7 @@
         </p>
         <div class="item-card-footer">
           <p><strong id="mahogany-left"></strong> left</p>
-          <button>Out of Stock</button>
+          <button data-reward="item_mahogany_left">Select Reward</button>
         </div>
       </div>
     </section>
@@ -154,7 +154,7 @@
       <div class="support-modal-header">
         <h3>Back this project</h3>
         <figure id="close-support-modal-x">
-          <img src="./images/icon-close-modal.svg" />
+          <img src="./images/icon-close-modal.svg" alt="Close" />
         </figure>
       </div>
       <p>Want to support us in bringing Mastercraft Bamboo Monitor Riser out in the world?</p>
@@ -201,7 +201,7 @@
     <my-modal>
       <div class="success-modal">
         <figure>
-          <img src="./images/icon-check.svg"/>
+          <img src="./images/icon-check.svg" alt=""/>
         </figure>
         <h3>Thanks for your support!</h3>
         <p>

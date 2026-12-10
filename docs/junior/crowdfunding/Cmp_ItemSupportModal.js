@@ -1,3 +1,5 @@
+import { defaultValues } from './db.js';
+
 const template = document.createElement('template');
 template.innerHTML = `
   <style>
@@ -133,94 +135,196 @@ template.innerHTML = `
         align-items: center;
       }
     }
+
+    .card-on:hover {
+      cursor: default;
+    }
+
+    header:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 4px;
+      border-radius: 5px;
+    }
+
+    main.deactivated {
+      cursor: not-allowed;
+    } main.deactivated:hover {
+      border: 1px solid lightgray;
+      box-shadow: none;
+    } main.deactivated:hover h4 {
+      color: black;
+    } main.deactivated:hover .circle {
+      border: 1px solid lightgray;
+    }
+
+    input.invalid {
+      border: 1px solid hsl(0, 70%, 55%);
+    }
   </style>
 
   <main>
-    <header>
+    <header role="radio" aria-checked="false" tabindex="0">
       <div class="circle"><div></div></div>
       <div>
-        <h4><slot name="title" /></h4>
+        <h4><slot name="title"></slot></h4>
         <h5>Pledge <span class="price"></span> or more</h5>
       </div>
     </header>
-    
+
     <article>
-      <p><slot name="description" /></p>
-      <p><span class="left"></span> left</p>
+      <p><slot name="description"></slot></p>
+      <p class="left-info"><span class="left"></span> left</p>
     </article>
 
     <footer class="d-none">
       <p>Enter your pledge</p>
       <div>
-        <span class="input-wrap"><input type="number" /></span>
-        <button>Continue</button>
+        <span class="input-wrap"><input type="number" step="1" aria-label="Pledge amount in dollars" /></span>
+        <button type="button">Continue</button>
       </div>
     </footer>
   </main>
 `;
 
+const currencyFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const numberFormatter = new Intl.NumberFormat('en-US');
+const MIN_PLEDGE_NO_REWARD = 1;
+
+/**
+ * One selectable pledge option inside the "Back this project" modal.
+ *
+ * Attributes (keys of defaultValues in db.js):
+ *  - cost: minimum pledge for the reward, e.g. "bamboo_cost"
+ *  - left: stock counter for the reward, e.g. "item_bamboo_left"
+ *  Without both attributes the card is the "Pledge with no reward" option.
+ *
+ * Events (bubbles + composed, so they cross the Shadow DOM):
+ *  - selected-card: { card } the user picked this option
+ *  - pledge:        { leftKey, amount } the user confirmed a valid pledge
+ */
 class Cmp_ItemSupportModal extends HTMLElement
 {
   constructor()
   {
     super();
 
-    this._cost = 0;
+    this._cost = MIN_PLEDGE_NO_REWARD;
+    this._selected = false;
+    this._initialized = false;
     this.attachShadow({mode: 'open'});
     this.shadowRoot.appendChild(template.content.cloneNode(true));
 
-    const left = this.getAttribute('left');
-    const cost = this.getAttribute('cost');
-
-    if(left && cost)
-    {
-      const item = localStorage.getItem(left);
-      const item2 = localStorage.getItem(cost);
-      let amount = parseFloat(item2.replace(/[^0-9.-]+/g, ''));
-      this.cost = amount;
-      this.shadowRoot.querySelector('.left').innerText = item ? item : '';
-      this.shadowRoot.querySelector('.price').innerText = item2 ? item2 : '';
-      this.shadowRoot.querySelector('input').value = amount;
-    }
-    else
-    {
-      this.shadowRoot.querySelector('h5').classList.add('d-none');
-      this.shadowRoot.querySelector('article p:nth-of-type(2)').classList.add('d-none');
-    }
+    this.mainElmt = this.shadowRoot.querySelector('main');
+    this.headerElmt = this.shadowRoot.querySelector('header');
+    this.footerElmt = this.shadowRoot.querySelector('footer');
+    this.inputElmt = this.shadowRoot.querySelector('input');
+    this.continueBtn = this.shadowRoot.querySelector('footer button');
   }
 
   get cost() { return this._cost; }
   set cost(value) { this._cost = value; }
 
-  handleSelectedCard(e)
-  {
-    if(e.detail.on)
-    {
-      this.shadowRoot.querySelector('main').classList.add('card-on');
-    }
-  }
+  get leftKey() { return this.getAttribute('left'); }
+  get costKey() { return this.getAttribute('cost'); }
+  get hasReward() { return Boolean(this.leftKey && this.costKey); }
+  get isAvailable() { return !this.hasReward || defaultValues[this.leftKey].value > 0; }
 
-  handleInputChange(e)
+  get selected() { return this._selected; }
+  set selected(on)
   {
-    if(e.target.value < this.cost) e.target.value = this.cost;
+    const wasSelected = this._selected;
+    this._selected = Boolean(on) && this.isAvailable;
+
+    this.mainElmt.classList.toggle('card-on', this._selected);
+    this.footerElmt.classList.toggle('d-none', !this._selected);
+    this.headerElmt.setAttribute('aria-checked', String(this._selected));
+
+    // Freshly selected: start the input at the minimum pledge
+    if(this._selected && !wasSelected)
+    {
+      this.inputElmt.value = this.cost;
+      this.inputElmt.classList.remove('invalid');
+    }
   }
 
   connectedCallback()
   {
-    this.shadowRoot.querySelector('input').addEventListener('blur', this.handleInputChange.bind(this));
-    this.addEventListener('click', () => {
-      this.shadowRoot.querySelector('footer').classList.remove('d-none');
-      const event = new CustomEvent('selected-card', {
-        detail: { on: true },
-        bubbles: true, // Allows the event to bubble up through the DOM
-        composed: true // Allows the event to cross Shadow DOM boundaries
-      });
-      this.dispatchEvent(event);
+    this.refresh();
+
+    // connectedCallback runs again if the element is moved: add listeners only once
+    if(this._initialized) return;
+    this._initialized = true;
+
+    this.mainElmt.addEventListener('click', () => this.requestSelect());
+    this.headerElmt.addEventListener('keydown', (e) =>
+    {
+      if(e.key === 'Enter' || e.key === ' ')
+      {
+        e.preventDefault();
+        this.requestSelect();
+      }
     });
 
-    
+    this.inputElmt.addEventListener('input', () => this.inputElmt.classList.remove('invalid'));
+    this.inputElmt.addEventListener('keydown', (e) => { if(e.key === 'Enter') this.handleContinue(); });
+    this.continueBtn.addEventListener('click', (e) =>
+    {
+      e.stopPropagation();
+      this.handleContinue();
+    });
+  }
 
-    this.addEventListener('selected-card', () => this.handleSelectedCard);
+  /** Re-reads price and stock from db.js. Call it after the data changes. */
+  refresh()
+  {
+    if(this.hasReward)
+    {
+      this.cost = defaultValues[this.costKey].value;
+      this.shadowRoot.querySelector('.price').textContent = currencyFormatter.format(this.cost);
+      this.shadowRoot.querySelector('.left').textContent = numberFormatter.format(defaultValues[this.leftKey].value);
+    }
+    else
+    {
+      this.shadowRoot.querySelector('h5').classList.add('d-none');
+      this.shadowRoot.querySelector('.left-info').classList.add('d-none');
+    }
+
+    this.inputElmt.min = this.cost;
+
+    const available = this.isAvailable;
+    this.mainElmt.classList.toggle('deactivated', !available);
+    this.headerElmt.setAttribute('aria-disabled', String(!available));
+    this.headerElmt.tabIndex = available ? 0 : -1;
+    if(!available) this.selected = false;
+  }
+
+  requestSelect()
+  {
+    if(!this.isAvailable || this.selected) return;
+
+    this.dispatchEvent(new CustomEvent('selected-card', {
+      detail: { card: this },
+      bubbles: true, // Allows the event to bubble up through the DOM
+      composed: true // Allows the event to cross Shadow DOM boundaries
+    }));
+  }
+
+  handleContinue()
+  {
+    const amount = Number(this.inputElmt.value);
+
+    if(!Number.isFinite(amount) || amount < this.cost)
+    {
+      this.inputElmt.classList.add('invalid');
+      this.inputElmt.focus();
+      return;
+    }
+
+    this.dispatchEvent(new CustomEvent('pledge', {
+      detail: { leftKey: this.hasReward ? this.leftKey : null, amount },
+      bubbles: true,
+      composed: true
+    }));
   }
 }
 
