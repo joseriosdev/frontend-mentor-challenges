@@ -5,7 +5,7 @@
 .keypad {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1.0625rem 0.8125rem; /* rows 17px, columns 13px */
+  gap: 0.8125rem; /* 13px both ways, measured on the 375px design */
   padding: 1.5rem;
   border-radius: var(--radius-panel);
   background-color: var(--color-bg-keypad);
