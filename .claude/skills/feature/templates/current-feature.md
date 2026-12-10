@@ -8,7 +8,7 @@ Not Started
 
 <!-- Source folder: docs/<level>/<project-name>/ (or "main app" for the showcase page) -->
 <!-- Deploy folder: same as source for static projects, docs/<level>/<project-name>/dist/ for build-step projects -->
-<!-- Starter: absolute path to the Frontend Mentor starter folder -->
+<!-- Starter: absolute path to the Frontend Mentor starter folder (local only, never commit it) -->
 <!-- Tech: <tech> · Category: Static | Static + SASS | Build step -->
 
 ## Goals

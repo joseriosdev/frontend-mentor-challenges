@@ -48,7 +48,7 @@ Execute the requested action: $ARGUMENTS
 |--------|-------------|
 | `load` | Load a spec from `.claude/specs/` or an inline description |
 | `start` | Create the branch and implement the goals, explaining as you go; ends by running `build` |
-| `build` | Build/compile the deployable version into `docs/<level>/<project-name>/`, add or update its showcase card (`rawProjectsData.json`) and README row, and check it loads from its sub-path |
+| `build` | Build/compile the deployable version into `docs/<level>/<project-name>/`, add or update its showcase card (`rawProjectsData.json`, placed first in its level) and README row, and check it loads from its sub-path |
 | `review` | Check goals met, code quality, scope creep, repo conventions |
 | `explain` | Educational walkthrough: what changed, how the code works, concepts, patterns and principles, and why |
 | `complete` | Commit, merge into main, reset the working file, push |

@@ -23,8 +23,8 @@ docs/                     # Deploy root (Netlify / GitHub Pages)
 ├── newbie/<project>/
 ├── junior/<project>/         # build-step projects: source here, build output in <project>/dist/
 ├── intermediate/<project>/
-├── advanced/             # (not created yet)
-└── guru/                 # (not created yet)
+├── advanced/             # (no projects yet; its showcase tab already exists)
+└── guru/                 # (no projects yet; its showcase tab already exists)
 scss/                     # Sources for the showcase page only
 ├── main.scss             # imports _variables, _media
 ├── _variables.scss       # level colors, fonts
@@ -35,9 +35,11 @@ Folders under `docs/<level>/` match the Frontend Mentor difficulty levels: `newb
 
 ## Tech and conventions
 
-- Most projects are plain HTML, CSS and vanilla JavaScript, with no bundler and no `package.json`.
+- Most projects are plain HTML, CSS and vanilla JavaScript, with no bundler. New ones have a small dev-only `package.json` for their tests (unit tests with `node --test`, browser tests with Playwright); it adds no build step.
   - **Build-step projects** (React, Vue, Svelte, SolidJS, Angular) keep their source in `docs/<level>/<project-name>/` with their own `package.json`, and build into its `dist/` subfolder. Netlify runs no build, so `dist/` is committed, and the showcase card links to `./<level>/<project-name>/dist/`. `node_modules/` is git-ignored. Delete the `.gitignore` the scaffolder creates (it ignores `dist`).
   - Some showcase entries (e.g. the React FAQ component, Blogr landing page) live in **other repos** and are linked by absolute URL.
+- Every new project has a few tests to build the habit: at most 7 unit tests on pure logic and 1-3 Playwright browser tests (Chromium). `/create-spec` plans them and `/feature build` runs them.
+- Linting uses **Oxlint** (`npm run lint`, config in `.oxlintrc.json`), never ESLint.
 - Each project folder has its own `index.html` and its own CSS/JS files. File names vary per project (`style.css`, `css.css`, `styles.css`...). Keep the existing names; don't rename for consistency unless asked.
 - Asset paths inside a project are **relative** to that project's folder.
 - Some projects use ES modules (`type="module"`, e.g. `junior/crowdfunding`) or Web Components (`Cmp_*.js` with `customElements.define`). ES modules need an HTTP server; opening `index.html` via `file://` will fail.
@@ -70,7 +72,7 @@ It writes `.claude/specs/<level>_<project_name>.md` (snake_case), with mandatory
 
 ### Add a new challenge
 1. Create `docs/<level>/<project-name>/` with an `index.html` and its CSS/JS.
-2. Add an entry to the matching `level` in `docs/assets/rawProjectsData.json`:
+2. Add an entry at the **start** of the matching `level`'s `projects` array in `docs/assets/rawProjectsData.json` (cards render in array order, newest first):
    ```json
    {
      "url": "./<level>/<project-name>/",
@@ -86,7 +88,7 @@ It writes `.claude/specs/<level>_<project_name>.md` (snake_case), with mandatory
 
 ## Gotchas
 
-- `.gitignore` ignores **all** `*.json` files except `docs/assets/rawProjectsData.json`. Any new JSON file (including `.claude/settings.json`, a build-step project's `package.json`, `package-lock.json`, `tsconfig*.json` and data files) must be explicitly un-ignored with a `!path` rule to be committed. `node_modules/` is ignored at any depth. Check a path with `git check-ignore -v --no-index <path>` and read the printed rule (`!` = committed); the exit code is 0 either way.
+- `.gitignore` ignores **all** `*.json` files except `docs/assets/rawProjectsData.json`. Any new JSON file (including `.claude/settings.json`, a project's `package.json`, `package-lock.json`, `tsconfig*.json` and data files) must be explicitly un-ignored with a `!path` rule to be committed. `node_modules/` is ignored at any depth. Check a path with `git check-ignore -v --no-index <path>` and read the printed rule (`!` = committed); the exit code is 0 either way.
 - `docs/assets/main.min.css` is generated; changes made only there will be lost on the next SCSS compile.
 - The showcase grid is rendered with `innerHTML` from the JSON file; keep JSON values free of unescaped HTML.
 

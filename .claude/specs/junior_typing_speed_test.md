@@ -1,7 +1,6 @@
 # junior_typing_speed_test
 
 > Frontend Mentor challenge · Level: **Junior** · Tech: **React + TypeScript** · Category: **Build step**
-> Starter: `C:\Users\Jose.Rios\Documents\OWN\mentor_io_challenges\JR_typing-speed-test-main\typing-speed-test-main`
 
 ## 1. Overview
 A typing speed test. The user picks a difficulty (Easy / Medium / Hard) and a mode (Timed 60s countdown, or Passage with a count-up timer). A random passage from `data.json` is shown blurred behind a "Start Typing Test" button. Once started, every typed character is marked correct (green) or wrong (red, underlined) against the passage, with a cursor on the next character. WPM, accuracy and time update live. When the test ends, a results screen shows WPM, accuracy and correct/incorrect character counts, with one of three headlines: first test ("Baseline Established!"), new personal best ("High Score Smashed!" with confetti) or a normal finish ("Test Complete!"). The personal best is kept in `localStorage`.
