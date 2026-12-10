@@ -95,9 +95,11 @@ It writes `.claude/specs/<level>_<project_name>.md` (snake_case), with mandatory
 ### Feature workflow
 Use the `/feature` skill ([.claude/skills/feature/SKILL.md](skills/feature/SKILL.md)) to track the current challenge in `.claude/context/current-feature.md`:
 ```
+/feature plan <spec-name>   # write/rewrite the spec's Implementation plan (tickets, steps)
 /feature load <spec-name>   # e.g. a file from .claude/specs/
 /feature start | build | review | explain | complete
 ```
+Every spec ends with an **Implementation plan** (section 16): usually one ticket, several only for big projects. Each ticket has its own branch (`feature/<project-name>`, or `feature/<project-name>-t<n>-<slug>` with several) and a list of steps; `start` runs all of a ticket's steps with **one commit per step**, and `complete` merges the ticket and moves to the next one. The plan lives in the spec; progress lives in `current-feature.md`.
 `build` writes the deployable version to `docs/<level>/<project-name>/` (running the build or SASS compile when the tech needs one), adds or updates the showcase card in `rawProjectsData.json` and the README row, and checks the page loads from its sub-path. `start` runs it at the end.
 `explain` gives an educational walkthrough: flow, code, concepts, patterns and principles.
 

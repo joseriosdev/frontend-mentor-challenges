@@ -6,6 +6,8 @@ Not Started
 
 ## Project
 
+<!-- Spec: .claude/specs/<level>_<project_name>.md -->
+<!-- Ticket: T<n> of <total> · Branch: feature/<project-name>[-t<n>-<slug>] -->
 <!-- Source folder: docs/<level>/<project-name>/ (or "main app" for the showcase page) -->
 <!-- Deploy folder: same as source for static projects, docs/<level>/<project-name>/dist/ for build-step projects -->
 <!-- Starter: absolute path to the Frontend Mentor starter folder (local only, never commit it) -->
@@ -13,7 +15,11 @@ Not Started
 
 ## Goals
 
-<!-- Bullet points of what success looks like -->
+<!-- Bullet points of what success looks like for the current ticket -->
+
+## Steps
+
+<!-- The current ticket's steps from the spec's Implementation plan, one commit each: - [ ] T1.1 <commit message> -->
 
 ## Commands
 

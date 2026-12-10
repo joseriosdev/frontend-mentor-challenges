@@ -128,9 +128,20 @@ Use the template below. Fill every section from the inputs; write `N/A` only whe
 - **Patterns used**: name each pattern with one line on where it appears (e.g. "Reducer: all test state changes go through one function"). No full explanation; `/feature explain` covers that later.
 - **Things to practise**: anything from the extra notes.
 
+**The implementation plan is mandatory in every spec** (section 16). It turns the spec into tickets and steps that `/feature` follows, one commit per step. The plan lives only here, in the spec: progress is tracked in `.claude/context/current-feature.md`, never by editing the spec. `/feature plan <spec>` writes or rewrites this section for an existing spec; the rules are the same.
+- **How many tickets.** **One ticket by default**: most challenges are a single page. Split into several tickets only for a clear reason, and write the reason in the section's first line:
+  - several screens or routes that each work on their own;
+  - an API or data layer plus the UI that uses it;
+  - persistence, auth or another feature that is a project in itself;
+  - one ticket would need more than about 8 steps.
+  Each ticket must leave `main` working and deployable: no ticket ends with a half-built page.
+- **Ticket.** ID `T1`, `T2`...; a short name; a **Done when** line (the user stories / acceptance criteria it closes); a **Depends on** line when it needs an earlier ticket; its branch name. A single ticket uses `feature/<project-name>`; with several, each ticket gets its own branch from `main`: `feature/<project-name>-t<n>-<slug>` (e.g. `feature/blog-t2-comments`).
+- **Step.** ID `T1.1`, `T1.2`...; each step is **one commit**, so it must be a small, working change. Give it the commit message (repo convention: `<project>: <what changed>`, lowercase project words; with several tickets, add the ticket: `<project> (T2): <what changed>`), the main files it touches, and a **Check**: the command or the thing to see in the browser that proves it works before committing (e.g. "`npm test` passes", "theme 3 applies after clicking 3").
+- **Order of steps.** Setup first (scaffold, config, `.gitignore` rules, tools), then pure logic with its unit tests, then the UI from the top of the page down, then states, responsive and accessibility polish, then browser tests. The last step of the **last** ticket runs the build and adds the showcase card and README row; for build-step projects, the first ticket that renders something also commits a first build so `main` stays deployable.
+
 ### 4. Finish
 
-Tell the user the path of the spec, the level, names and tech category you picked, the preview image URL you found, the decisions they made in step 2, and the remaining assumptions (things the designs leave unclear). There should be no blocking question left: if one came up while writing, ask it now and update the spec.
+Tell the user the path of the spec, the level, names and tech category you picked, the preview image URL you found, the decisions they made in step 2, the number of tickets in the plan (and why, if more than one), and the remaining assumptions (things the designs leave unclear). There should be no blocking question left: if one came up while writing, ask it now and update the spec.
 
 ## Commands by tech
 
@@ -340,4 +351,16 @@ And a matching row in the root `README.md` project table.
 
 ## 15. Assumptions
 Things the designs or brief leave unclear that don't block the setup (copy, edge cases, missing tablet design), each with the default chosen. Blocking choices were asked in step 2 and live in section 4 as decisions.
+
+## 16. Implementation plan
+Tickets: <n> · <"single ticket" | the reason for splitting>. Progress is tracked in `.claude/context/current-feature.md`, not here.
+
+### T1 · <ticket name>
+- **Done when:** <user stories / acceptance criteria this ticket closes>
+- **Depends on:** <earlier ticket, or none>
+- **Branch:** `feature/<project-name>` (single ticket) or `feature/<project-name>-t1-<slug>`
+
+| Step | Commit message | Main files | Check |
+| --- | --- | --- | --- |
+| T1.1 | `<project>: <what changed>` | `...` | ... |
 ````
