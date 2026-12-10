@@ -1,0 +1,38 @@
+/* A <legend> is not a normal flex item, so it floats left and the pills sit
+   beside it in their own flex row. */
+.legend {
+  float: left;
+  margin-right: var(--space-300);
+  line-height: 2rem;
+  color: var(--neutral-400);
+}
+
+.pills {
+  display: flex;
+  gap: var(--space-200);
+}
+
+.pill {
+  padding: 0.25rem 0.625rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  border: 1px solid var(--neutral-500);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+
+/* Selected and hover look the same in the design. */
+.pill:hover,
+.pill:has(:checked) {
+  color: var(--blue-400);
+  border-color: var(--blue-400);
+}
+
+/* The radio is visually hidden, so its label shows the keyboard focus ring. */
+.pill:has(:focus-visible) {
+  outline: 2px solid var(--blue-400);
+  outline-offset: 2px;
+}

@@ -7,4 +7,5 @@ node_modules/
 !docs/junior/typing-speed-test/package.json
 !docs/junior/typing-speed-test/package-lock.json
 !docs/junior/typing-speed-test/tsconfig*.json
+!docs/junior/typing-speed-test/.oxlintrc.json
 !docs/junior/typing-speed-test/src/data/passages.json

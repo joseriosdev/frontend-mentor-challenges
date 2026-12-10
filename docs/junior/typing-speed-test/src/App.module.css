@@ -1,0 +1,113 @@
+/* Page shell: header, main grows, footer at the bottom. */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 80rem; /* 76rem content + 2 × 2rem padding at desktop */
+  margin-inline: auto;
+  padding: var(--space-400);
+}
+
+.main {
+  flex: 1;
+  margin-top: var(--space-800);
+}
+
+/* ── Toolbar (mobile first) ───────────────────────────────────────────── */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-400) var(--space-600);
+  padding-bottom: var(--space-400);
+  border-bottom: 1px solid var(--neutral-800);
+}
+
+.stats {
+  flex: 1 1 100%;
+}
+
+.dropdowns {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem;
+}
+
+.pills {
+  display: none;
+}
+
+/* ── Passage ──────────────────────────────────────────────────────────── */
+.passageArea {
+  position: relative;
+  margin-top: var(--space-800);
+}
+
+.restartRow {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-800);
+  padding-top: var(--space-600);
+  border-top: 1px solid var(--neutral-800);
+}
+
+.footer {
+  margin-top: var(--space-800);
+  font-size: 0.6875rem;
+  text-align: center;
+  color: var(--neutral-400);
+}
+
+.footer a {
+  color: var(--blue-400);
+}
+
+/* ── Tablet: stats inline, dropdowns beside them when they fit ─────────── */
+@media (min-width: 48rem) {
+  .app {
+    padding: var(--space-800);
+  }
+
+  .stats {
+    flex: 0 1 auto;
+  }
+
+  .dropdowns {
+    flex: 0 1 auto;
+    grid-template-columns: auto auto;
+  }
+}
+
+/* ── Desktop: pills replace dropdowns, one-row toolbar ────────────────── */
+@media (min-width: 64rem) {
+  .main {
+    margin-top: var(--space-1600);
+  }
+
+  .dropdowns {
+    display: none;
+  }
+
+  .pills {
+    display: flex;
+    align-items: center;
+  }
+
+  /* Vertical divider between the Difficulty and Mode groups. */
+  .pills > * + * {
+    margin-left: var(--space-400);
+    padding-left: var(--space-400);
+    border-left: 1px solid var(--neutral-800);
+  }
+
+  .passageArea {
+    margin-top: var(--space-800);
+  }
+
+  .restartRow {
+    margin-top: var(--space-1600);
+    padding-top: var(--space-800);
+  }
+}

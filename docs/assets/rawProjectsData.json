@@ -98,6 +98,13 @@
                 "name": "Testimonials Grid",
                 "title": "HTML - CSS",
                 "subtitle": ""
+            },
+            {
+                "url": "./junior/typing-speed-test/dist/",
+                "img": "./junior/typing-speed-test/preview.jpg",
+                "name": "Typing Speed Test",
+                "title": "REACT - TS",
+                "subtitle": ""
             }
         ]
     }

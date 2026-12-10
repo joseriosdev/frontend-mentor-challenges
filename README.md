@@ -32,6 +32,7 @@ A collection of my solutions to [Frontend Mentor](https://www.frontendmentor.io/
 | Advice Generator | HTML · CSS · JS · API | [Code](docs/junior/advice-generator/) · [Live](https://front-challenges-jdr.netlify.app/junior/advice-generator/) |
 | Blogr Landing Page | HTML · CSS · JS | [Live](https://brownny87.github.io/blogr-landing-page-main/) *(collaborative, separate repo)* |
 | Testimonials Grid Section | HTML · CSS | [Code](docs/junior/testimonials-grid-section-main/) · [Live](https://front-challenges-jdr.netlify.app/junior/testimonials-grid-section-main/) |
+| Typing Speed Test | React · TypeScript | [Code](docs/junior/typing-speed-test/) · [Live](https://front-challenges-jdr.netlify.app/junior/typing-speed-test/dist/) |
 
 ### 🟨 Intermediate
 
@@ -60,7 +61,7 @@ docs/                        # Deployed site root
 scss/                        # Showcase page styles (SASS)
 ```
 
-Every challenge is a self-contained static project with its own `index.html`, CSS and JS: no shared code, no build step.
+Every challenge is a self-contained project with its own `index.html`, CSS and JS: no shared code. Most are static with no build step; build-step projects (e.g. the React typing speed test) keep their source in their folder and commit the production build in its `dist/` subfolder, since Netlify runs no build.
 
 ## Running locally
 

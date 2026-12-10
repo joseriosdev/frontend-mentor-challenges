@@ -1,0 +1,38 @@
+/* Clicks pass through the overlay to the passage, except on the button. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-600);
+  padding: var(--space-400);
+  text-align: center;
+  pointer-events: none;
+}
+
+.button {
+  pointer-events: auto;
+  padding: var(--space-300) var(--space-600);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--neutral-0);
+  background-color: var(--blue-600);
+  border: 0;
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s;
+}
+
+.button:hover {
+  background-color: var(--blue-400);
+}
+
+.button:active {
+  background-color: hsl(214, 100%, 48%);
+}
+
+.hint {
+  font-size: 1.25rem;
+  font-weight: 600;
+}

@@ -1,0 +1,179 @@
+.results {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: var(--space-800) var(--space-1600);
+  text-align: center;
+}
+
+/* Green disc from the SVG + two translucent rings drawn with box-shadow. */
+.completedIcon {
+  margin: 1rem 0 var(--space-800);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 0.5rem hsl(140 63% 57% / 0.2),
+    0 0 0 1rem hsl(140 63% 57% / 0.1);
+}
+
+.completedIcon img {
+  width: 3rem;
+  height: 3rem;
+}
+
+.pbIcon {
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: var(--space-800);
+}
+
+.star1,
+.star2 {
+  position: absolute;
+  pointer-events: none;
+}
+
+.star1 {
+  top: 2.5rem;
+  left: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.star2 {
+  right: 0;
+  bottom: 0;
+  width: 2rem;
+  height: 2rem;
+}
+
+.heading {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Focus is moved here by script; it is not a control, so no ring. */
+.heading:focus {
+  outline: none;
+}
+
+.message {
+  max-width: 30rem;
+  margin-top: var(--space-200);
+  color: var(--neutral-400);
+}
+
+.cards {
+  display: grid;
+  gap: var(--space-400);
+  width: 100%;
+  margin-top: var(--space-800);
+}
+
+.card {
+  padding: var(--space-400) var(--space-600);
+  text-align: left;
+  border: 1px solid var(--neutral-500);
+  border-radius: var(--radius-sm);
+}
+
+.card dt {
+  font-size: 1.25rem;
+  color: var(--neutral-400);
+}
+
+.card dd {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.good {
+  color: var(--green-500);
+}
+
+.bad {
+  color: var(--red-500);
+}
+
+.slash {
+  color: var(--neutral-500);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-300);
+  margin-top: var(--space-800);
+  padding: var(--space-300) var(--space-400);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--neutral-900);
+  background-color: var(--neutral-0);
+  border: 0;
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s;
+}
+
+.button:hover {
+  background-color: hsl(240 1% 85%);
+}
+
+/* The SVG is drawn white; flip it to dark on the white button. */
+.button img {
+  filter: invert(1);
+}
+
+@media (min-width: 48rem) {
+  .cards {
+    grid-template-columns: repeat(3, 10rem);
+    justify-content: center;
+    gap: 1.25rem;
+    width: auto;
+  }
+}
+
+@media (min-width: 64rem) {
+  .results {
+    padding-top: var(--space-1600);
+  }
+
+  .completedIcon {
+    margin: 2rem 0 var(--space-1000);
+    box-shadow:
+      0 0 0 1rem hsl(140 63% 57% / 0.2),
+      0 0 0 2rem hsl(140 63% 57% / 0.1);
+  }
+
+  .completedIcon img {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .pbIcon {
+    width: 5rem;
+    height: 5rem;
+    margin-bottom: var(--space-1000);
+  }
+
+  .heading {
+    font-size: 2.5rem;
+  }
+
+  .message {
+    font-size: 1.25rem;
+  }
+
+  .star1 {
+    top: 8rem;
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .star2 {
+    bottom: 6rem;
+    width: 4rem;
+    height: 4rem;
+  }
+}

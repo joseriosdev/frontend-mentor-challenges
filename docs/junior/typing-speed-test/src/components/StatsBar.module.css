@@ -1,0 +1,61 @@
+/* Mobile: three equal columns, label above value, 1px dividers between. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-100);
+  padding-inline: var(--space-200);
+}
+
+.stat + .stat {
+  border-left: 1px solid var(--neutral-800);
+}
+
+.stat dt {
+  font-size: 1rem;
+  color: var(--neutral-400);
+}
+
+.stat dd {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  /* Every digit gets the same width, so 9 → 10 doesn't jiggle the layout. */
+  font-variant-numeric: tabular-nums;
+}
+
+.bad {
+  color: var(--red-500);
+}
+
+.running {
+  color: var(--yellow-400);
+}
+
+/* Tablet+: inline "Label: Value" pairs. */
+@media (min-width: 48rem) {
+  .stats {
+    display: flex;
+    align-items: center;
+  }
+
+  .stat {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-300);
+    padding-inline: var(--space-600);
+  }
+
+  .stat:first-child {
+    padding-left: 0;
+  }
+
+  .stat dt {
+    font-size: 1.25rem;
+  }
+}

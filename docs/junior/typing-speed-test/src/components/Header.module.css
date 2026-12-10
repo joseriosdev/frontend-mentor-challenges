@@ -1,0 +1,53 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-400);
+}
+
+.title {
+  line-height: 0;
+}
+
+.title img {
+  width: auto;
+  height: 2rem;
+}
+
+.best {
+  display: flex;
+  align-items: center;
+  gap: var(--space-200);
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.label {
+  color: var(--neutral-400);
+}
+
+.labelLong {
+  display: none;
+}
+
+.value {
+  color: var(--neutral-0);
+}
+
+@media (min-width: 64rem) {
+  .title img {
+    height: 2.5rem;
+  }
+
+  .best {
+    font-size: 1.125rem;
+  }
+
+  .labelLong {
+    display: inline;
+  }
+
+  .labelShort {
+    display: none;
+  }
+}

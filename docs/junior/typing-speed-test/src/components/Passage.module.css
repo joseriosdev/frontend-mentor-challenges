@@ -1,0 +1,104 @@
+.wrapper {
+  position: relative;
+  cursor: text;
+}
+
+/* Keyboard users who Tab into the (invisible) input while idle still see where they are. */
+.wrapper:has(.input:focus-visible):has(.blurred) {
+  outline: 2px solid var(--blue-400);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+
+/* Invisible but focusable: it captures keys and opens the mobile keyboard.
+   16px font stops iOS Safari from zooming in when it gets focus. */
+.input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  font-size: 16px;
+  border: 0;
+  opacity: 0;
+  caret-color: transparent;
+}
+
+.input:focus-visible {
+  outline: none;
+}
+
+.box {
+  --lines: 9;
+  /* position: relative makes the box the offsetParent, so the cursor's
+     offsetTop is measured from it (used to scroll the cursor into view). */
+  position: relative;
+  max-height: calc(var(--lines) * 1.375em);
+  overflow: hidden;
+  font-size: 2rem;
+  line-height: 1.375;
+  color: var(--neutral-400);
+  overflow-wrap: anywhere;
+  transition: filter 0.2s;
+}
+
+.blurred {
+  filter: blur(0.5rem);
+  user-select: none;
+}
+
+/* A word never breaks in the middle; lines break at the spaces between words. */
+.word {
+  white-space: nowrap;
+}
+
+.untyped {
+  color: var(--neutral-400);
+}
+
+.correct {
+  color: var(--green-500);
+}
+
+/* Not color alone: errors are also underlined (including a mistyped space). */
+.incorrect {
+  color: var(--red-500);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  white-space: pre;
+}
+
+.cursor {
+  color: var(--neutral-400);
+  background-color: var(--neutral-800);
+  border-radius: 0.25rem;
+  white-space: pre;
+  animation: blink 1s steps(2, jump-none) infinite;
+}
+
+@keyframes blink {
+  50% {
+    background-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
+  }
+}
+
+@media (min-width: 48rem) {
+  .box {
+    font-size: 2.5rem;
+  }
+}
+
+/* Desktop shows the whole passage, like the design. */
+@media (min-width: 64rem) {
+  .box {
+    max-height: none;
+  }
+}
