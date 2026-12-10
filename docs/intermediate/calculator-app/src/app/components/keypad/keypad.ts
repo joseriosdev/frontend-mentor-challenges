@@ -1,7 +1,8 @@
 import { Component, inject } from '@angular/core';
-import { KEYS, Key } from '../../core/calculator.logic';
+import { Key } from '../../core/calculator.logic';
 import { CalculatorStore } from '../../core/calculator.store';
 import { KeyButton } from '../key-button/key-button';
+import { KEYS } from './keys';
 
 /** Container: renders the keys from data and forwards presses to the store */
 @Component({

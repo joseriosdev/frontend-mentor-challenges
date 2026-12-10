@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { KeyVariant } from '../../core/calculator.logic';
+import { KeyVariant } from '../keypad/keys';
 
 /**
  * One calculator key. Presentational: it gets everything through inputs and reports

@@ -1,9 +1,13 @@
+<!-- The whole screen is the live region, read as one ("12 +, 12"), so pressing an operator is announced too.
+     <output> is a live region of its own by default (role="status"): aria-live="off" stops a second announcement. -->
 <section
   class="screen"
   aria-label="Calculator display"
+  aria-live="polite"
+  aria-atomic="true"
   [class.screen--long]="isLong()"
   [class.screen--error]="error()"
 >
-  <p class="screen__expression" aria-hidden="true">{{ expression() }}</p>
-  <output class="screen__value" aria-live="polite" aria-atomic="true">{{ value() }}</output>
+  <p class="screen__expression">{{ expression() }}</p>
+  <output class="screen__value" aria-live="off">{{ value() }}</output>
 </section>

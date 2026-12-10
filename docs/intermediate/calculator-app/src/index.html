@@ -11,8 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700&display=swap" rel="stylesheet">
   <script>
-    // Applies the theme before Angular boots, so there is no flash of theme 1.
-    // Same rule as ThemeService: saved choice, else system light → 2, else 1.
+    // Picks the first theme and applies it before Angular boots, so there is no flash of theme 1.
+    // The single place for this rule: ThemeService adopts whatever data-theme this sets.
+    // 'calc-theme' must match THEME_STORAGE_KEY in theme.service.ts.
     (function () {
       var theme;
       try { theme = localStorage.getItem('calc-theme'); } catch (e) {}

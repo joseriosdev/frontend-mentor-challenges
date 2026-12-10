@@ -3,7 +3,7 @@ import { DOCUMENT, Injectable, effect, inject, signal } from '@angular/core';
 export type ThemeId = 1 | 2 | 3;
 export const THEMES: readonly ThemeId[] = [1, 2, 3];
 
-/** Same key and rule as the inline script in src/index.html, which applies the theme before Angular boots */
+/** Must match the key read by the inline script in src/index.html */
 export const THEME_STORAGE_KEY = 'calc-theme';
 
 /** Accepts only '1', '2' or '3'; anything else (missing, tampered with) is null */
@@ -36,15 +36,12 @@ export class ThemeService {
     }
   }
 
+  /**
+   * The inline script in src/index.html picks the first theme (saved choice, else system light → 2,
+   * else 1) and sets <html data-theme> before Angular boots, to avoid a flash of theme 1.
+   * That script is the single place for the rule: the service just adopts its result.
+   */
   private initialTheme(): ThemeId {
-    let saved: ThemeId | null = null;
-    try {
-      saved = parseTheme(localStorage.getItem(THEME_STORAGE_KEY));
-    } catch {
-      // ignore, as above
-    }
-    if (saved) return saved;
-    const prefersLight = this.document.defaultView?.matchMedia('(prefers-color-scheme: light)').matches;
-    return prefersLight ? 2 : 1;
+    return parseTheme(this.document.documentElement.dataset['theme'] ?? null) ?? 1;
   }
 }
