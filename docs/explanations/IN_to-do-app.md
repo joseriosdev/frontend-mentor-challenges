@@ -8,7 +8,7 @@ A todo list where you add tasks, mark them done, delete them, filter them (All /
 - **Theming with CSS custom properties**: one class on `<html>` swaps a whole palette.
 - **The HTML Drag and Drop API** (`draggable`, `dragstart`, `dragover`, `drop`) and how to turn a drop into an array reorder.
 - **Immutable updates** (`map`, `filter`, spread) versus mutations (`push`, `splice`).
-- Being an intermediate challenge, it's also a good case study in **state that isn't modelled**: the current filter lives only in the DOM, and that causes three real bugs described below.
+- **Modelling UI state**: the current filter used to live only in the DOM (a CSS class), which caused three bugs. Making it part of the state (`let filter`) fixed all three; section 4 tells the story.
 
 ## The Flow
 
@@ -27,12 +27,12 @@ index.html
 ```
 
 1. **Load:** CSS paints the light theme (variables in `:root`) and the light background image. `colorThemeToggle.js` attaches a click listener to `.toggle` straight away. `main.js` waits for `DOMContentLoaded`, then everything it does lives inside that callback.
-2. **Initial state:** `todos` starts with two hard-coded tasks. `renderTodos()` empties the list container, creates one `<div class="todo-item">` + `<hr>` per todo, puts the footer back at the end and updates "n items left".
+2. **Initial state:** `todos` starts with two hard-coded tasks and `filter` is `'all'`. `renderTodos()` empties the list container, creates one `<div class="todo-item">` + `<hr>` for each todo the filter lets through, puts the footer back at the end, highlights the current filter and updates "n items left".
 3. **Add:** typing and pressing **Enter** pushes `{ id: Date.now(), text, completed: false }` into `todos` and re-renders.
 4. **Toggle / delete:** clicking a todo's circle or its ✕ replaces `todos` with a new array (`map` / `filter`) and re-renders.
-5. **Filter:** All / Active / Completed call `renderTodos(filteredList)` with a filtered copy and highlight the clicked filter.
-6. **Clear Completed:** deletes every completed todo.
-7. **Drag and drop:** dropping one todo on another moves it in the array (`splice` out, `splice` in) and re-renders.
+5. **Filter:** All / Active / Completed set `filter` to their `data-filter` value and re-render. Every later render (add, toggle, delete, drag) keeps that filter.
+6. **Clear Completed:** keeps only the todos that aren't completed and re-renders once.
+7. **Drag and drop:** dropping one todo on another finds both **by id** in the array, moves the dragged one (`splice` out, `splice` in) and re-renders.
 8. **Theme toggle:** adds/removes `.dark` on `<html>` (CSS variables switch the colours) and sets the matching icon and background image as inline styles.
 9. **Storage:** in memory only. A reload brings back the two starter todos.
 
@@ -52,29 +52,31 @@ The project has no build step, no `package.json` and no tooling: every file is s
 
 ### 1. State and rendering
 
-- Where: [main.js:7-26](docs/intermediate/to-do-app/scripts/main.js#L7-L26)
+- Where: [main.js:8-34](docs/intermediate/to-do-app/scripts/main.js#L8-L34)
   ```js
   let todos = [
     { id: 1, text: 'Talk with my Creator', completed: true },
     { id: 2, text: 'Prepare English class', completed: false }
   ];
+  let filter = 'all'; // 'all' | 'active' | 'completed'
 
-  const renderTodos = (todosList = todos) => {
+  const renderTodos = () => {
     const footer = document.querySelector('.desktop-btns-footer');
     todoContainer.innerHTML = '';
-    todosList.forEach((todo, index) => { /* create row + <hr> */ });
+    todos.filter(FILTERS[filter]).forEach(todo => { /* create row + <hr> */ });
     todoContainer.appendChild(footer);
+    filterBtns.forEach(btn => btn.classList.toggle(classActiveFilter, btn.dataset.filter === filter));
     updateItemsLeft();
   };
   ```
-- `todos` is the **single source of truth**: the DOM is never read to know what the tasks are, it's always **rebuilt** from the array. Every action follows the same shape: *change `todos`, call `renderTodos()`*.
+- `todos` and `filter` together are the **single source of truth**: the DOM is never read to know what the tasks are or which filter is on, it's always **rebuilt** from those two variables. Every action follows the same shape: *change the state, call `renderTodos()`*.
 - A clever detail: the footer `<nav>` lives inside the list container, so `innerHTML = ''` would destroy it. The code grabs a reference to it **first**; the element survives in memory, and `appendChild(footer)` puts it back at the end. `appendChild` on an existing node **moves** it, it doesn't copy it. It works, but it's fragile: putting the footer **outside** the container that gets cleared would remove the need for the trick.
-- **Default parameter** `todosList = todos` lets the same function render the full list or a filtered one.
+- `renderTodos()` takes **no arguments**: what to show is decided from the state, so no caller can forget to pass the filtered list (see section 4 for why that matters).
 - Rebuilding everything on each change is simple and fine for a few dozen items. Frameworks do the same conceptually but only patch what changed (virtual DOM diffing or fine-grained reactivity).
 
 ### 2. Creating one todo row
 
-- Where: [main.js:28-55](docs/intermediate/to-do-app/scripts/main.js#L28-L55)
+- Where: [main.js:36-63](docs/intermediate/to-do-app/scripts/main.js#L36-L63)
   ```js
   div.innerHTML = `
     <div class="list-circle ${todo.completed ? 'checked' : ''}">
@@ -88,11 +90,11 @@ The project has no build step, no `package.json` and no tooling: every file is s
 - The **structure** comes from a template string, but the **user's text** is set with `textContent`. That's exactly right: if the text went into the template, typing `<img src=x onerror=alert(1)>` as a todo would run script (**XSS**). Only trusted, code-written strings go through `innerHTML`.
 - The completed state is shown with classes (`todo-done` on the row, the check image visible) and the CSS does the rest: gradient circle and line-through text ([style.css:116-123](docs/intermediate/to-do-app/css/style.css#L116-L123)).
 - The click handlers capture `todo.id` in a **closure**: each row's `onclick` remembers its own id. They use `onclick =` while the drag handlers use `addEventListener`; both work, but picking one is more consistent.
-- **Event delegation** would be the more scalable alternative: one `click` listener on `todoContainer` that checks `e.target.closest('.delete-x')` and reads the id from `data-id`. Rows are rebuilt on every render, so today each render creates and throws away several listeners per row.
+- **Event delegation** would be the more scalable alternative: one `click` listener on `todoContainer` that checks `e.target.closest('.delete-x')` and reads the id from the row's `data-id` (already there for drag and drop). Rows are rebuilt on every render, so today each render creates and throws away several listeners per row.
 
 ### 3. Add, toggle, delete
 
-- Where: [main.js:57-76](docs/intermediate/to-do-app/scripts/main.js#L57-L76) and [main.js:111-116](docs/intermediate/to-do-app/scripts/main.js#L111-L116)
+- Where: [main.js:65-84](docs/intermediate/to-do-app/scripts/main.js#L65-L84) and [main.js:121-126](docs/intermediate/to-do-app/scripts/main.js#L121-L126)
   ```js
   const toggleTodo = (id) => {
     todos = todos.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
@@ -106,38 +108,40 @@ The project has no build step, no `package.json` and no tooling: every file is s
 - Toggle and delete are **immutable updates**: they build a **new** array (and a new object for the toggled todo with the spread `{ ...t }`) instead of changing the old one. That's the style React and Redux require, and it avoids "who changed this?" bugs.
 - `addTodo` mutates with `todos.push(...)` and drag and drop with `splice`. Mixing both styles isn't wrong, but choosing one makes the code predictable.
 - `id: Date.now()` is a quick unique id; two todos added in the same millisecond would collide. `crypto.randomUUID()` avoids that.
-- **Entering a todo:** the listener uses `keypress` ([main.js:111-116](docs/intermediate/to-do-app/scripts/main.js#L111-L116)), which is **deprecated**; `keydown` replaces it. Since the input is inside a `<form>`, listening to the form's **`submit`** event is even better: Enter submits the form natively, and `preventDefault()` stops the page reload. Without that `preventDefault()`, pressing Enter in a one-input form reloads the page.
+- **Entering a todo:** the listener uses `keypress` ([main.js:121-126](docs/intermediate/to-do-app/scripts/main.js#L121-L126)), which is **deprecated**; `keydown` replaces it. Since the input is inside a `<form>`, listening to the form's **`submit`** event is even better: Enter submits the form natively, and `preventDefault()` stops the page reload. Without that `preventDefault()`, pressing Enter in a one-input form reloads the page.
 - `updateItemsLeft` prints `1 items left`; a small ternary fixes the plural.
 
-### 4. Filters: the state that isn't in the state
+### 4. Filters: making UI state part of the state
 
-- Where: [main.js:120-164](docs/intermediate/to-do-app/scripts/main.js#L120-L164)
+- Where: [main.js:8-13](docs/intermediate/to-do-app/scripts/main.js#L8-L13), [main.js:19](docs/intermediate/to-do-app/scripts/main.js#L19) and [main.js:130-142](docs/intermediate/to-do-app/scripts/main.js#L130-L142)
   ```js
-  const auxBtns = document.querySelectorAll('.desktop-filter-set div');
-  active.addEventListener('click', () => {
-    renderTodos(todos.filter(todo => !todo.completed));
-    auxBtns.forEach(btn => btn.classList.remove(classActiveFilter));
-    active.classList.add(classActiveFilter);
+  const FILTERS = {
+    all: () => true,
+    active: todo => !todo.completed,
+    completed: todo => todo.completed
+  };
+  let filter = 'all';
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filter = btn.dataset.filter;
+      renderTodos();
+    });
   });
   ```
-  (the real code checks `contains` before `remove`, which isn't needed: `remove` does nothing if the class is absent)
-- Which filter is selected is **not** stored anywhere in JS; it only exists as the `active-filter` class in the DOM. That causes three bugs:
-  1. **All three filters end up highlighted.** The filters are `<li>`s but the selector looks for `div`s (left over from an earlier version), so `auxBtns` is **empty** and the old highlight is never removed. The CSS hover rule `.desktop-filter-set div:hover` ([style.css:257-262](docs/intermediate/to-do-app/css/style.css#L257-L262)) has the same mismatch.
-  2. **The filter forgets itself.** On "Active", tick a todo: `toggleTodo` calls `renderTodos()` with no argument, so the **full** list comes back while "Active" is still highlighted.
-  3. **Drag and drop moves the wrong todo when filtered.** `data-index` is the index in the **filtered** list, but `splice` uses it on the **full** `todos` array.
-- **The fix is one idea:** make the filter part of the state and derive the visible list from it on every render.
-  ```js
-  let filter = 'all';                       // 'all' | 'active' | 'completed'
-  const visibleTodos = () => todos.filter(t =>
-    filter === 'all' ? true : filter === 'active' ? !t.completed : t.completed);
-  ```
-  `renderTodos()` then always renders `visibleTodos()` and highlights the button whose filter matches; drag and drop uses todo **ids** instead of indexes.
-- **Clear Completed** ([main.js:127-132](docs/intermediate/to-do-app/scripts/main.js#L127-L132)) loops over the completed todos calling `deleteTodo` for each, which **re-renders once per item**, and `todos.find(...).id` just looks up the id it already has. One line does it: `todos = todos.filter(t => !t.completed); renderTodos();`.
+- Each filter button says which filter it is with a `data-filter` attribute (`all`, `active`, `completed`), and those same words are the keys of `FILTERS`. A click only **changes the state**; `renderTodos()` uses `todos.filter(FILTERS[filter])` to pick what to show and `classList.toggle(classActiveFilter, btn.dataset.filter === filter)` to highlight exactly one button. Adding a filter would be one key in `FILTERS` and one `<li>`.
+- `FILTERS` is a **lookup table of functions** (sometimes called the *strategy* pattern): instead of an `if/else` chain on the filter name, the name picks the function to use.
+- **How it used to be, and why it broke.** The first version had three near-identical click handlers, each calling `renderTodos(filteredList)` and moving the `active-filter` class by hand. The selected filter was stored **nowhere in JS**, only as a CSS class in the DOM. That caused three bugs:
+  1. **All three filters ended up highlighted.** The code removing the old highlight selected `.desktop-filter-set div`, but the filters are `<li>`s (left over from an earlier version), so it found nothing. The CSS hover rule had the same `div` mismatch ([style.css:257-262](docs/intermediate/to-do-app/css/style.css#L257-L262), now `li`).
+  2. **The filter forgot itself.** On "Active", ticking a todo called `renderTodos()` with no argument, so the **full** list came back while "Active" was still highlighted.
+  3. **Drag and drop moved the wrong todo when filtered.** Rows stored their index in the **filtered** list, but `splice` used it on the **full** `todos` array.
+- All three had the same root cause, so one change fixed them: store the filter in a variable and derive everything visible from it on every render. That's the lesson worth keeping: **if the UI shows it, the state should hold it**.
+- **Clear Completed** ([main.js:131-134](docs/intermediate/to-do-app/scripts/main.js#L131-L134)) is one line, `todos = todos.filter(todo => !todo.completed)`, followed by one render. The first version called `deleteTodo` once per completed todo, which re-rendered once per item.
 - **Mobile has no filters at all:** `.desktop-filter-set` is `display: none` below 500px, and the `.mobile-filter-set` styled in the CSS has no markup in the HTML.
 
 ### 5. Drag and drop
 
-- Where: [main.js:78-109](docs/intermediate/to-do-app/scripts/main.js#L78-L109)
+- Where: [main.js:86-119](docs/intermediate/to-do-app/scripts/main.js#L86-L119)
   ```js
   function handleDragStart(e) {
     this.style.opacity = '0.4';
@@ -146,8 +150,8 @@ The project has no build step, no `package.json` and no tooling: every file is s
     e.dataTransfer.setData('text/html', this.innerHTML);
   }
   function handleDrop(e) {
-    const fromIndex = parseInt(dragSrcEl.dataset.index);
-    const toIndex = parseInt(this.dataset.index);
+    const fromIndex = todos.findIndex(t => t.id === Number(dragSrcEl.dataset.id));
+    const toIndex = todos.findIndex(t => t.id === Number(this.dataset.id));
     const movedItem = todos.splice(fromIndex, 1)[0];
     todos.splice(toIndex, 0, movedItem);
     renderTodos();
@@ -156,7 +160,8 @@ The project has no build step, no `package.json` and no tooling: every file is s
 - `draggable="true"` on each row enables the browser's native **HTML Drag and Drop API**:
   - `dragstart`: remember which row is being dragged (`dragSrcEl`) and dim it. `setData` is required by Firefox to start a drag at all, even though the data is never read here.
   - `dragover`: `preventDefault()` is what **allows a drop** on that element; by default elements refuse drops.
-  - `drop`: translate "dropped A on B" into "move index A to index B" in the **array**, then re-render. The DOM isn't reordered by hand; the state is.
+  - `drop`: translate "dropped A on B" into "move A to B's place" in the **array**, then re-render. The DOM isn't reordered by hand; the state is.
+- Each row carries its todo's **id** (`data-id`), not its position. With a filter on, the third row on screen may be the fifth todo in `todos`, so positions on screen can't be used on the full array; ids are the same everywhere. `findIndex` turns each id back into a position in `todos`. `Number(...)` is needed because `dataset` values are always **strings**, while the ids are numbers, and `===` doesn't convert types.
   - `dragend`: restore the opacity (the re-render already replaced the row, so this mostly matters when the drop is cancelled).
 - The handlers are `function`s, not arrow functions, on purpose: inside a regular function used as a listener, **`this` is the element** the listener is attached to. An arrow function would not get that `this`.
 - **Limits:** the native DnD API doesn't fire on **touch screens**, and it's not usable from the **keyboard**. Libraries like SortableJS use pointer events instead; for keyboard users, "move up/down" buttons are the usual accessible fallback.
@@ -197,10 +202,11 @@ The project has no build step, no `package.json` and no tooling: every file is s
 | `Array.splice` | main.js | Remove and insert an item to reorder the array |
 | Template literals + `innerHTML` | main.js | Build each row's structure |
 | `textContent` | main.js | Insert user text safely (no XSS) |
-| `data-*` attributes / `dataset` | main.js | Store each row's index for drag and drop |
+| `data-*` attributes / `dataset` | index.html, main.js | Each row's todo id for drag and drop; each filter button's name |
+| Lookup table of functions | main.js | `FILTERS[filter]` picks the filter function by name |
+| `classList.toggle(name, force)` | main.js | Adds or removes the highlight depending on a boolean |
 | Closures | main.js | Each row's handlers remember its todo id; the whole app is scoped inside the `DOMContentLoaded` callback |
 | `this` in regular-function listeners | main.js | The drag handlers get the row element as `this` |
-| Default parameters | main.js | `renderTodos(todosList = todos)` |
 | `DOMContentLoaded` | main.js | Run after the HTML is parsed |
 | `position: absolute` + `translateY(-50%)` | style.css | Circle and ✕ positioned inside each row |
 | `linear-gradient` | style.css | The checked circle's gradient |
@@ -212,14 +218,14 @@ The project has no build step, no `package.json` and no tooling: every file is s
 ### Single source of truth / state → render
 
 - **What it is:** keep the data in one place and derive the UI from it, instead of reading and patching the DOM.
-- **Where it shows up here:** the `todos` array and `renderTodos()`.
-- **Why it helps:** add, toggle, delete and reorder are each a few lines because none of them touch the DOM.
-- **Trade-off / alternative:** the rule is broken for the filter (state kept in a CSS class), which is exactly where the bugs are. Every piece of UI state (`filter`, later the theme) belongs in JS state.
+- **Where it shows up here:** the `todos` array, the `filter` variable and `renderTodos()`.
+- **Why it helps:** add, toggle, delete, filter and reorder are each a few lines because none of them touch the DOM.
+- **Trade-off / alternative:** the filter was first kept only as a CSS class, and that's exactly where the three bugs were (section 4). The theme still breaks the rule: it lives only as the `.dark` class on `<html>`.
 
 ### Derived state
 
 - **What it is:** values that can be computed from the state shouldn't be stored separately.
-- **Where it shows up here:** "items left" is computed from `todos` on every render (good). The filtered list should be derived the same way, from `todos` + `filter`, instead of being passed in by each button.
+- **Where it shows up here:** "items left", the visible list (`todos` + `filter`) and the highlighted button are all computed on every render, never stored.
 - **Why it helps:** derived values can never be out of date.
 
 ### Immutability
@@ -245,7 +251,6 @@ The project has no build step, no `package.json` and no tooling: every file is s
 
 Optional learning exercises:
 
-- Add `let filter = 'all'` to the state, derive the visible list in `renderTodos()`, and fix the `div` → `li` selector; that solves the highlight, "forgotten filter" and wrong-item-drag bugs at once (**single source of truth**). Use todo ids instead of indexes for drag and drop.
 - Save `todos` and the theme in `localStorage` and load them on start (**persistence**).
 - Move the background and icon swap into CSS under `html.dark` and media queries; reduce the JS to a class toggle (**separation of concerns**).
 - Replace the clickable `div`/`li`/`p`/`img` with buttons and checkboxes, add a `<label>`, use the form's `submit` event, and add the mobile filter bar the design shows (**accessibility, use the platform**).

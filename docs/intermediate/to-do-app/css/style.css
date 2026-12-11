@@ -254,9 +254,9 @@ input[type="text"] {
     font-weight: bold;
     width: 50%;
     cursor: initial;
-  } .desktop-filter-set div{
+  } .desktop-filter-set li{
     margin: 0 .5rem;
-  } .desktop-filter-set div:hover{
+  } .desktop-filter-set li:hover{
     cursor: pointer;
     color: var(--font-color-hover);
   }

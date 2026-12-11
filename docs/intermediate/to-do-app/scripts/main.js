@@ -2,36 +2,44 @@ document.addEventListener('DOMContentLoaded', () => {
   const todoInput = document.getElementById('todo-input');
   const todoContainer = document.querySelector('.container__section--todos');
   const itemsLeftSpan = document.querySelector('.desktop-btns-footer p:first-child');
+  const filterBtns = document.querySelectorAll('.desktop-filter-set [data-filter]');
   const classActiveFilter = 'active-filter';
-  
+
+  // Which todos each filter shows
+  const FILTERS = {
+    all: () => true,
+    active: todo => !todo.completed,
+    completed: todo => todo.completed
+  };
+
   let todos = [
     { id: 1, text: 'Talk with my Creator', completed: true },
     { id: 2, text: 'Prepare English class', completed: false }
   ];
+  let filter = 'all'; // 'all' | 'active' | 'completed'
 
-  const renderTodos = (todosList = todos) => {
+  // Renders the todos the current filter shows and highlights its button
+  const renderTodos = () => {
     const footer = document.querySelector('.desktop-btns-footer');
     todoContainer.innerHTML = '';
-    
-    todosList.forEach((todo, index) => {
-      const todoElement = createTodoElement(todo, index);
-      todoContainer.appendChild(todoElement);
-      
-      const hr = document.createElement('hr');
-      todoContainer.appendChild(hr);
+
+    todos.filter(FILTERS[filter]).forEach(todo => {
+      todoContainer.appendChild(createTodoElement(todo));
+      todoContainer.appendChild(document.createElement('hr'));
     });
 
     todoContainer.appendChild(footer);
+    filterBtns.forEach(btn => btn.classList.toggle(classActiveFilter, btn.dataset.filter === filter));
     updateItemsLeft();
   };
 
-  const createTodoElement = (todo, index) => {
+  const createTodoElement = (todo) => {
     const div = document.createElement('div');
     div.classList.add('todo-item');
     if (todo.completed) div.classList.add('todo-done');
-    
+
     div.setAttribute('draggable', true);
-    div.dataset.index = index;
+    div.dataset.id = todo.id;
 
     div.innerHTML = `
       <div class="list-circle ${todo.completed ? 'checked' : ''}">
@@ -93,9 +101,11 @@ document.addEventListener('DOMContentLoaded', () => {
   function handleDrop(e) {
     e.stopPropagation();
     if (dragSrcEl !== this) {
-      const fromIndex = parseInt(dragSrcEl.dataset.index);
-      const toIndex = parseInt(this.dataset.index);
-      
+      // Rows carry todo ids, not positions: with a filter on, a row's position
+      // in the list on screen is not its position in the full todos array
+      const fromIndex = todos.findIndex(t => t.id === Number(dragSrcEl.dataset.id));
+      const toIndex = todos.findIndex(t => t.id === Number(this.dataset.id));
+
       const movedItem = todos.splice(fromIndex, 1)[0];
       todos.splice(toIndex, 0, movedItem);
       
@@ -118,48 +128,16 @@ document.addEventListener('DOMContentLoaded', () => {
   renderTodos();
 
   // --- AUX BTNS ---
-  const clear = document.getElementById('btn-clear');
-  const all = document.getElementById('btn-all');
-  const active = document.getElementById('btn-active');
-  const completed = document.getElementById('btn-completed');
-  const auxBtns = document.querySelectorAll('.desktop-filter-set div');
-
-  clear.addEventListener('click', () => {
-    const filteredTodos = todos.filter(todo => todo.completed);
-    for (let i = 0; i < filteredTodos.length; i++) {
-      deleteTodo(todos.find(todo => todo.id === filteredTodos[i].id).id);
-    }
-  });
-
-  all.addEventListener('click', () => {
+  document.getElementById('btn-clear').addEventListener('click', () => {
+    todos = todos.filter(todo => !todo.completed);
     renderTodos();
-    auxBtns.forEach(btn => {
-      if (btn.classList.contains(classActiveFilter)) {
-        btn.classList.remove(classActiveFilter);
-      }
-    });
-    all.classList.add(classActiveFilter);
   });
 
-  active.addEventListener('click', () => {
-    const filteredTodos = todos.filter(todo => !todo.completed);
-    renderTodos(filteredTodos);
-    auxBtns.forEach(btn => {
-      if (btn.classList.contains(classActiveFilter)) {
-        btn.classList.remove(classActiveFilter);
-      }
+  // Filters only change the state; renderTodos() does the rest
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filter = btn.dataset.filter;
+      renderTodos();
     });
-    active.classList.add(classActiveFilter);
-  });
-
-  completed.addEventListener('click', () => {
-    const filteredTodos = todos.filter(todo => todo.completed);
-    renderTodos(filteredTodos);
-    auxBtns.forEach(btn => {
-      if (btn.classList.contains(classActiveFilter)) {
-        btn.classList.remove(classActiveFilter);
-      }
-    });
-    completed.classList.add(classActiveFilter);
   });
 });
