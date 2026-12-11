@@ -17,6 +17,13 @@ node_modules/
 !docs/intermediate/calculator-app/tsconfig*.json
 !docs/intermediate/calculator-app/.oxlintrc.json
 
+# sunnyside-agency-landing-page (Angular + SASS): keep config, build output in dist/ is committed
+!docs/junior/sunnyside-agency-landing-page/package.json
+!docs/junior/sunnyside-agency-landing-page/package-lock.json
+!docs/junior/sunnyside-agency-landing-page/angular.json
+!docs/junior/sunnyside-agency-landing-page/tsconfig*.json
+!docs/junior/sunnyside-agency-landing-page/.oxlintrc.json
+
 # Angular CLI build cache, at any depth
 .angular/
 
