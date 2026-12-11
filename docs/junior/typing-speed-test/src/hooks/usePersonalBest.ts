@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 const STORAGE_KEY = 'typing-speed-test:pb'
 
@@ -32,12 +32,17 @@ export function usePersonalBest() {
     setPb((prev) => (prev === null || wpm > prev ? wpm : prev))
   }, [])
 
+  // What storage holds right now. Starts as the value just read, so the effect
+  // below does not write the same PB back on first load.
+  const storedRef = useRef(pb)
+
   // Writing to storage is a side effect, so it lives in an effect that
   // mirrors the state, not inside the setState updater above.
   useEffect(() => {
-    if (pb === null) return
+    if (pb === null || pb === storedRef.current) return
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ wpm: pb }))
+      storedRef.current = pb
     } catch {
       // Nothing to do: the PB still works for this session.
     }
