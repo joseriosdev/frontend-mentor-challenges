@@ -5,6 +5,23 @@
 @use 'base';
 @use 'mixins' as *;
 
+// Baseline focus ring for every link and button; components recolor it with focus-ring().
+:where(a, button):focus-visible {
+  outline: 2px solid var(--color-grey-950);
+  outline-offset: 4px;
+}
+
+// Respect the OS "reduce motion" setting: no transitions anywhere.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
 // Hidden visually, still read by screen readers.
 .visually-hidden {
   position: absolute;
@@ -43,6 +60,18 @@
     height: 0.625rem;
     border-radius: 0.3125rem;
     background-color: color-mix(in srgb, var(--underline) 25%, transparent);
+    transition: background-color 0.2s ease;
+  }
+
+  // The bar goes from 25% to 100% of its color.
+  @include hover {
+    &::after {
+      background-color: var(--underline);
+    }
+  }
+
+  &:focus-visible::after {
+    background-color: var(--underline);
   }
 
   &--yellow {

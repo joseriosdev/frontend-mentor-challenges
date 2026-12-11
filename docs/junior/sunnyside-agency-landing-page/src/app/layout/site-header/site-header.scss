@@ -23,6 +23,8 @@
 }
 
 .site-header__home {
+  @include focus-ring(var(--color-white));
+
   @include mq(lg) {
     app-logo {
       width: 10.625rem; // ~170px at 1440
@@ -38,6 +40,12 @@
   background: none;
   border: 0;
   cursor: pointer;
+
+  @include focus-ring(var(--color-white));
+
+  img {
+    transition: opacity 0.2s ease;
+  }
 
   &[aria-expanded='true'] img {
     opacity: 0.5;
@@ -107,9 +115,27 @@
 .nav__link {
   display: inline-block;
   color: var(--color-grey-550);
+  transition:
+    color 0.2s ease,
+    opacity 0.2s ease,
+    background-color 0.2s ease;
+
+  // Not in the designs (assumption): darker in the cream panel, dimmed over the hero.
+  @include hover {
+    color: var(--color-grey-950);
+  }
+
+  @include focus-ring(var(--color-grey-950));
 
   @include mq(md) {
     color: var(--color-white);
+
+    @include hover {
+      color: var(--color-white);
+      opacity: 0.7;
+    }
+
+    @include focus-ring(var(--color-white));
   }
 }
 
@@ -123,11 +149,23 @@
   color: var(--color-grey-950);
   background-color: var(--color-yellow-500);
 
+  @include hover {
+    color: var(--color-grey-950);
+    opacity: 0.8; // assumption: the mobile Contact has no design for hover
+  }
+
   @include mq(md) {
     margin-top: 0;
     padding: 1rem 2.1rem; // ~56 × 146px pill
     font-size: 0.9375rem;
     line-height: 1.6;
     background-color: var(--color-white);
+
+    // As in active-states.jpg: the pill turns translucent with white text.
+    @include hover {
+      color: var(--color-white);
+      background-color: var(--color-white-25);
+      opacity: 1;
+    }
   }
 }

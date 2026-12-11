@@ -18,6 +18,23 @@
   }
 }
 
+// As in active-states.jpg: links and icons turn white on hover.
+.site-footer__home,
+.footer-nav__link,
+.social__link {
+  transition: color 0.2s ease;
+
+  @include hover {
+    color: var(--color-white);
+  }
+
+  @include focus-ring(var(--color-white));
+}
+
+.attribution a {
+  @include focus-ring(var(--color-green-800));
+}
+
 .site-footer__home app-logo {
   @include mq(lg) {
     width: 8.9rem; // ~1.15× the mobile size
