@@ -4,6 +4,7 @@
         "projects": [
             {
                 "url": "./newbie/interactive-rating/",
+                "explanation": "./explanations/NW_interactive-rating.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/uvyyaf5ua06symjnjpe1.jpg",
                 "name": "Interactive Rating",
                 "title": "HTML - CSS",
@@ -11,6 +12,7 @@
             },
             {
                 "url": "https://joseriosdev.github.io/faq-cmp-frontendMentor/",
+                "explanation": "./explanations/NW_faq-component.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/q_auto:good,w_900/Challenges/y4zn9ukalew5zbnodrjs.jpg",
                 "name": "FAQ component",
                 "title": "REACT",
@@ -18,6 +20,7 @@
             },
             {
                 "url": "./newbie/social-proof-section/",
+                "explanation": "./explanations/NW_social-proof-section.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/q_auto:good,w_900/Challenges/c5mnesn5eknealmjz4w2.jpg",
                 "name": "Social Proof",
                 "title": "HTML - CSS",
@@ -25,6 +28,7 @@
             },
             {
                 "url": "./newbie/article-preview-component/",
+                "explanation": "./explanations/NW_article-preview-component.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/q_auto:good,w_900/Challenges/xqhq3ggsxbtkv4o3av6j.jpg",
                 "name": "Article Preview",
                 "title": "HTML - CSS - JS",
@@ -32,6 +36,7 @@
             },
             {
                 "url": "./newbie/four-cards/",
+                "explanation": "./explanations/NW_four-cards.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/q_auto,w_700/Challenges/a3b5gbgtfbtiqrdawpwp.jpg",
                 "name": "Four Card Feature",
                 "title": "HTML - CSS",
@@ -39,6 +44,7 @@
             },
             {
                 "url": "./newbie/ping-coming-soom/",
+                "explanation": "./explanations/NW_ping-coming-soon.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/i30yb3bo5vfag44bojox.jpg",
                 "name": "Ping Comming Soon",
                 "title": "HTML - CSS - JS",
@@ -46,6 +52,7 @@
             },
             {
                 "url": "./newbie/3-col-card/",
+                "explanation": "./explanations/NW_3-col-card.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/juir90bwmmvlo86g9paz.jpg",
                 "name": "3 Column Card",
                 "title": "HTML - CSS",
@@ -53,6 +60,7 @@
             },
             {
                 "url": "./newbie/profile-card-component/",
+                "explanation": "./explanations/NW_profile-card-component.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/q_auto,w_700/Challenges/dia0o9uigiiz4gebiqps.jpg",
                 "name": "Profile Card",
                 "title": "HTML - CSS",
@@ -60,6 +68,7 @@
             },
             {
                 "url": "./newbie/single-price/",
+                "explanation": "./explanations/NW_single-price.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/q_auto,w_700/Challenges/i6wu7n5sthrxgfpfibvx.jpg",
                 "name": "Single Price",
                 "title": "HTML - CSS",
@@ -80,6 +89,7 @@
             },
             {
                 "url": "./junior/typing-speed-test/dist/",
+                "explanation": "./explanations/JR_typing-test.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/urgzptajdim2zmd4eume.jpg",
                 "name": "Typing Speed Test",
                 "title": "REACT - TS",
