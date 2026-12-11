@@ -73,13 +73,17 @@ A typing speed test. The user picks a difficulty (Easy / Medium / Hard) and a mo
   | # | Command | Run from | What it does |
   | --- | --- | --- | --- |
   | 1 | `npm create vite@latest typing-speed-test -- --template react-ts` | `docs/junior/` | Scaffolds the React + TS project. Then delete its `.gitignore` (it ignores `dist`) and the demo files (`public/vite.svg`, `src/assets/react.svg`, demo CSS, counter). |
-  | 2 | `npm install` | `docs/junior/typing-speed-test/` | Installs dependencies into `node_modules/` (git-ignored). |
-  | 3 | `npm run dev` | `docs/junior/typing-speed-test/` | Vite dev server with hot reload. |
-  | 4 | `npm run lint` / `npx tsc -b` | `docs/junior/typing-speed-test/` | ESLint / TypeScript type check. |
-  | 5 | `npm run build` | `docs/junior/typing-speed-test/` | `tsc -b && vite build`: production bundle into `dist/`. Commit it. |
-  | 6 | `npm run preview` | `docs/junior/typing-speed-test/` | Serves `dist/` locally to check the build. |
-  | 7 | `npx serve docs` | repo root | Serves the showcase; open `/junior/typing-speed-test/dist/`. |
-  | 8 | `git check-ignore -v --no-index <path>` | repo root | Shows which `.gitignore` rule decides a path (`!` = committed). |
+  | 2 | `npm install` | `docs/junior/typing-speed-test/` | Installs dependencies into `node_modules/` (git-ignored). Run it again after every clone. |
+  | 3 | `npm install -D vitest @playwright/test oxlint @types/node` | `docs/junior/typing-speed-test/` | Dev-only tools: Vitest (unit tests, reads `vite.config.ts`), Playwright (browser tests), Oxlint (the linter; remove ESLint if the template added it), Node types for the config files. |
+  | 4 | `npx playwright install chromium` | `docs/junior/typing-speed-test/` | Downloads the Chromium browser Playwright drives. Once per machine, stored outside the repo. |
+  | 5 | `npm run dev` | `docs/junior/typing-speed-test/` | Vite dev server with hot reload. |
+  | 6 | `npm run lint` / `npx tsc -b` | `docs/junior/typing-speed-test/` | Oxlint (config in `.oxlintrc.json`) / TypeScript type check. |
+  | 7 | `npm test` / `npm run test:run` | `docs/junior/typing-speed-test/` | Vitest unit tests (`src/**/*.test.ts`): watch mode / single run. |
+  | 8 | `npm run test:e2e` | `docs/junior/typing-speed-test/` | Playwright: builds, serves `dist/` on port 4274 and runs `tests/e2e/` in Chromium. |
+  | 9 | `npm run build` | `docs/junior/typing-speed-test/` | `tsc -b && vite build`: production bundle into `dist/`. Commit it. |
+  | 10 | `npm run preview` | `docs/junior/typing-speed-test/` | Serves `dist/` locally to check the build. |
+  | 11 | `npx serve docs` | repo root | Serves the showcase; open `/junior/typing-speed-test/dist/`. |
+  | 12 | `git check-ignore -v --no-index <path>` | repo root | Shows which `.gitignore` rule decides a path (`!` = committed). |
 
   `base: './'` is required so asset URLs are relative and work under `/junior/typing-speed-test/dist/` on Netlify.
 - **.gitignore** (already added to the root `.gitignore`):
@@ -87,6 +91,7 @@ A typing speed test. The user picks a difficulty (Easy / Medium / Hard) and a mo
   !docs/junior/typing-speed-test/package.json
   !docs/junior/typing-speed-test/package-lock.json
   !docs/junior/typing-speed-test/tsconfig*.json
+  !docs/junior/typing-speed-test/.oxlintrc.json
   !docs/junior/typing-speed-test/src/data/passages.json
   ```
   `node_modules/` is ignored at any depth.
