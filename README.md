@@ -33,6 +33,7 @@ A collection of my solutions to [Frontend Mentor](https://www.frontendmentor.io/
 | Blogr Landing Page | HTML · CSS · JS | [Live](https://brownny87.github.io/blogr-landing-page-main/) *(collaborative, separate repo)* |
 | Testimonials Grid Section | HTML · CSS | [Code](docs/junior/testimonials-grid-section-main/) · [Live](https://front-challenges-jdr.netlify.app/junior/testimonials-grid-section-main/) |
 | Typing Speed Test | React · TypeScript | [Code](docs/junior/typing-speed-test/) · [Live](https://front-challenges-jdr.netlify.app/junior/typing-speed-test/dist/) |
+| Sunnyside Agency Landing Page | Angular · TypeScript · SASS | [Code](docs/junior/sunnyside-agency-landing-page/) · [Live](https://front-challenges-jdr.netlify.app/junior/sunnyside-agency-landing-page/dist/) |
 
 ### 🟨 Intermediate
 
