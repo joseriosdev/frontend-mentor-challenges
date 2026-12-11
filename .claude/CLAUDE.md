@@ -6,7 +6,7 @@ Guidance for Claude Code when working in this repository.
 
 A monorepo of solutions to [Frontend Mentor](https://www.frontendmentor.io/challenges) challenges, plus a showcase page that links to all of them.
 
-- Live site: https://front-challenges-jdr.netlify.app/ (served from `docs/`)
+- Live site: https://josechallenges.netlify.app/ (served from `docs/`)
 - Each challenge is an **independent, self-contained static project**. Projects share no code, build or dependencies.
 - The owner uses AI as a **mentor, not a shortcut**. When asked to help with a challenge, explain the reasoning, suggest approaches and review code. Do not silently write whole solutions unless explicitly asked.
 

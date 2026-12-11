@@ -2,7 +2,7 @@
 
 A collection of my solutions to [Frontend Mentor](https://www.frontendmentor.io/challenges) challenges, from **Newbie** to **Guru**, including solo work and team collaborations.
 
-**🔗 Live showcase: [front-challenges-jdr.netlify.app](https://front-challenges-jdr.netlify.app/)**
+**🔗 Live showcase: [josechallenges.netlify.app](https://josechallenges.netlify.app/)**
 
 > AI is used as a mentor, not a shortcut. This repo is my playground for mastering frontend fundamentals and architecture through intentional practice, trying a different tool or approach in each challenge.
 
@@ -14,33 +14,33 @@ A collection of my solutions to [Frontend Mentor](https://www.frontendmentor.io/
 
 | Project | Stack | Links |
 | --- | --- | --- |
-| Interactive Rating | HTML · CSS · JS | [Code](docs/newbie/interactive-rating/) · [Live](https://front-challenges-jdr.netlify.app/newbie/interactive-rating/) |
+| Interactive Rating | HTML · CSS · JS | [Code](docs/newbie/interactive-rating/) · [Live](https://josechallenges.netlify.app/newbie/interactive-rating/) |
 | FAQ Component | React | [Live](https://joseriosdev.github.io/faq-cmp-frontendMentor/) *(separate repo)* |
-| Social Proof Section | HTML · CSS | [Code](docs/newbie/social-proof-section/) · [Live](https://front-challenges-jdr.netlify.app/newbie/social-proof-section/) |
-| Article Preview Component | HTML · CSS · JS | [Code](docs/newbie/article-preview-component/) · [Live](https://front-challenges-jdr.netlify.app/newbie/article-preview-component/) |
-| Four Card Feature | HTML · CSS | [Code](docs/newbie/four-cards/) · [Live](https://front-challenges-jdr.netlify.app/newbie/four-cards/) |
-| Ping Coming Soon | HTML · CSS · JS | [Code](docs/newbie/ping-coming-soom/) · [Live](https://front-challenges-jdr.netlify.app/newbie/ping-coming-soom/) |
-| 3 Column Card | HTML · CSS | [Code](docs/newbie/3-col-card/) · [Live](https://front-challenges-jdr.netlify.app/newbie/3-col-card/) |
-| Profile Card | HTML · CSS | [Code](docs/newbie/profile-card-component/) · [Live](https://front-challenges-jdr.netlify.app/newbie/profile-card-component/) |
-| Single Price | HTML · CSS | [Code](docs/newbie/single-price/) · [Live](https://front-challenges-jdr.netlify.app/newbie/single-price/) |
+| Social Proof Section | HTML · CSS | [Code](docs/newbie/social-proof-section/) · [Live](https://josechallenges.netlify.app/newbie/social-proof-section/) |
+| Article Preview Component | HTML · CSS · JS | [Code](docs/newbie/article-preview-component/) · [Live](https://josechallenges.netlify.app/newbie/article-preview-component/) |
+| Four Card Feature | HTML · CSS | [Code](docs/newbie/four-cards/) · [Live](https://josechallenges.netlify.app/newbie/four-cards/) |
+| Ping Coming Soon | HTML · CSS · JS | [Code](docs/newbie/ping-coming-soom/) · [Live](https://josechallenges.netlify.app/newbie/ping-coming-soom/) |
+| 3 Column Card | HTML · CSS | [Code](docs/newbie/3-col-card/) · [Live](https://josechallenges.netlify.app/newbie/3-col-card/) |
+| Profile Card | HTML · CSS | [Code](docs/newbie/profile-card-component/) · [Live](https://josechallenges.netlify.app/newbie/profile-card-component/) |
+| Single Price | HTML · CSS | [Code](docs/newbie/single-price/) · [Live](https://josechallenges.netlify.app/newbie/single-price/) |
 
 ### 🟩 Junior
 
 | Project | Stack | Links |
 | --- | --- | --- |
-| Crowdfunding Product Page | Web Components · JS modules | [Code](docs/junior/crowdfunding/) · [Live](https://front-challenges-jdr.netlify.app/junior/crowdfunding/) *(collaborative)* |
-| Advice Generator | HTML · CSS · JS · API | [Code](docs/junior/advice-generator/) · [Live](https://front-challenges-jdr.netlify.app/junior/advice-generator/) |
+| Crowdfunding Product Page | Web Components · JS modules | [Code](docs/junior/crowdfunding/) · [Live](https://josechallenges.netlify.app/junior/crowdfunding/) *(collaborative)* |
+| Advice Generator | HTML · CSS · JS · API | [Code](docs/junior/advice-generator/) · [Live](https://josechallenges.netlify.app/junior/advice-generator/) |
 | Blogr Landing Page | HTML · CSS · JS | [Live](https://brownny87.github.io/blogr-landing-page-main/) *(collaborative, separate repo)* |
-| Testimonials Grid Section | HTML · CSS | [Code](docs/junior/testimonials-grid-section-main/) · [Live](https://front-challenges-jdr.netlify.app/junior/testimonials-grid-section-main/) |
-| Typing Speed Test | React · TypeScript | [Code](docs/junior/typing-speed-test/) · [Live](https://front-challenges-jdr.netlify.app/junior/typing-speed-test/dist/) |
-| Sunnyside Agency Landing Page | Angular · TypeScript · SASS | [Code](docs/junior/sunnyside-agency-landing-page/) · [Live](https://front-challenges-jdr.netlify.app/junior/sunnyside-agency-landing-page/dist/) |
+| Testimonials Grid Section | HTML · CSS | [Code](docs/junior/testimonials-grid-section-main/) · [Live](https://josechallenges.netlify.app/junior/testimonials-grid-section-main/) |
+| Typing Speed Test | React · TypeScript | [Code](docs/junior/typing-speed-test/) · [Live](https://josechallenges.netlify.app/junior/typing-speed-test/dist/) |
+| Sunnyside Agency Landing Page | Angular · TypeScript · SASS | [Code](docs/junior/sunnyside-agency-landing-page/) · [Live](https://josechallenges.netlify.app/junior/sunnyside-agency-landing-page/dist/) |
 
 ### 🟨 Intermediate
 
 | Project | Stack | Links |
 | --- | --- | --- |
-| Calculator App | Angular · TypeScript | [Code](docs/intermediate/calculator-app/) · [Live](https://front-challenges-jdr.netlify.app/intermediate/calculator-app/dist/) |
-| Todo App | HTML · CSS · JS | [Code](docs/intermediate/to-do-app/) · [Live](https://front-challenges-jdr.netlify.app/intermediate/to-do-app/) |
+| Calculator App | Angular · TypeScript | [Code](docs/intermediate/calculator-app/) · [Live](https://josechallenges.netlify.app/intermediate/calculator-app/dist/) |
+| Todo App | HTML · CSS · JS | [Code](docs/intermediate/to-do-app/) · [Live](https://josechallenges.netlify.app/intermediate/to-do-app/) |
 
 ### 🟧 Advanced · 🟥 Guru
 

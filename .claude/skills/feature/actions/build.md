@@ -29,7 +29,7 @@ Safe to run any number of times: every step either regenerates output or updates
    - In `rawProjectsData.json`, find the object whose `level` matches and look for an entry whose `url` is `./<project-url>`. The card must end up **first** in that level's `projects` array, so the newest challenge shows first in its tab (the grid renders in array order): if the entry exists, update it and move it to the start of the array; otherwise insert it at the start (never append it at the end). Leave the other entries in their current order. Use the entry from the spec's "Showcase entry" section (`url`, `img`, `name`, `title`, `subtitle`). If the spec has no preview `img` URL, ask the user for it (Frontend Mentor's preview image URL) instead of inventing one.
    - Keep values free of unescaped HTML (the grid uses `innerHTML`), and check the file still parses as JSON afterwards (e.g. `node -e "JSON.parse(require('fs').readFileSync('docs/assets/rawProjectsData.json','utf8'))"`).
    - Check that `docs/index.html` has a radio tab for the level (`id="<level>"`). All five levels exist today; if one is ever missing, tell the user instead of editing the page.
-   - In the root `README.md`, add or update the project's row in its level's table (`[Code](<source folder>/) · [Live](https://front-challenges-jdr.netlify.app/<project-url>)`), replacing "Coming soon" for that level if it was there.
+   - In the root `README.md`, add or update the project's row in its level's table (`[Code](<source folder>/) · [Live](https://josechallenges.netlify.app/<project-url>)`), replacing "Coming soon" for that level if it was there.
 
 5. **Verify it is navigable**, the way Netlify serves it:
    - Check the built `index.html` and its CSS/JS use **relative** asset paths (`./` or no leading slash). An absolute `/assets/...` path works in the dev server but breaks under `/<project-url>`. If you find one, it usually means the relative base config is missing (`base: './'` in Vite, `--base-href ./` in Angular): fix the config and rebuild, explaining why.
@@ -38,7 +38,7 @@ Safe to run any number of times: every step either regenerates output or updates
 6. **Report**:
    - What was built and where (deploy folder), and which files changed in `docs/assets/` and `README.md`.
    - Lint and test results: number of unit and browser tests passed, any lint warnings (or that the project has no tests).
-   - How to navigate it: `npx serve docs` (repo root), then open `http://localhost:3000/` → the `<level>` tab → the card, or directly `http://localhost:3000/<project-url>`. Live URL after pushing `main`: `https://front-challenges-jdr.netlify.app/<project-url>`.
+   - How to navigate it: `npx serve docs` (repo root), then open `http://localhost:3000/` → the `<level>` tab → the card, or directly `http://localhost:3000/<project-url>`. Live URL after pushing `main`: `https://josechallenges.netlify.app/<project-url>`.
    - For build-step projects, remind the user that the build output is a snapshot: after changing the source, run `/feature build` again (or `npm run build`) so `dist/` stays in sync.
 
 Do not commit here; `complete` commits the source, the build output and the showcase changes together.

@@ -2,7 +2,7 @@
 
 This is a solution to the [Typing Speed Test challenge on Frontend Mentor](https://www.frontendmentor.io/challenges) (Junior level), built with React and TypeScript.
 
-- **Live site:** https://front-challenges-jdr.netlify.app/junior/typing-speed-test/dist/
+- **Live site:** https://josechallenges.netlify.app/junior/typing-speed-test/dist/
 - **Source:** this folder (`docs/junior/typing-speed-test/`)
 
 ![Preview](https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/urgzptajdim2zmd4eume.jpg)

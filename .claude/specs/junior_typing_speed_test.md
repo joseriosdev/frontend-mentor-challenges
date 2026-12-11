@@ -336,7 +336,7 @@ Entry to add to `docs/assets/rawProjectsData.json` under level `junior`:
 ```
 And a matching row in the root `README.md` Junior table:
 ```
-| Typing Speed Test | React · TypeScript | [Code](docs/junior/typing-speed-test/) · [Live](https://front-challenges-jdr.netlify.app/junior/typing-speed-test/dist/) |
+| Typing Speed Test | React · TypeScript | [Code](docs/junior/typing-speed-test/) · [Live](https://josechallenges.netlify.app/junior/typing-speed-test/dist/) |
 ```
 
 ## 11. Acceptance criteria

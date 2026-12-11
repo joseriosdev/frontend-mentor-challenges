@@ -326,7 +326,7 @@ Insert at the **start** of the `projects` array for level `intermediate` in `doc
 ```
 And a row in the Intermediate table of the root `README.md`:
 ```
-| Calculator App | Angular · TypeScript | [Code](docs/intermediate/calculator-app/) · [Live](https://front-challenges-jdr.netlify.app/intermediate/calculator-app/dist/) |
+| Calculator App | Angular · TypeScript | [Code](docs/intermediate/calculator-app/) · [Live](https://josechallenges.netlify.app/intermediate/calculator-app/dist/) |
 ```
 
 ## 14. Acceptance criteria

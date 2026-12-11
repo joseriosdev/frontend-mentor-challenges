@@ -394,7 +394,7 @@ Insert at the **start** of the `projects` array for level `junior` in `docs/asse
 ```
 And a row in the Junior table of the root `README.md`:
 ```
-| Sunnyside Agency Landing Page | Angular · TypeScript · SASS | [Code](docs/junior/sunnyside-agency-landing-page/) · [Live](https://front-challenges-jdr.netlify.app/junior/sunnyside-agency-landing-page/dist/) |
+| Sunnyside Agency Landing Page | Angular · TypeScript · SASS | [Code](docs/junior/sunnyside-agency-landing-page/) · [Live](https://josechallenges.netlify.app/junior/sunnyside-agency-landing-page/dist/) |
 ```
 
 ## 14. Acceptance criteria
