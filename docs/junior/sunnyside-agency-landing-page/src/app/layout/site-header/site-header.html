@@ -1,0 +1,33 @@
+<header class="site-header">
+  <a class="site-header__home" href="#main" aria-label="Sunnyside home">
+    <app-logo [decorative]="true" />
+  </a>
+
+  <button
+    #toggle
+    type="button"
+    class="menu-toggle"
+    aria-controls="primary-nav"
+    [attr.aria-expanded]="menu.isOpen()"
+    (click)="menu.dispatch('toggle')"
+  >
+    <img src="images/icon-hamburger.svg" alt="" width="24" height="18" />
+    <span class="visually-hidden">{{ menu.isOpen() ? 'Close menu' : 'Open menu' }}</span>
+  </button>
+
+  <nav id="primary-nav" class="nav" aria-label="Primary" [class.is-open]="menu.isOpen()">
+    <ul class="nav__list" role="list">
+      @for (link of links; track link.href) {
+        <li>
+          <a
+            class="nav__link"
+            [class.nav__cta]="link.href === '#contact'"
+            [href]="link.href"
+            (click)="menu.dispatch('navigate')"
+            >{{ link.label }}</a
+          >
+        </li>
+      }
+    </ul>
+  </nav>
+</header>
