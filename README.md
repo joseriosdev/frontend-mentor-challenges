@@ -34,6 +34,7 @@ A collection of my solutions to [Frontend Mentor](https://www.frontendmentor.io/
 | Testimonials Grid Section | HTML · CSS | [Code](docs/junior/testimonials-grid-section-main/) · [Live](https://josechallenges.netlify.app/junior/testimonials-grid-section-main/) |
 | Typing Speed Test | React · TypeScript | [Code](docs/junior/typing-speed-test/) · [Live](https://josechallenges.netlify.app/junior/typing-speed-test/dist/) |
 | Sunnyside Agency Landing Page | Angular · TypeScript · SASS | [Code](docs/junior/sunnyside-agency-landing-page/) · [Live](https://josechallenges.netlify.app/junior/sunnyside-agency-landing-page/dist/) |
+| Product List with Cart | SolidJS · TypeScript · Tailwind · SASS | [Code](docs/junior/product-list-with-cart/) · [Live](https://josechallenges.netlify.app/junior/product-list-with-cart/dist/) |
 
 ### 🟨 Intermediate
 

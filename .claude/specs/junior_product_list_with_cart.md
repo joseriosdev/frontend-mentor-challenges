@@ -238,11 +238,11 @@ Mobile first. Media queries live in **the JSX, as Tailwind's responsive variants
 | --- | --- | --- |
 | Mobile (base) | none, `375px` design | One column: "Desserts", then the product list (1 card per row, photo full width ~327 × 212px using the **mobile** crop), then the cart panel, full width. The modal is a **bottom sheet**: full width, top corners rounded, starts ~6rem from the top, scrolls inside. |
 | Tablet | `md:` `(width >= 48rem)` | Product grid: 3 columns (`md:grid-cols-3`, `gap-x-6 gap-y-8`) using the **tablet** crop. Cart stays below the list, full width. Modal centered, 36rem wide, all corners rounded. |
-| Desktop | `lg:` `(width >= 64rem)`, checked against the `1440px` design | Two-column page grid: `lg:grid-cols-[1fr_minmax(18rem,24rem)] lg:gap-8`. Products stay 3 columns with the **desktop** crop (~250 × 240px at 1440); the cart is the right column (`lg:self-start lg:sticky lg:top-8`). Container `max-w-[76rem] mx-auto`. |
+| Desktop | `lg:` `(width >= 64rem)`, checked against the `1440px` design | Two-column page grid: `lg:grid-cols-[1fr_18rem]`, `xl:grid-cols-[1fr_24rem]`, `gap-8` (fixed tracks: a `minmax()` track is grown to its max before `1fr` gets the leftover, so `minmax(18rem,24rem)` would stay 24rem at 1024px and leave only 160px per product). Products stay 3 columns with the **desktop** crop (~250 × 240px at 1440); the cart is the right column (`lg:self-start lg:sticky lg:top-8`). Container `max-w-[76rem] mx-auto`. |
 
 Details:
 - **Image swap:** `<picture>` with `<source media="(width >= 64rem)" srcset={images.desktop}>`, `<source media="(width >= 48rem)" srcset={images.tablet}>` and `<img src={images.mobile}>`, with `width`/`height` attributes and `object-cover` so the box keeps its ratio while loading. `loading="lazy"` for every card except the first row.
-- **1024-1200px check:** at 64rem each product column is only ~180px wide. Check that the 160px pill still fits inside the card. If it doesn't, shrink the cart to `18rem` or let the pill be `w-[min(10rem,90%)]`.
+- **1024-1280px check:** with the 18rem cart, each product column is ~192px at 1024px, so the 160px pill fits; the pill also has `max-w-[calc(100%-1rem)]` as a guard.
 - **Large screens (≥ 1440px):** the container stops at 76rem and centers; the background stays rose-50.
 - **320px:** the pill, the cart lines and the modal lines must not overflow. Long names in the modal **truncate with an ellipsis** (`truncate`, seen in the mobile design "Vanilla Bean Crème B…"); in the cart they wrap.
 - Typography doesn't change between breakpoints.
@@ -265,7 +265,7 @@ Details:
 ### CartControl (`CartControl.tsx`)
 - **Purpose:** the morphing pill.
 - **Structure:** `<Show when={quantity() > 0} fallback={<AddButton/>}>` →
-  - **Add:** `<button type="button">` with the cart icon (`alt=""`) + "Add to Cart" and an accessible name "Add Waffle with Berries to cart" (visually hidden suffix or `aria-label`).
+  - **Add:** `<button type="button">` with the cart icon (`alt=""`) + "Add to Cart" and a visually hidden suffix, so the accessible name is "Add to Cart: Waffle with Berries". It starts with the visible label (WCAG 2.5.3 Label in Name, for voice control) and still names the product.
   - **Stepper:** a `<div role="group" aria-label="Quantity of Waffle with Berries">` with `<button aria-label="Decrease quantity">` (IconDecrement), `<span aria-live="off">{quantity()}</span>`, `<button aria-label="Increase quantity">` (IconIncrement).
 - **States:**
   - Add: default white bg, 1px rose-400 border, rose-900 text; **hover/focus-visible:** border red, text red (active-states.jpg).
@@ -369,11 +369,11 @@ Runner: Vitest (`src/**/*.test.ts`, Node environment) + Playwright (Chromium, `t
 | 2 | Remove from cart | Add Classic Tiramisu and Pistachio Baklava; click "Remove Classic Tiramisu from cart" | One line left (Baklava), "Your Cart (1)", total "$4.00"; the Tiramisu card shows "Add to Cart" again |
 | 3 | Confirm and start a new order | Add Tiramisu ×1, Crème Brûlée ×4 (add + 3 increases), Panna Cotta ×2; click "Confirm Order"; check the dialog; click "Start New Order" | Dialog "Order Confirmed" is visible with 3 lines and "$46.50"; after Start New Order the dialog is closed, "Your Cart (0)", every card shows "Add to Cart", the "Desserts" heading has focus |
 
-Use role-based locators (`getByRole('button', { name: 'Add Waffle with Berries to cart' })`, `getByRole('dialog', { name: 'Order Confirmed' })`), so the tests also check the accessible names.
+Use role-based locators (`getByRole('button', { name: 'Add to Cart: Waffle with Berries' })`, `getByRole('dialog', { name: 'Order Confirmed' })`), so the tests also check the accessible names.
 
 ## 12. Accessibility
 - Landmarks: `<main>` (products section + cart `<aside>`), `<footer>`. Headings: one `<h1>` "Desserts"; product names `<h2>`; cart title `<h2>`; dialog title `<h2>`.
-- Every button has an accessible name that includes the product: "Add Waffle with Berries to cart", "Increase/Decrease quantity" inside a group labelled "Quantity of …", "Remove … from cart". The icons are `aria-hidden` / `alt=""`.
+- Every button has an accessible name that includes the product: "Add to Cart: Waffle with Berries" (visible label first, WCAG 2.5.3), "Increase/Decrease quantity" inside a group labelled "Quantity of …", "Remove … from cart". The icons are `aria-hidden` / `alt=""`.
 - Focus is never lost: the Add ↔ stepper swap, a remove and Start New Order each move focus as described in section 8.
 - One polite live region announces cart changes (not on every render; one message per action).
 - `<dialog>` with `showModal()`: focus moves inside (the `autofocus` button), `Escape` closes it, the page behind is inert, focus is restored. `aria-labelledby` points to the title. Body scroll locked with `body:has(dialog[open]) { overflow: hidden }`.

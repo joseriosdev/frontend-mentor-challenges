@@ -81,6 +81,13 @@
         "level": "junior",
         "projects": [
             {
+                "url": "./junior/product-list-with-cart/dist/",
+                "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/hnwdoqpec5hxujjl1nj7.jpg",
+                "name": "Product List with Cart",
+                "title": "SOLIDJS - TS - TAILWIND - SASS",
+                "subtitle": ""
+            },
+            {
                 "url": "./junior/sunnyside-agency-landing-page/dist/",
                 "explanation": "./explanations/JR_sunnyside.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/wqzotbyfysz9pbfk9jus.jpg",
