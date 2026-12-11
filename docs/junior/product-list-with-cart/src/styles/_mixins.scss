@@ -14,8 +14,10 @@ $breakpoints: (
   }
 }
 
-// The shared keyboard focus ring.
+// The shared keyboard focus ring: a dark outline with a white band under it (the box-shadow
+// fills the 2px offset gap), so it stays visible on white panels and on dark photos alike.
 @mixin focus-ring($color: var(--color-rose-900)) {
   outline: 2px solid $color;
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-white);
 }

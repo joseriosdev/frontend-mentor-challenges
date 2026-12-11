@@ -40,8 +40,15 @@ export default function OrderConfirmedDialog() {
       ref={(el) => (dialog = el)}
       aria-labelledby="order-title"
       aria-describedby="order-desc"
-      // Fires for every close, including Escape (which our code didn't trigger): sync the signal back.
-      onClose={() => cart.dismissOrder()}
+      // Escape closes the dialog without our code: sync the signal back, or Confirm Order would
+      // set it to true while it is still true, and nothing would reopen the dialog.
+      // cancel fires synchronously on the Escape keypress. close is queued as a separate task and
+      // can arrive late, even after the dialog was reopened, so it only counts if the dialog is
+      // still closed when it arrives; otherwise it would close the new dialog.
+      onCancel={() => cart.dismissOrder()}
+      onClose={() => {
+        if (!dialog.open) cart.dismissOrder()
+      }}
       class="order-dialog"
     >
       <img src={orderConfirmedIcon} alt="" width="48" height="48" />

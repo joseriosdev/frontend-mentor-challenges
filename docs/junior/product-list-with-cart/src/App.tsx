@@ -1,6 +1,7 @@
 import Cart from './components/Cart.tsx'
 import OrderConfirmedDialog from './components/OrderConfirmedDialog.tsx'
 import ProductList from './components/ProductList.tsx'
+import CartAnnouncer from './components/CartAnnouncer.tsx'
 import { CartProvider } from './context/CartContext.tsx'
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
       </main>
 
       <OrderConfirmedDialog />
+      <CartAnnouncer />
 
       <footer class="px-6 pb-6 text-center text-xs text-rose-500">
         Challenge by{' '}

@@ -91,6 +91,7 @@ A dessert shop page. The left side, under the "Desserts" heading, is a grid of 9
   │   │   ├── CartItem.tsx        # one cart line + remove button; props: line
   │   │   ├── EmptyCart.tsx       # illustration + text
   │   │   ├── OrderConfirmedDialog.tsx # <dialog>, summary list, total, Start New Order
+  │   │   ├── CartAnnouncer.tsx   # polite live region (role="status"), outside <main>
   │   │   └── icons.tsx           # IconIncrement, IconDecrement, IconRemove (inline SVG, currentColor)
   │   ├── assets/
   │   │   ├── fonts/RedHatText-VariableFont_wght.ttf
@@ -290,7 +291,7 @@ Details:
 ### OrderConfirmedDialog (`OrderConfirmedDialog.tsx`)
 - **Purpose:** the order summary.
 - **Structure:** `<dialog aria-labelledby="order-title" aria-describedby="order-desc">` with `ref`; `icon-order-confirmed.svg` (`alt=""`), `<h2 id="order-title">Order Confirmed</h2>`, `<p id="order-desc">We hope you enjoy your food!</p>`, a rose-50 box with `<ul>` of lines (thumbnail `alt=""`, name `truncate`, `{qty}x` red, `@ $price` rose-500, line total right) and the "Order Total" row, then `<button type="button" autofocus>Start New Order</button>`.
-- **Behavior:** a two-argument `createEffect(() => orderConfirmed(), open => open ? dialog.showModal() : dialog.close())` keeps the element in step with the signal. Listen to the dialog's `close` event (fired by `Escape` too) and set `orderConfirmed(false)` so the signal and the element never disagree. **Start New Order** → `startNewOrder()` (clears the cart, closes the dialog) → focus the "Desserts" h1, because Confirm Order no longer exists.
+- **Behavior:** a two-argument `createEffect(() => orderConfirmed(), open => open ? dialog.showModal() : dialog.close())` keeps the element in step with the signal. `Escape` closes the dialog without our code, so sync the signal back with `dismissOrder()`: on `cancel` (fired synchronously on the keypress) and on `close` **only if `!dialog.open`**. `close` is queued as a separate task and can arrive late, even after the dialog was reopened; without the guard a stale `close` would shut the new dialog, and without `cancel` a reopen right after `Escape` would set an already-`true` signal and do nothing. **Start New Order** → `startNewOrder()` (clears the cart, closes the dialog) → focus the "Desserts" h1, because Confirm Order no longer exists.
 - **States:** Start New Order like Confirm Order (hover red-dark, focus ring).
 - **Responsive:** see section 7 (bottom sheet → centered). `max-height: calc(100dvh - 2rem)` with `overflow-y: auto` so long orders scroll inside the dialog. The summary list itself can get `max-h-[16rem] overflow-y-auto` on desktop (assumption).
 - **Motion:** fade/slide up on open (`@starting-style` or a keyframe) in `_dialog.scss`; none under `prefers-reduced-motion`.
@@ -375,9 +376,9 @@ Use role-based locators (`getByRole('button', { name: 'Add to Cart: Waffle with 
 - Landmarks: `<main>` (products section + cart `<aside>`), `<footer>`. Headings: one `<h1>` "Desserts"; product names `<h2>`; cart title `<h2>`; dialog title `<h2>`.
 - Every button has an accessible name that includes the product: "Add to Cart: Waffle with Berries" (visible label first, WCAG 2.5.3), "Increase/Decrease quantity" inside a group labelled "Quantity of …", "Remove … from cart". The icons are `aria-hidden` / `alt=""`.
 - Focus is never lost: the Add ↔ stepper swap, a remove and Start New Order each move focus as described in section 8.
-- One polite live region announces cart changes (not on every render; one message per action).
+- One polite live region (`CartAnnouncer`, `role="status"`) announces cart changes, one message per action, e.g. "Classic Tiramisu: 1 in cart. 1 item in total." It is rendered **outside `<main>`**: while the modal is open the rest of the page is inert, and an inert live region is not announced.
 - `<dialog>` with `showModal()`: focus moves inside (the `autofocus` button), `Escape` closes it, the page behind is inert, focus is restored. `aria-labelledby` points to the title. Body scroll locked with `body:has(dialog[open]) { overflow: hidden }`.
-- Focus ring on every interactive element via `:focus-visible` (2px rose-900 outline, 2px offset; on the red stepper and red buttons use a white inner gap or an outline offset so it stays visible).
+- Focus ring on every interactive element via `:focus-visible`: a two-tone ring, 2px rose-900 outline with 2px offset plus a 2px white `box-shadow` that fills the gap, so it shows on white panels and on dark photos. On the red stepper: a plain white outline (`focus-visible:outline-white shadow-none`).
 - Contrast: rose-500 on white ≈ 5.6:1, ok; white on red hsl(14 86% 42%) ≈ 4.9:1, ok; rose-400 (borders and icons only) is decorative, and its meaning is carried by the accessible name.
 - Prices and quantities are real text, never images. Hit areas ≥ 24 × 24px (WCAG 2.2 target size): pad the 20px stepper and remove circles.
 - `prefers-reduced-motion: reduce`: no dialog animation and no pill transition (`motion-reduce:transition-none`).
@@ -414,7 +415,7 @@ And a matching row at the end of the root `README.md` Junior table:
 1. **Tablet layout** is not in the free designs: 3 product columns with the cart below from 48rem, and the cart side column from 64rem (section 7).
 2. **Sticky cart on desktop** (`lg:sticky lg:top-8`): not shown, but it keeps the total visible while scrolling the 3-row grid.
 3. **Cart order** = order of first addition (matches the design).
-4. **Design inconsistency:** the desktop confirmation mock shows the Brownie at $3.00 and the Panna Cotta at $12.00 in the background grid. The prices from `data.json` win ($5.50, $6.50).
+4. **Design inconsistency:** the designs disagree on two prices: the Salted Caramel Brownie shows $5.50 on the product grid and $3.00 behind the confirmation modal, and the Vanilla Panna Cotta shows $12.00 behind the modal. The prices from `data.json` win: Brownie $4.50, Panna Cotta $6.50.
 5. **Closing the dialog with `Escape`** keeps the cart (the user can review and confirm again); only "Start New Order" resets it. Clicking the backdrop does nothing.
 6. **Product photo alt text:** `alt=""`, since the `<h2>` name follows right after and repeating it would be noise for screen readers.
 7. **Long product names** wrap in the cart and truncate with an ellipsis in the modal (as in the mobile design).

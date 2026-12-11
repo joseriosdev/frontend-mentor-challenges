@@ -18,6 +18,8 @@ export type Cart = {
   count(): number
   total(): number
   orderConfirmed(): boolean
+  /** The latest cart change, written for screen readers (read by the live region). */
+  announcement(): string
   add(id: string): void
   increment(id: string): void
   decrement(id: string): void
@@ -37,6 +39,7 @@ export function CartProvider(props: ParentProps) {
   // and disposes it with the tree.
   const [state, setState] = createStore<{ lines: CartLine[] }>({ lines: [] })
   const [orderConfirmed, setOrderConfirmed] = createSignal(false)
+  const [announcement, setAnnouncement] = createSignal('')
 
   // Derived values: computed from the lines, never stored twice.
   const count = createMemo(() => countItems(state.lines))
@@ -50,6 +53,25 @@ export function CartProvider(props: ParentProps) {
       reconcile(next, 'id')(draft.lines)
     })
 
+  // One short message per action, built from the NEXT lines: the store itself only shows
+  // the new value after the batched write is flushed.
+  const nameOf = (id: string) => productsById.get(id)?.name ?? 'Item'
+  const quantityIn = (lines: readonly CartLine[], id: string) =>
+    lines.find((line) => line.id === id)?.quantity ?? 0
+  const itemsInTotal = (lines: readonly CartLine[]) => {
+    const total = countItems(lines)
+    return `${total} ${total === 1 ? 'item' : 'items'} in total.`
+  }
+  const changeAndAnnounce = (id: string, next: CartLine[]) => {
+    commit(next)
+    const quantity = quantityIn(next, id)
+    setAnnouncement(
+      quantity > 0
+        ? `${nameOf(id)}: ${quantity} in cart. ${itemsInTotal(next)}`
+        : `${nameOf(id)} removed from cart. ${itemsInTotal(next)}`,
+    )
+  }
+
   const cart: Cart = {
     get lines() {
       return state.lines
@@ -58,10 +80,11 @@ export function CartProvider(props: ParentProps) {
     count,
     total,
     orderConfirmed,
-    add: (id) => commit(addToCart(state.lines, id)),
-    increment: (id) => commit(changeQuantity(state.lines, id, 1)),
-    decrement: (id) => commit(changeQuantity(state.lines, id, -1)),
-    remove: (id) => commit(removeFromCart(state.lines, id)),
+    announcement,
+    add: (id) => changeAndAnnounce(id, addToCart(state.lines, id)),
+    increment: (id) => changeAndAnnounce(id, changeQuantity(state.lines, id, 1)),
+    decrement: (id) => changeAndAnnounce(id, changeQuantity(state.lines, id, -1)),
+    remove: (id) => changeAndAnnounce(id, removeFromCart(state.lines, id)),
     confirmOrder: () => {
       if (count() > 0) setOrderConfirmed(true)
     },
@@ -69,6 +92,7 @@ export function CartProvider(props: ParentProps) {
     startNewOrder: () => {
       commit([])
       setOrderConfirmed(false)
+      setAnnouncement('Order placed. Your cart is empty, start a new order.')
     },
   }
 
