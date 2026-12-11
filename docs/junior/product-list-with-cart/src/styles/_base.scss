@@ -1,0 +1,22 @@
+@use 'mixins' as *;
+
+// Inside @layer base: Tailwind puts its utilities in @layer utilities, and CSS outside any
+// layer beats every layer whatever its specificity. Layered, a utility class can still win.
+@layer base {
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-rose-50);
+    color: var(--color-rose-900);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    @include focus-ring;
+  }
+
+  // The order-confirmed <dialog> is modal: the page behind it must not scroll.
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+}

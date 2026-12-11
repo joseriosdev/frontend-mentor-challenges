@@ -31,3 +31,10 @@ node_modules/
 test-results/
 playwright-report/
 blob-report/
+
+# product-list-with-cart (SolidJS + TS + Tailwind + SCSS): keep config and data, build output in dist/ is committed
+!docs/junior/product-list-with-cart/package.json
+!docs/junior/product-list-with-cart/package-lock.json
+!docs/junior/product-list-with-cart/tsconfig*.json
+!docs/junior/product-list-with-cart/.oxlintrc.json
+!docs/junior/product-list-with-cart/src/data/products.json

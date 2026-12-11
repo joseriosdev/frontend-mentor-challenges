@@ -1,0 +1,23 @@
+@use 'sass:map';
+
+// Same values as Tailwind's md: and lg: variants, so SCSS and utilities switch layout together.
+// Media queries can't read CSS custom properties, which is why breakpoints are Sass values.
+$breakpoints: (
+  md: 48rem,
+  lg: 64rem,
+);
+
+// Mobile first: min-width only.
+@mixin mq($bp) {
+  @media (min-width: map.get($breakpoints, $bp)) {
+    @content;
+  }
+}
+
+// The shared keyboard focus ring: a dark outline with a white band under it (the box-shadow
+// fills the 2px offset gap), so it stays visible on white panels and on dark photos alike.
+@mixin focus-ring($color: var(--color-rose-900)) {
+  outline: 2px solid $color;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-white);
+}

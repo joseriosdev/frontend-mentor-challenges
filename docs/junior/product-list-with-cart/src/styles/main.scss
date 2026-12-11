@@ -1,0 +1,6 @@
+// SCSS side of the styling: what utility classes do awkwardly.
+// Imported after tailwind.css, which declares the layer order (theme, base, components, utilities),
+// so the @layer blocks here join those layers instead of creating new ones.
+@use 'fonts';
+@use 'base';
+@use 'dialog';

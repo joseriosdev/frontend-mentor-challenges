@@ -1,0 +1,31 @@
+/*
+ * Tailwind v4: plain CSS on purpose. Sass can't process `@import "tailwindcss"` or `@theme`,
+ * so the SCSS lives in main.scss and is imported after this file (see index.tsx).
+ */
+@import 'tailwindcss';
+
+/*
+ * Design tokens from style-guide.md. One source of truth:
+ * - utilities: bg-red, text-rose-500, border-rose-400, font-sans...
+ * - CSS custom properties on :root: var(--color-red)..., which the SCSS partials read.
+ * `static` emits every variable, even those no utility class uses, because the SCSS
+ * (which Tailwind doesn't scan) reads some of them.
+ */
+@theme static {
+  /* Drop Tailwind's default palette (it has its own rose-*), keep only ours */
+  --color-*: initial;
+
+  --color-white: hsl(0 0% 100%);
+  --color-red: hsl(14 86% 42%);
+  --color-red-dark: hsl(14 86% 30%); /* hover, read from active-states.jpg */
+  --color-green: hsl(159 69% 38%);
+
+  --color-rose-50: hsl(20 50% 98%);
+  --color-rose-100: hsl(13 31% 94%);
+  --color-rose-300: hsl(14 25% 72%);
+  --color-rose-400: hsl(7 20% 60%);
+  --color-rose-500: hsl(12 20% 44%);
+  --color-rose-900: hsl(14 65% 9%);
+
+  --font-sans: 'Red Hat Text', system-ui, sans-serif;
+}
