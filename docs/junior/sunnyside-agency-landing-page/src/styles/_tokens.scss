@@ -1,0 +1,25 @@
+// Design tokens as CSS custom properties: they exist at runtime, so every component
+// (and DevTools) can read them. Breakpoints are NOT here: media queries can't read var().
+:root {
+  // Style guide
+  --color-red-400: hsl(7, 99%, 70%);
+  --color-yellow-500: hsl(51, 100%, 49%);
+  --color-green-800: hsl(167, 40%, 24%);
+  --color-blue-800: hsl(198, 62%, 26%);
+  --color-green-500: hsl(167, 34%, 41%);
+  --color-grey-950: hsl(212, 27%, 19%);
+  --color-grey-600: hsl(213, 9%, 39%);
+  --color-grey-550: hsl(232, 10%, 55%);
+  --color-grey-400: hsl(210, 4%, 67%);
+  --color-white: hsl(0, 100%, 100%);
+
+  // Estimated from the designs (not in the style guide)
+  --color-cream: hsl(30, 100%, 98%);
+  --color-mint: hsl(167, 45%, 70%);
+  --color-white-25: hsl(0 100% 100% / 0.25);
+
+  --font-body: 'Barlow', Arial, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+
+  --gutter: 1.5rem;
+}

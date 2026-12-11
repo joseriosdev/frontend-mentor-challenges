@@ -1,1 +1,59 @@
-/* You can add global styles to this file, and also import other style files */
+// Global styles: loaded once. Each partial that outputs CSS is used only here;
+// components use only `mixins`, which outputs nothing.
+@use 'tokens';
+@use 'reset';
+@use 'base';
+@use 'mixins' as *;
+
+// Hidden visually, still read by screen readers.
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+// "Learn more" link with a colored bar behind the lower half of the text.
+// Shared by the feature rows; the color comes from a modifier class.
+.learn-more {
+  --underline: var(--color-yellow-500);
+
+  position: relative;
+  isolation: isolate; // keeps the ::after (z-index: -1) above the section background
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.875rem;
+  letter-spacing: 0.0625rem;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--color-grey-950);
+
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-inline: -0.25rem;
+    bottom: 1px;
+    height: 0.625rem;
+    border-radius: 0.3125rem;
+    background-color: color-mix(in srgb, var(--underline) 25%, transparent);
+  }
+
+  &--yellow {
+    --underline: var(--color-yellow-500);
+  }
+
+  &--red {
+    --underline: var(--color-red-400);
+  }
+
+  @include mq(lg) {
+    font-size: 0.9375rem;
+  }
+}
