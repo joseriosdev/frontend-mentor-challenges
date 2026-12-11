@@ -47,7 +47,7 @@ A typing speed test. The user picks a difficulty (Easy / Medium / Hard) and a mo
       ├── main.tsx
       ├── App.tsx               # screen switch: test vs results
       ├── data/passages.json    # copy of starter data.json
-      ├── types.ts              # Difficulty, Mode, Status, Passage, Stats
+      ├── types.ts              # Difficulty, Mode, Status, PassageData, Stats
       ├── state/testReducer.ts  # pure reducer + actions (easy to unit-reason about)
       ├── hooks/
       │   ├── useTimer.ts       # countdown / count-up, 1s tick
@@ -247,12 +247,12 @@ type Mode = 'timed' | 'passage';
 type Status = 'idle' | 'running' | 'finished';
 ```
 Reducer state: `difficulty`, `mode`, `passage` (`{ id, text }`), `status`, `typed` (string the user currently has), `totalKeystrokes`, `errorKeystrokes`, `startedAt`, `elapsedMs`.
-Actions: `SET_DIFFICULTY`, `SET_MODE`, `START`, `TYPE_CHAR`, `BACKSPACE`, `TICK`, `FINISH`, `RESTART`.
+Actions: `SET_DIFFICULTY`, `SET_MODE`, `START`, `TYPE_CHARS`, `BACKSPACE`, `TICK`, `FINISH`, `RESTART`.
 
 Keep the reducer pure; derive WPM, accuracy and character counts from state with pure helpers in `lib/stats.ts`.
 
 ### Passages
-- `import passages from './data/passages.json'` (enable `resolveJsonModule`). Type it as `Record<Difficulty, Passage[]>`.
+- `import passages from './data/passages.json'` (enable `resolveJsonModule`). Check it at runtime with `parsePassages` (returns `Record<Difficulty, PassageData[]>`).
 - Random pick per difficulty; on restart avoid repeating the current passage id when possible.
 - Default on first load: difficulty `hard`, mode `timed` (matches designs; assumption, could persist last choice too).
 
@@ -262,7 +262,7 @@ Keep the reducer pure; derive WPM, accuracy and character counts from state with
 
 ### Typing
 - Handle input through the hidden input's `onChange` / `onBeforeInput` (works on mobile keyboards) and `onKeyDown` for Backspace. Ignore modifier combos, Tab, Enter, arrows.
-- Each printable char: compare with `passage.text[typed.length]`. Increment `totalKeystrokes`; if wrong, increment `errorKeystrokes`. Append to `typed`.
+- Each input event dispatches one `TYPE_CHARS` (usually one char, several after a mobile burst). Each char: compare with `passage.text[typed.length]`. Increment `totalKeystrokes`; if wrong, increment `errorKeystrokes`. Append to `typed`.
 - Backspace: remove last char from `typed`. Do **not** decrement `errorKeystrokes` (errors still count). Don't allow going below 0. Ctrl+Backspace (delete word) is optional.
 - Character state for index `i`: `i < typed.length` → correct if `typed[i] === text[i]` else incorrect; `i === typed.length` → cursor; else untyped.
 - Typing beyond passage length is ignored.

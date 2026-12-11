@@ -78,7 +78,7 @@ export default function App() {
       setPbAtStart(pb)
       dispatch({ type: 'START', now })
     }
-    for (const char of chars) dispatch({ type: 'TYPE_CHAR', char, now })
+    dispatch({ type: 'TYPE_CHARS', chars, now })
   }
 
   function restart() {

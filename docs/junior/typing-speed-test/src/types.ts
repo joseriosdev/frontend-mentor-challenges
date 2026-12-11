@@ -2,7 +2,7 @@ export type Difficulty = 'easy' | 'medium' | 'hard'
 export type Mode = 'timed' | 'passage'
 export type Status = 'idle' | 'running' | 'finished'
 
-export interface Passage {
+export interface PassageData {
   id: string
   text: string
 }

@@ -1,4 +1,4 @@
-import { TIMED_DURATION_MS, type Difficulty, type Mode, type Passage, type Status } from '../types'
+import { TIMED_DURATION_MS, type Difficulty, type Mode, type PassageData, type Status } from '../types'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The state and action TYPES and createInitialState() are the contract the UI
@@ -14,7 +14,7 @@ import { TIMED_DURATION_MS, type Difficulty, type Mode, type Passage, type Statu
 export interface TestState {
   difficulty: Difficulty
   mode: Mode
-  passage: Passage
+  passage: PassageData
   status: Status
   /** What the user has typed so far, right or wrong, character by character. */
   typed: string
@@ -29,16 +29,17 @@ export interface TestState {
 }
 
 export type TestAction =
-  | { type: 'SET_DIFFICULTY'; difficulty: Difficulty; passage: Passage }
-  | { type: 'SET_MODE'; mode: Mode; passage: Passage }
+  | { type: 'SET_DIFFICULTY'; difficulty: Difficulty; passage: PassageData }
+  | { type: 'SET_MODE'; mode: Mode; passage: PassageData }
   | { type: 'START'; now: number }
-  | { type: 'TYPE_CHAR'; char: string; now: number }
+  /** Usually one char; several after a fast mobile burst. */
+  | { type: 'TYPE_CHARS'; chars: string; now: number }
   | { type: 'BACKSPACE'; count: number }
   | { type: 'TICK'; now: number }
   | { type: 'FINISH' }
-  | { type: 'RESTART'; passage: Passage }
+  | { type: 'RESTART'; passage: PassageData }
 
-export function createInitialState(difficulty: Difficulty, mode: Mode, passage: Passage): TestState {
+export function createInitialState(difficulty: Difficulty, mode: Mode, passage: PassageData): TestState {
   return {
     difficulty,
     mode,
@@ -67,19 +68,28 @@ export function testReducer(state: TestState, action: TestAction): TestState {
       if (state.status !== 'idle') return state
       return { ...state, status: 'running', startedAt: action.now }
 
-    case 'TYPE_CHAR': {
+    case 'TYPE_CHARS': {
       const { text } = state.passage
       if (state.status !== 'running' || state.typed.length >= text.length) return state
 
-      const isError = action.char !== text[state.typed.length]
-      const typed = state.typed + action.char
+      // One input event = one action, even when a mobile keyboard inserts a
+      // whole burst at once. Chars past the end of the passage are dropped.
+      const accepted = [...action.chars].slice(0, text.length - state.typed.length)
+      if (accepted.length === 0) return state
+
+      let typed = state.typed
+      let errors = 0
+      for (const char of accepted) {
+        if (char !== text[typed.length]) errors++
+        typed += char
+      }
       const isLast = typed.length === text.length
 
       return {
         ...state,
         typed,
-        totalKeystrokes: state.totalKeystrokes + 1,
-        errorKeystrokes: state.errorKeystrokes + (isError ? 1 : 0),
+        totalKeystrokes: state.totalKeystrokes + accepted.length,
+        errorKeystrokes: state.errorKeystrokes + errors,
         // The last char ends the test: freeze the time at this exact keystroke,
         // not at the next TICK (up to 250 ms later).
         ...(isLast && {
