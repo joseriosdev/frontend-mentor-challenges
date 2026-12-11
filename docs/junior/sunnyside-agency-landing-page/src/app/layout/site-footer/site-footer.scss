@@ -1,0 +1,71 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.site-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4.5rem var(--gutter) 2rem;
+  color: var(--color-green-500);
+  background-color: var(--color-mint);
+  text-align: center;
+
+  @include mq(lg) {
+    padding-top: 4rem;
+  }
+}
+
+.site-footer__home app-logo {
+  @include mq(lg) {
+    width: 8.9rem; // ~1.15× the mobile size
+  }
+}
+
+.footer-nav {
+  display: flex;
+  gap: 4rem;
+  margin-top: 2.5rem;
+  padding: 0;
+  list-style: none;
+
+  @include mq(md) {
+    gap: 2.5rem;
+  }
+}
+
+.footer-nav__link {
+  display: inline-block;
+}
+
+.social {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 4.5rem;
+  padding: 0;
+  list-style: none;
+
+  @include mq(lg) {
+    margin-top: 4rem;
+  }
+}
+
+.social__link {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem; // 36px hit area around a 20px icon
+}
+
+.attribution {
+  margin-top: 3rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--color-green-800);
+
+  a {
+    text-decoration: underline;
+  }
+}
