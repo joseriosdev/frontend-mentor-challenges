@@ -1,3 +1,5 @@
+import { useContext } from 'solid-js'
+import { CartContext } from '../context/CartContext.tsx'
 import { formatPrice } from '../lib/cart.ts'
 import type { Product } from '../types.ts'
 import CartControl from './CartControl.tsx'
@@ -11,6 +13,9 @@ type Props = {
 // Props are read as props.x inside the JSX, never destructured: the property access is what
 // Solid tracks. (Here the product never changes, but the habit matters.)
 export default function ProductCard(props: Props) {
+  const cart = useContext(CartContext)
+  const inCart = () => cart.quantityOf(props.product.id) > 0
+
   return (
     <article>
       {/* mb = half the pill's height (it hangs below the photo) + 1rem gap to the text */}
@@ -37,7 +42,12 @@ export default function ProductCard(props: Props) {
             height="424"
             alt=""
             loading={props.eager ? 'eager' : 'lazy'}
-            class="block h-auto w-full rounded-lg object-cover"
+            // Solid 2 class object: the outline toggles with inCart(). An inset outline (negative
+            // offset) draws the 2px red frame without changing the image size, so nothing shifts.
+            class={[
+              'block h-auto w-full rounded-lg object-cover',
+              { 'outline-2 -outline-offset-2 outline-red': inCart() },
+            ]}
           />
         </picture>
 

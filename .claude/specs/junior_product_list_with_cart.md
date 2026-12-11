@@ -260,12 +260,12 @@ Details:
 - **Purpose:** one dessert.
 - **Structure:** `<article>`: a `relative` wrapper with the `<picture>` and the `<CartControl>` overlapping its bottom edge; then `<p>` category, `<h2>` name, `<p>` price (`formatPrice`). Props: `product: Product`. Reads `quantityOf(product.id)` from `useCart()`.
 - **Content:** e.g. "Waffle" / "Waffle with Berries" / "$6.50"; `alt=""` on the photo, because the name follows right after (or `alt={product.name}`, see Assumptions).
-- **States:** in the cart (`quantity > 0`): the photo gets a 2px red border/ring (`data-selected` attribute + Tailwind `data-[selected]:ring-2 ring-red`).
+- **States:** in the cart (`quantity > 0`): the photo gets a 2px red inset outline, toggled with Solid 2's class object form: `class={['…', { 'outline-2 -outline-offset-2 outline-red': inCart() }]}`. Inset, so the image size doesn't change.
 
 ### CartControl (`CartControl.tsx`)
 - **Purpose:** the morphing pill.
 - **Structure:** `<Show when={quantity() > 0} fallback={<AddButton/>}>` →
-  - **Add:** `<button type="button">` with the cart icon (`alt=""`) + "Add to Cart" and a visually hidden suffix, so the accessible name is "Add to Cart: Waffle with Berries". It starts with the visible label (WCAG 2.5.3 Label in Name, for voice control) and still names the product.
+  - **Add:** `<button type="button">` with the cart icon (`alt=""`) + "Add to Cart" and `aria-label="Add to Cart: Waffle with Berries"` (not a visually hidden span: Chrome joins an absolutely positioned `sr-only` span with a space, giving "Add to Cart : Waffle…"). It starts with the visible label (WCAG 2.5.3 Label in Name, for voice control) and still names the product.
   - **Stepper:** a `<div role="group" aria-label="Quantity of Waffle with Berries">` with `<button aria-label="Decrease quantity">` (IconDecrement), `<span aria-live="off">{quantity()}</span>`, `<button aria-label="Increase quantity">` (IconIncrement).
 - **States:**
   - Add: default white bg, 1px rose-400 border, rose-900 text; **hover/focus-visible:** border red, text red (active-states.jpg).
@@ -281,7 +281,7 @@ Details:
 ### CartItem (`CartItem.tsx`)
 - **Purpose:** one cart line.
 - **Structure:** `<li>` flex row: left `<p>` name, then a row `<span>{qty}x</span> <span>@ {formatPrice(price)}</span> <span>{formatPrice(price * qty)}</span>`; right `<button aria-label="Remove Classic Tiramisu from cart">` with IconRemove. Props: `line: CartLine` (looks up the product by id).
-- **States:** remove: rose-300 circle border, rose-400 icon; **hover/focus-visible:** border and icon rose-900.
+- **States:** remove: rose-400 circle border and icon (the design's rose-300 gives ~2:1 on white; a control's outline needs 3:1, WCAG 1.4.11); **hover/focus-visible:** border and icon rose-900.
 - **Focus:** after a remove, move focus to the next line's remove button, or to the cart heading if the cart is now empty (give `h2` `tabindex="-1"`).
 
 ### EmptyCart (`EmptyCart.tsx`)
