@@ -1,0 +1,71 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+// Mobile: one column, image first (DOM order). From md: two named areas, swapped when reversed.
+.feature {
+  display: grid;
+
+  @include mq(md) {
+    // minmax(0, 1fr), not 1fr: 1fr can't shrink below the 720px photo's own width.
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    // The row, not the photo, sets the height: at least one column (50vw) × 5/6, i.e. 600px
+    // at 1440, and taller when the text needs it. The photo then just fills its cell.
+    grid-template-rows: minmax(41.667vw, auto);
+    grid-template-areas: 'text media';
+
+    &--reversed {
+      grid-template-areas: 'media text';
+    }
+  }
+}
+
+.feature__media {
+  aspect-ratio: 6 / 5; // both crops: 750×624 mobile, 720×600 desktop
+
+  @include mq(md) {
+    grid-area: media;
+    // With an aspect-ratio, a stretched height would compute a too-wide width.
+    aspect-ratio: auto;
+  }
+}
+
+.feature__text {
+  padding: 4rem var(--gutter) 4.5rem;
+  text-align: center;
+
+  @include mq(md) {
+    grid-area: text;
+    align-self: center;
+    // Left inset grows from 32px at 768px to ~165px at 1440px, then stops.
+    --inset: clamp(2rem, 19.8vw - 7.5rem, 10.3rem);
+
+    max-width: calc(28rem + var(--inset) + 2rem);
+    padding: 3rem 2rem 3rem var(--inset);
+    text-align: start;
+  }
+}
+
+.feature__title {
+  font-size: 2rem;
+  line-height: 1.1;
+
+  @include mq(lg) {
+    font-size: 2.5rem;
+    line-height: 1.2;
+  }
+}
+
+.feature__body {
+  margin-block: 1.5rem 2.25rem;
+  font-size: 1rem;
+  line-height: 1.625;
+
+  @include mq(lg) {
+    margin-block: 2rem 2.75rem;
+    font-size: 1.125rem;
+    line-height: 1.67;
+  }
+}

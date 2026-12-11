@@ -1,4 +1,15 @@
+@use 'mixins' as *;
+
 :host {
   display: block;
   position: relative; // the absolute header is placed against the page shell
+}
+
+// The two service tiles share this parent, so their grid lives here.
+.services {
+  display: grid;
+
+  @include mq(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

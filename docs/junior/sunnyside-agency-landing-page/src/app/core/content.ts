@@ -98,7 +98,7 @@ export const FEATURES: readonly Feature[] = [
 
 export const SERVICES: readonly Service[] = [
   {
-    title: 'Graphic design',
+    title: 'Graphic Design',
     body: 'Great design makes you memorable. We deliver artwork that underscores your brand message and captures potential clients’ attention.',
     tone: 'green',
     image: responsiveImage('graphic-design', ''),

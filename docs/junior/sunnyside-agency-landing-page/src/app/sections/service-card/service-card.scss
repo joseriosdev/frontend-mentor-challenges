@@ -1,0 +1,63 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.service {
+  --tone: var(--color-green-800);
+
+  position: relative;
+  color: var(--tone);
+
+  &--blue {
+    --tone: var(--color-blue-800);
+  }
+}
+
+.service__media {
+  aspect-ratio: 750 / 1200; // portrait mobile crop: ~600px tall at 375px
+
+  // Narrow 2-column tiles (md) stay taller, so the text doesn't cover the fruit.
+  @include mq(md) {
+    aspect-ratio: 5 / 6;
+  }
+
+  @include mq(lg) {
+    aspect-ratio: 6 / 5; // 720×600 desktop crop
+  }
+}
+
+.service__text {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 2.5rem;
+  max-width: 21rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  text-align: center;
+
+  @include mq(lg) {
+    bottom: 4.5rem;
+    max-width: 23.5rem;
+  }
+}
+
+.service__title {
+  font-size: 1.75rem;
+  color: inherit;
+
+  @include mq(lg) {
+    font-size: 2rem;
+  }
+}
+
+.service__body {
+  margin-top: 1.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.67;
+
+  @include mq(lg) {
+    margin-top: 1.75rem;
+  }
+}
