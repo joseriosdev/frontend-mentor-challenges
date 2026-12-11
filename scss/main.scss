@@ -57,6 +57,26 @@ nav {
   }
 }
 
+.report-btn {
+  display: block;
+  padding: .2rem .4rem;
+  border: none;
+  border-radius: 4px;
+  font-size: 1.1rem;
+  color: $white;
+  background: transparent;
+  cursor: pointer;
+  transition: font-size 200ms linear;
+
+  &:hover {
+    font-size: 1.2rem;
+  }
+  &:focus-visible {
+    outline: 2px solid $intermediate-color;
+    outline-offset: 2px;
+  }
+}
+
 .grid {
   display: grid;
   width: inherit;
@@ -291,6 +311,214 @@ nav {
     font-style: italic;
     color: $light-gray;
   }
+}
+
+/* ---------- Projects report (inside .explain-modal-body) ---------- */
+
+.report-modal {
+  width: min(720px, 94vw);
+}
+
+.report-body {
+  .report-heading {
+    margin: 1.6rem 0 .8rem;
+    font-size: 1.05rem;
+  }
+}
+
+.report-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .6rem;
+  margin-top: .6rem;
+}
+
+.report-tile {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  padding: .7rem .8rem;
+  border-radius: 6px;
+  background-color: #e4e4e4;
+
+  .report-tile-value {
+    font-family: $font-stack;
+    font-size: 1.6rem;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  .report-tile-label {
+    font-size: .85rem;
+    color: #555;
+  }
+}
+
+.report-chart {
+  margin: 0;
+}
+
+.explain-modal-body .report-bars {
+  padding: 0;
+  list-style: none;
+}
+
+.explain-modal-body .report-bar-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 9rem 1fr 2rem;
+  align-items: center;
+  gap: .6rem;
+  margin: 0;
+  padding: .2rem .3rem;
+  border-radius: 4px;
+  font-size: .9rem;
+  cursor: default;
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    background-color: #e4e4e4;
+
+    .report-tip {
+      display: block;
+    }
+  }
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px $black;
+  }
+}
+
+.report-bar-label {
+  text-align: right;
+}
+
+.report-bar-track {
+  height: 1rem;
+}
+
+.report-bar {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 0 4px 4px 0;
+  background-color: $black;
+}
+
+.report-bar-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.report-tip {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 10rem;
+  z-index: 3;
+  min-width: 12rem;
+  padding: .5rem .7rem;
+  border-radius: 6px;
+  font-size: .85rem;
+  line-height: 1.4;
+  color: $white;
+  background-color: $black;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .3);
+  pointer-events: none;
+
+  .explain-modal-body & ul {
+    margin: .3rem 0 0;
+    padding-left: 1.1rem;
+  }
+  .explain-modal-body & li {
+    margin: 0;
+  }
+}
+
+.report-caption {
+  margin-top: .6rem;
+  font-size: .8rem;
+  color: #555;
+}
+
+.report-pie {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  align-items: center;
+  gap: 1rem;
+}
+
+.report-pie-svg {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.report-slice {
+  stroke: $white; // 2px surface gap between slices
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transition: opacity 150ms linear;
+
+  &.newbie-slice { fill: $newbie-color; }
+  &.junior-slice { fill: $junior-color; }
+  &.intermediate-slice { fill: $intermediate-color; }
+  &.advanced-slice { fill: $advanced-color; }
+  &.guru-slice { fill: $guru-color; }
+}
+
+.report-slice-label {
+  font-family: $secondary-font;
+  font-size: 12px;
+  fill: $black;
+}
+
+// While one level is hovered, the others step back.
+.has-active {
+  .report-slice:not(.is-active) {
+    opacity: .35;
+  }
+  .report-legend-item.is-active {
+    background-color: #e4e4e4;
+  }
+}
+
+.explain-modal-body .report-legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.explain-modal-body .report-legend-item {
+  display: grid;
+  grid-template-columns: auto 1fr 2rem 3rem;
+  align-items: center;
+  margin: 0;
+  padding: .35rem .5rem;
+  border-bottom: 1px solid $gray;
+  border-radius: 4px;
+  font-size: .9rem;
+}
+
+.report-legend-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-swatch {
+  display: inline-block;
+  width: .7rem;
+  height: .7rem;
+  margin-right: .5rem;
+  border-radius: 2px;
+  vertical-align: middle;
+
+  &.newbie-swatch { background-color: $newbie-color; }
+  &.junior-swatch { background-color: $junior-color; }
+  &.intermediate-swatch { background-color: $intermediate-color; }
+  &.advanced-swatch { background-color: $advanced-color; }
+  &.guru-swatch { background-color: $guru-color; }
 }
 
 .categories {

@@ -92,7 +92,6 @@ npx sass scss/main.scss docs/assets/main.min.css --style=compressed --no-source-
 ## Connect
 
 - Portfolio: [joseriosdev.github.io](https://joseriosdev.github.io/)
-- Twitter/X: [@joseriosdev](https://twitter.com/joseriosdev)
 - Frontend Mentor: [frontendmentor.io](https://www.frontendmentor.io/)
 
 ---

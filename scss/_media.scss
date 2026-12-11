@@ -9,6 +9,22 @@
     grid-template-columns: 1fr;
   }
 
+  .report-tiles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .explain-modal-body .report-bar-row {
+    grid-template-columns: 6.5rem 1fr 1.5rem;
+  }
+
+  .report-tip {
+    left: 1rem;
+  }
+
+  .report-pie {
+    grid-template-columns: 1fr;
+  }
+
   .categories .category-wrapper {
     display: inline-block;
     width: fit-content;

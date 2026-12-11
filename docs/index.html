@@ -16,12 +16,6 @@
   <meta property="og:title" content="Jose Rios | Frontend Challenges">
   <meta property="og:description" content="Check out my latest Frontend Mentor challenges. μετάνοια">
   <meta property="og:image" content="./assets/site-preview.png">
-  <!--Twitter/X-->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:url" content="https://josechallenges.netlify.app/">
-  <meta name="twitter:title" content="Jose Rios | Frontend Challenges">
-  <meta name="twitter:description" content="Check out my latest Frontend Mentor challenges. κύριος λόγος ἀρχῇ">
-  <meta name="twitter:image" content="./assets/site-preview.png">
   <script type="application/ld+json">
 	{
 	  "@context": "https://schema.org",
@@ -46,7 +40,7 @@
       <h5><em>Agentic Development used with Claude. Dedicated to mastering and enhancing my frontend architecture through intentional learning</em></h5>
     </header>
     <nav>
-      <a href="https://twitter.com/joseriosdev" target="_blank"><i class="fa fa-twitter"></i></a>
+      <button type="button" class="report-btn" aria-label="Projects report" title="Projects report"><i class="fa fa-bar-chart" aria-hidden="true"></i></button>
       <a href="https://joseriosdev.github.io/" target="_blank">&#64;joseriosdev</a>
       <a href="https://github.com/joseriosdev/frontend-mentor-challenges" target="_blank"><i class="fa fa-github"></i></a>
     </nav>
@@ -102,6 +96,15 @@
       </form>
     </header>
     <article class="explain-modal-body"></article>
+  </dialog>
+  <dialog class="explain-modal report-modal" aria-labelledby="report-modal-title">
+    <header class="explain-modal-header">
+      <h2 class="explain-modal-title" id="report-modal-title">Projects report</h2>
+      <form method="dialog">
+        <button class="explain-modal-close" aria-label="Close">&times;</button>
+      </form>
+    </header>
+    <article class="explain-modal-body report-body"></article>
   </dialog>
   <script src="./assets/script.js"></script>
 </body>
