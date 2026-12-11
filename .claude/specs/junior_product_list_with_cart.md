@@ -228,7 +228,7 @@ Use `font-variant-numeric: tabular-nums` (`tabular-nums`) on prices, quantities 
 - Cart panel: white, `rounded-xl` (0.75rem), padding 1.5rem; lines separated by 1px rose-100 and 1rem vertical padding.
 - Carbon-neutral box: rose-50, `rounded-lg`, padding 1rem, centered content.
 - Confirm / Start New Order: full width, `rounded-full`, padding 1rem.
-- Modal: white, `rounded-xl` (desktop all corners; mobile top corners only), padding 2.5rem desktop / 1.5rem mobile, width 36rem (592px) on desktop. Summary box: rose-50, `rounded-lg`, padding 1.5rem; thumbnails 3rem (48px), `rounded-sm`.
+- Modal: white, `rounded-xl` (desktop all corners; mobile top corners only), padding 2.5rem desktop / 1.5rem mobile, width 37rem (592px) on desktop. Summary box: rose-50, `rounded-lg`, padding 1.5rem; thumbnails 3rem (48px), `rounded-sm`.
 - No shadows in the designs.
 
 ## 7. Layout & responsive behavior (media queries)
@@ -237,7 +237,7 @@ Mobile first. Media queries live in **the JSX, as Tailwind's responsive variants
 | Breakpoint | Query | Layout |
 | --- | --- | --- |
 | Mobile (base) | none, `375px` design | One column: "Desserts", then the product list (1 card per row, photo full width ~327 × 212px using the **mobile** crop), then the cart panel, full width. The modal is a **bottom sheet**: full width, top corners rounded, starts ~6rem from the top, scrolls inside. |
-| Tablet | `md:` `(width >= 48rem)` | Product grid: 3 columns (`md:grid-cols-3`, `gap-x-6 gap-y-8`) using the **tablet** crop. Cart stays below the list, full width. Modal centered, 36rem wide, all corners rounded. |
+| Tablet | `md:` `(width >= 48rem)` | Product grid: 3 columns (`md:grid-cols-3`, `gap-x-6 gap-y-8`) using the **tablet** crop. Cart stays below the list, full width. Modal centered, 37rem (592px) wide, all corners rounded. |
 | Desktop | `lg:` `(width >= 64rem)`, checked against the `1440px` design | Two-column page grid: `lg:grid-cols-[1fr_18rem]`, `xl:grid-cols-[1fr_24rem]`, `gap-8` (fixed tracks: a `minmax()` track is grown to its max before `1fr` gets the leftover, so `minmax(18rem,24rem)` would stay 24rem at 1024px and leave only 160px per product). Products stay 3 columns with the **desktop** crop (~250 × 240px at 1440); the cart is the right column (`lg:self-start lg:sticky lg:top-8`). Container `max-w-[76rem] mx-auto`. |
 
 Details:

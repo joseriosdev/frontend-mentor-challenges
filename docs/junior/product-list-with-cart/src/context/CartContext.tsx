@@ -23,6 +23,8 @@ export type Cart = {
   decrement(id: string): void
   remove(id: string): void
   confirmOrder(): void
+  /** The dialog closed without a new order (Escape): keep the cart. */
+  dismissOrder(): void
   startNewOrder(): void
 }
 
@@ -63,6 +65,7 @@ export function CartProvider(props: ParentProps) {
     confirmOrder: () => {
       if (count() > 0) setOrderConfirmed(true)
     },
+    dismissOrder: () => setOrderConfirmed(false),
     startNewOrder: () => {
       commit([])
       setOrderConfirmed(false)
