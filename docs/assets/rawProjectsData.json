@@ -82,6 +82,7 @@
         "projects": [
             {
                 "url": "./junior/sunnyside-agency-landing-page/dist/",
+                "explanation": "./explanations/JR_sunnyside.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/wqzotbyfysz9pbfk9jus.jpg",
                 "name": "Sunnyside Agency Landing Page",
                 "title": "ANGULAR - TS - SASS",
@@ -97,6 +98,7 @@
             },
             {
                 "url": "./junior/crowdfunding/",
+                "explanation": "./explanations/JR_crowdfunding.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/luxbxwbgw9q8cj3i8d7l.jpg",
                 "name": "Crowdfunding",
                 "title": "Web Components",
@@ -104,6 +106,7 @@
             },
             {
                 "url": "./junior/advice-generator/",
+                "explanation": "./explanations/JR_advice-generator.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/sfl8uqvq75wnnr559ksp.jpg",
                 "name": "Advice Generator",
                 "title": "HTML - CSS - JS - API",
@@ -118,6 +121,7 @@
             },
             {
                 "url": "./junior/testimonials-grid-section-main/",
+                "explanation": "./explanations/JR_testimonials-grid.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/q_auto,w_700/Challenges/hlfgqwj3chzij3t5erjv.jpg",
                 "name": "Testimonials Grid",
                 "title": "HTML - CSS",
@@ -131,6 +135,7 @@
         "projects": [
             {
                 "url": "./intermediate/calculator-app/dist/",
+                "explanation": "./explanations/IN_calculator.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/kbiajeinu576ltgcclbt.jpg",
                 "name": "Calculator App",
                 "title": "ANGULAR - TS",
@@ -138,6 +143,7 @@
             },
             {
                 "url": "./intermediate/to-do-app/",
+                "explanation": "./explanations/IN_to-do-app.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/ty4ppudcq94rtgj4rv6p.jpg",
                 "name": "Todo App",
                 "title": "HTML - CSS - JS",
