@@ -114,6 +114,7 @@
             },
             {
                 "url": "https://brownny87.github.io/blogr-landing-page-main/",
+                "explanation": "./explanations/JR_blogr.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/q_auto,w_700/Challenges/wdor1bppurckam2nrhwn.jpg",
                 "name": "Blogr Landing Page",
                 "title": "HTML - CSS - JS",
