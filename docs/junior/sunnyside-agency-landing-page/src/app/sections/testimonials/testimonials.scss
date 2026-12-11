@@ -30,8 +30,6 @@
   display: grid;
   gap: 4rem;
   margin-top: 3.5rem;
-  padding: 0;
-  list-style: none;
 
   @include mq(md) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -89,6 +87,7 @@
 
 .testimonial__role {
   font-size: 0.8125rem;
-  // grey-550, not the design's grey-400: grey-400 on cream is ~2:1 (spec §12 assumption)
-  color: var(--color-grey-550);
+  // grey-600, not the design's grey-400: small text needs 4.5:1. grey-400 on cream is
+  // 2.2:1 and grey-550 3.6:1; grey-600 is 5.9:1.
+  color: var(--color-grey-600);
 }

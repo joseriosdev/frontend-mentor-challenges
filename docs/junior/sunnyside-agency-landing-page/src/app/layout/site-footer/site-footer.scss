@@ -31,6 +31,13 @@
   @include focus-ring(var(--color-white));
 }
 
+// green-800, not the design's green-500 (2.4:1 on mint): 5:1 passes AA for the links
+// and the 3:1 non-text minimum for the icons. The logo keeps green-500.
+.footer-nav__link,
+.social__link {
+  color: var(--color-green-800);
+}
+
 .attribution a {
   @include focus-ring(var(--color-green-800));
 }
@@ -45,8 +52,6 @@
   display: flex;
   gap: 4rem;
   margin-top: 2.5rem;
-  padding: 0;
-  list-style: none;
 
   @include mq(md) {
     gap: 2.5rem;
@@ -62,8 +67,6 @@
   align-items: center;
   gap: 1rem;
   margin-top: 4.5rem;
-  padding: 0;
-  list-style: none;
 
   @include mq(lg) {
     margin-top: 4rem;

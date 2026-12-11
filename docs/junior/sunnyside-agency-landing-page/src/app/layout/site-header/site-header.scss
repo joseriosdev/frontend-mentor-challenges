@@ -99,8 +99,6 @@
   flex-direction: column;
   align-items: center;
   gap: 1.75rem;
-  padding: 0;
-  list-style: none;
 
   @include mq(md) {
     flex-direction: row;
@@ -114,7 +112,8 @@
 
 .nav__link {
   display: inline-block;
-  color: var(--color-grey-550);
+  // grey-600, not the design's grey-550 (3.6:1 on cream): 5.9:1 passes AA.
+  color: var(--color-grey-600);
   transition:
     color 0.2s ease,
     opacity 0.2s ease,

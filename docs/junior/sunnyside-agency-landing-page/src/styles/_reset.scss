@@ -31,8 +31,9 @@ button {
   color: inherit;
 }
 
-ul[role='list'],
-ul.list-reset {
+// Lists styled as layout (nav, gallery, testimonials) carry role="list": Safari drops
+// the list semantics of `list-style: none` lists unless the role is explicit.
+ul[role='list'] {
   list-style: none;
   padding: 0;
 }
