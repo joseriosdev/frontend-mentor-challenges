@@ -2,6 +2,9 @@ const radioBtns = document.querySelectorAll('[name="categories"]');
 const grid = document.querySelector('.grid');
 const gridContent = {};
 
+// Year of the repo's first commit (2021-05-25), shown in the report.
+const PROJECTS_SINCE = 2021;
+
 const REPO_FILE_URL = 'https://github.com/joseriosdev/frontend-mentor-challenges/blob/main/';
 
 const explainModal = document.querySelector('.explain-modal');
@@ -24,7 +27,7 @@ const fillGridContentObj = (projectsTypeArray) => {
         <div class="card-item">
           <a href="${proj.url}" class="card" data-title="${proj.name}">
             <figure>
-              <img src="${proj.img}" class="card-img" alt="project image preview" />
+              <img src="${proj.img}" class="card-img" alt="${proj.name} challenge preview" loading="lazy" decoding="async" />
               <figcaption>
                 <h3 class="card-title">
                   ${proj.title}
@@ -200,6 +203,11 @@ function renderReport(levels) {
 
   const report = buildReport(levels);
 
+  const years = new Date().getFullYear() - PROJECTS_SINCE;
+  const since = el('p', 'report-since');
+  since.append('Building Frontend Mentor challenges since ', el('strong', '', PROJECTS_SINCE),
+    years > 0 ? ` (${years} year${years === 1 ? '' : 's'}).` : '.');
+
   // Stat tiles
   const tiles = el('div', 'report-tiles');
   [
@@ -255,7 +263,7 @@ function renderReport(levels) {
   levelsChart.append(buildPie(report.levels, report.total), buildPieLegend(report.levels, report.total));
   linkPieHover(levelsChart);
 
-  reportBody.append(tiles, chart, levelsTitle, levelsChart);
+  reportBody.append(since, tiles, chart, levelsTitle, levelsChart);
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';

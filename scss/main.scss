@@ -30,10 +30,19 @@ a {
     text-align: center;
   }
 
-  h4, h5 {
+  // Were h4/h5: paragraphs now, so the heading outline goes h1 -> h3 without skipping.
+  .subtitle, .tagline {
     font-family: $secondary-font;
     text-align: center;
     font-weight: 400;
+  }
+  .subtitle {
+    margin-top: .4rem;
+    font-size: 1rem;
+  }
+  .tagline {
+    margin-top: .3rem;
+    font-size: .83rem;
   }
 }
 
@@ -324,6 +333,10 @@ nav {
     margin: 1.6rem 0 .8rem;
     font-size: 1.05rem;
   }
+}
+
+.report-since {
+  margin: .4rem 0 0;
 }
 
 .report-tiles {
