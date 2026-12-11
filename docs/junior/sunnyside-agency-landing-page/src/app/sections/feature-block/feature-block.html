@@ -1,0 +1,10 @@
+<article class="feature" [class.feature--reversed]="reversed()">
+  <app-responsive-image class="feature__media" [image]="feature().image" />
+  <div class="feature__text">
+    <h2 class="feature__title">{{ feature().title }}</h2>
+    <p class="feature__body">{{ feature().body }}</p>
+    <a class="learn-more" [class]="'learn-more--' + feature().accent" href="#"
+      >Learn more <span class="visually-hidden">about {{ feature().title }}</span></a
+    >
+  </div>
+</article>

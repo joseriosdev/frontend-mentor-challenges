@@ -1,0 +1,7 @@
+<article class="service" [class]="'service--' + service().tone">
+  <app-responsive-image class="service__media" [image]="service().image" />
+  <div class="service__text">
+    <h3 class="service__title">{{ service().title }}</h3>
+    <p class="service__body">{{ service().body }}</p>
+  </div>
+</article>

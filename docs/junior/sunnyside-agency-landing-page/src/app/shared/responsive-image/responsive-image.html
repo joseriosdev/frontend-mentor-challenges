@@ -1,0 +1,17 @@
+<picture>
+  <source
+    [attr.media]="desktopMedia"
+    [attr.srcset]="image().desktop"
+    [attr.width]="image().desktopSize[0]"
+    [attr.height]="image().desktopSize[1]"
+  />
+  <img
+    [src]="image().mobile"
+    [alt]="image().alt"
+    [width]="image().mobileSize[0]"
+    [height]="image().mobileSize[1]"
+    [attr.loading]="eager() ? 'eager' : 'lazy'"
+    [attr.fetchpriority]="eager() ? 'high' : null"
+    decoding="async"
+  />
+</picture>

@@ -1,0 +1,11 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+  width: 7.75rem; // 124px, as in the designs
+}
+
+svg {
+  width: 100%;
+  height: auto;
+}

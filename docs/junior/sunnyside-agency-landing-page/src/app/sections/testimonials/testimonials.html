@@ -1,0 +1,20 @@
+<section class="testimonials" aria-labelledby="testimonials-title">
+  <h2 id="testimonials-title" class="testimonials__title">Client testimonials</h2>
+  <ul class="testimonials__list" role="list">
+    @for (t of testimonials; track t.name) {
+      <li>
+        <figure class="testimonial">
+          <!-- decorative: the name follows in the caption -->
+          <img class="testimonial__avatar" [src]="t.avatar" alt="" width="72" height="72" loading="lazy" />
+          <blockquote class="testimonial__quote">
+            <p>{{ t.quote }}</p>
+          </blockquote>
+          <figcaption class="testimonial__caption">
+            <span class="testimonial__name">{{ t.name }}</span>
+            <span class="testimonial__role">{{ t.role }}</span>
+          </figcaption>
+        </figure>
+      </li>
+    }
+  </ul>
+</section>

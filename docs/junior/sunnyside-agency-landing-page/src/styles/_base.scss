@@ -1,0 +1,23 @@
+// Page-wide typography and element defaults.
+body {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  color: var(--color-grey-600);
+  background-color: var(--color-cream);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--color-grey-950);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}

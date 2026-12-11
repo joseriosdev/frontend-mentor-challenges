@@ -1,0 +1,170 @@
+@use 'mixins' as *;
+
+// The header floats over the hero photo (static, not sticky, as in the designs).
+:host {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+}
+
+.site-header {
+  position: relative; // anchors the mobile panel
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: 1.5rem var(--gutter);
+  color: var(--color-white);
+
+  @include mq(md) {
+    padding: 2.125rem 2.5rem; // ~34px 40px
+  }
+}
+
+.site-header__home {
+  @include focus-ring(var(--color-white));
+
+  @include mq(lg) {
+    app-logo {
+      width: 10.625rem; // ~170px at 1440
+    }
+  }
+}
+
+.menu-toggle {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  margin-right: -0.5rem; // keeps a 40px hit area while the icon lines up with the gutter
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  @include focus-ring(var(--color-white));
+
+  img {
+    transition: opacity 0.2s ease;
+  }
+
+  &[aria-expanded='true'] img {
+    opacity: 0.5;
+  }
+
+  @include mq(md) {
+    display: none;
+  }
+}
+
+// One <nav> for both layouts: a dropdown panel on mobile, inline links from md.
+.nav {
+  display: none;
+  position: absolute;
+  top: 6.5rem; // ~105px from the top of the page
+  inset-inline: var(--gutter);
+  padding: 2.5rem 1.5rem;
+  background-color: var(--color-cream);
+  text-align: center;
+
+  // Right-angle notch pointing up at the hamburger.
+  &::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    right: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    background-color: inherit;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+
+  &.is-open {
+    display: block;
+  }
+
+  @include mq(md) {
+    display: block;
+    position: static;
+    padding: 0;
+    background: none;
+
+    &::before {
+      content: none;
+    }
+  }
+}
+
+.nav__list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+
+  @include mq(md) {
+    flex-direction: row;
+    gap: 2rem;
+  }
+
+  @include mq(lg) {
+    gap: 3rem;
+  }
+}
+
+.nav__link {
+  display: inline-block;
+  // grey-600, not the design's grey-550 (3.6:1 on cream): 5.9:1 passes AA.
+  color: var(--color-grey-600);
+  transition:
+    color 0.2s ease,
+    opacity 0.2s ease,
+    background-color 0.2s ease;
+
+  // Not in the designs (assumption): darker in the cream panel, dimmed over the hero.
+  @include hover {
+    color: var(--color-grey-950);
+  }
+
+  @include focus-ring(var(--color-grey-950));
+
+  @include mq(md) {
+    color: var(--color-white);
+
+    @include hover {
+      color: var(--color-white);
+      opacity: 0.7;
+    }
+
+    @include focus-ring(var(--color-white));
+  }
+}
+
+.nav__cta {
+  margin-top: 0.25rem;
+  padding: 0.75rem 1.5rem; // ~56 × 140px pill
+  border-radius: 1.75rem;
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--color-grey-950);
+  background-color: var(--color-yellow-500);
+
+  @include hover {
+    color: var(--color-grey-950);
+    opacity: 0.8; // assumption: the mobile Contact has no design for hover
+  }
+
+  @include mq(md) {
+    margin-top: 0;
+    padding: 1rem 2.1rem; // ~56 × 146px pill
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    background-color: var(--color-white);
+
+    // As in active-states.jpg: the pill turns translucent with white text.
+    @include hover {
+      color: var(--color-white);
+      background-color: var(--color-white-25);
+      opacity: 1;
+    }
+  }
+}

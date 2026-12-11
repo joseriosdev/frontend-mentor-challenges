@@ -1,0 +1,9 @@
+<section id="projects" aria-label="Our projects">
+  <ul class="gallery" role="list">
+    @for (photo of photos; track photo.desktop) {
+      <li class="gallery__item">
+        <app-responsive-image [image]="photo" />
+      </li>
+    }
+  </ul>
+</section>

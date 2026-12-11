@@ -1,0 +1,35 @@
+// Only Sass values and mixins: no CSS output, so any component can `@use 'mixins' as *;`
+// without duplicating rules (the path resolves through stylePreprocessorOptions.includePaths).
+@use 'sass:map';
+
+$breakpoints: (
+  md: 48rem,
+  lg: 64rem,
+);
+
+// Mobile first: base styles are the mobile layout, mq() adds the bigger ones.
+@mixin mq($key) {
+  @if not map.has-key($breakpoints, $key) {
+    @error 'Unknown breakpoint `#{$key}`. Use one of: #{map.keys($breakpoints)}.';
+  }
+
+  @media (min-width: map.get($breakpoints, $key)) {
+    @content;
+  }
+}
+
+// Hover only where a real pointer can hover, so touch devices don't keep a stuck hover color.
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+@mixin focus-ring($color: var(--color-grey-950)) {
+  &:focus-visible {
+    outline: 2px solid $color;
+    outline-offset: 4px;
+  }
+}

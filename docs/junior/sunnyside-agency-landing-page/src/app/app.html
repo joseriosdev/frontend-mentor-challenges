@@ -1,0 +1,21 @@
+<app-site-header />
+<main id="main">
+  <app-hero />
+
+  <section id="about" aria-label="About us">
+    @for (feature of features; track feature.title) {
+      <app-feature-block [feature]="feature" [reversed]="$odd" />
+    }
+  </section>
+
+  <section id="services" class="services" aria-labelledby="services-title">
+    <h2 id="services-title" class="visually-hidden">Our services</h2>
+    @for (service of services; track service.title) {
+      <app-service-card [service]="service" />
+    }
+  </section>
+
+  <app-testimonials />
+  <app-gallery />
+</main>
+<app-site-footer />
