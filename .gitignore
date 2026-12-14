@@ -44,3 +44,9 @@ blob-report/
 !docs/advanced/multi-step-form/package-lock.json
 !docs/advanced/multi-step-form/tsconfig*.json
 !docs/advanced/multi-step-form/.oxlintrc.json
+
+# url-shortening-api (Svelte + TS + Tailwind): keep config, build output in dist/ is committed
+!docs/intermediate/url-shortening-api/package.json
+!docs/intermediate/url-shortening-api/package-lock.json
+!docs/intermediate/url-shortening-api/tsconfig*.json
+!docs/intermediate/url-shortening-api/.oxlintrc.json
