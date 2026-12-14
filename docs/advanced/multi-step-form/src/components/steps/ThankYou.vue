@@ -71,7 +71,7 @@ onMounted(() => heading.value?.focus())
     color: inherit;
     text-decoration: none;
 
-    &:hover {
+    @include hover {
       text-decoration: underline;
     }
 

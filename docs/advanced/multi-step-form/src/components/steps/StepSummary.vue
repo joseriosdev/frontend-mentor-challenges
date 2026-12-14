@@ -80,7 +80,7 @@ const format = (amount: number, sign = false) => formatPrice(amount, state.billi
   text-underline-offset: 0.1em;
   transition: color 0.2s;
 
-  &:hover {
+  @include hover {
     color: var(--color-purple-600);
   }
 

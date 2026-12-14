@@ -84,7 +84,10 @@ const errorId = computed(() => `${props.id}-error`)
     opacity: 1;
   }
 
-  &:hover,
+  @include hover {
+    border-color: var(--color-purple-600);
+  }
+
   &:focus {
     border-color: var(--color-purple-600);
     outline: none;

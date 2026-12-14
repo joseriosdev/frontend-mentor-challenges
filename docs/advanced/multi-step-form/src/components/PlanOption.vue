@@ -51,7 +51,7 @@ const price = computed(() => formatPrice(priceFor(props.plan, props.billing), pr
     border-color 0.2s,
     background-color 0.2s;
 
-  &:hover {
+  @include hover {
     border-color: var(--color-purple-600);
   }
 

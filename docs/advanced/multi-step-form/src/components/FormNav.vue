@@ -56,7 +56,7 @@ const { state, back } = useSubscriptionForm()
   color: var(--color-grey-500);
   transition: color 0.2s;
 
-  &:hover {
+  @include hover {
     color: var(--color-blue-950);
   }
 
@@ -81,7 +81,7 @@ const { state, back } = useSubscriptionForm()
   color: var(--color-white);
   transition: background-color 0.2s;
 
-  &:hover {
+  @include hover {
     background-color: var(--color-blue-950-hover);
   }
 
@@ -92,7 +92,7 @@ const { state, back } = useSubscriptionForm()
   &--confirm {
     background-color: var(--color-purple-600);
 
-    &:hover {
+    @include hover {
       background-color: var(--color-purple-600-hover);
     }
   }

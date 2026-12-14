@@ -42,7 +42,7 @@ const price = computed(() =>
     border-color 0.2s,
     background-color 0.2s;
 
-  &:hover {
+  @include hover {
     border-color: var(--color-purple-600);
   }
 
