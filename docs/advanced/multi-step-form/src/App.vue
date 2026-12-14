@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { provide, type Component } from 'vue'
+import { nextTick, provide, useTemplateRef, type Component } from 'vue'
 import FormNav from '@/components/FormNav.vue'
 import StepSidebar from '@/components/StepSidebar.vue'
 import StepAddOns from '@/components/steps/StepAddOns.vue'
@@ -23,8 +23,13 @@ const STEP_COMPONENTS: Record<StepNumber, Component> = {
   4: StepSummary,
 }
 
-function onSubmit() {
-  form.next()
+const formEl = useTemplateRef<HTMLFormElement>('formEl')
+
+async function onSubmit() {
+  if (form.next()) return
+  // Invalid: wait for Vue to render the errors, then take the user to the first one.
+  await nextTick()
+  formEl.value?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid] input')?.focus()
 }
 </script>
 
@@ -33,7 +38,7 @@ function onSubmit() {
     <div class="card">
       <StepSidebar :current="state.step" />
       <main class="card__main">
-        <form class="form" novalidate @submit.prevent="onSubmit">
+        <form ref="formEl" class="form" novalidate @submit.prevent="onSubmit">
           <div class="form__body">
             <ThankYou v-if="state.confirmed" />
             <component :is="STEP_COMPONENTS[state.step]" v-else />

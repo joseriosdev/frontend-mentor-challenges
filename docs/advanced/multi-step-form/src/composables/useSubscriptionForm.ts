@@ -1,8 +1,19 @@
-import { computed, inject, reactive, readonly, ref, type InjectionKey } from 'vue'
+import { computed, inject, reactive, readonly, ref, watch, type InjectionKey } from 'vue'
 import { ADD_ONS, PLANS } from '../data/catalog'
 import { calculateTotal } from '../lib/pricing'
 import { validatePersonalInfo, validatePlan } from '../lib/validation'
-import type { AddOn, AddOnId, Billing, FormErrors, FormState, Plan, StepNumber } from '../types'
+import type {
+  AddOn,
+  AddOnId,
+  Billing,
+  FormErrors,
+  FormState,
+  PersonalInfo,
+  Plan,
+  StepNumber,
+} from '../types'
+
+const INFO_FIELDS: (keyof PersonalInfo)[] = ['name', 'email', 'phone']
 
 /**
  * All the form's state and the only functions allowed to change it.
@@ -29,6 +40,21 @@ export function createSubscriptionForm() {
   )
   const total = computed(() =>
     plan.value ? calculateTotal(plan.value, selectedAddOns.value, state.billing) : 0,
+  )
+
+  // Errors appear only after "Next Step". From then on, re-check as the user types,
+  // but only the fields that already show an error: fixing one clears it at once,
+  // and a field the user hasn't reached yet never gets a new message.
+  watch(
+    () => [state.info.name, state.info.email, state.info.phone],
+    () => {
+      const fresh = validatePersonalInfo(state.info)
+      for (const field of INFO_FIELDS) {
+        if (!state.errors[field]) continue
+        if (fresh[field]) state.errors[field] = fresh[field]
+        else delete state.errors[field]
+      }
+    },
   )
 
   function validateCurrentStep(): FormErrors {
