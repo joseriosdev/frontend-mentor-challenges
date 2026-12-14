@@ -1,0 +1,6 @@
+// Mobile first: each value is where a min-width query starts.
+// The style guide's 375px / 1440px are design canvases, not breakpoints.
+$breakpoints: (
+  md: 48rem, // 768px: mobile structure, centered narrower card, plans in 3 columns
+  lg: 56.25rem, // 900px: the 940px two-column card with the sidebar fits
+);

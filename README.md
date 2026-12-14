@@ -43,7 +43,13 @@ A collection of my solutions to [Frontend Mentor](https://www.frontendmentor.io/
 | Calculator App | Angular · TypeScript | [Code](docs/intermediate/calculator-app/) · [Live](https://josechallenges.netlify.app/intermediate/calculator-app/dist/) |
 | Todo App | HTML · CSS · JS | [Code](docs/intermediate/to-do-app/) · [Live](https://josechallenges.netlify.app/intermediate/to-do-app/) |
 
-### 🟧 Advanced · 🟥 Guru
+### 🟧 Advanced
+
+| Project | Stack | Links |
+| --- | --- | --- |
+| Multi-step Form | Vue · TypeScript · SASS | [Code](docs/advanced/multi-step-form/) · [Live](https://josechallenges.netlify.app/advanced/multi-step-form/dist/) |
+
+### 🟥 Guru
 
 Coming soon 🧰
 

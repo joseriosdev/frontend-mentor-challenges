@@ -163,7 +163,15 @@
     ,
     {
         "level": "advanced",
-        "projects": []
+        "projects": [
+            {
+                "url": "./advanced/multi-step-form/dist/",
+                "img": "https://res.cloudinary.com/dz209s6jk/image/upload/v1676299213/Challenges/tn6hip0khjvu4qrhww7r.jpg",
+                "name": "Multi-step Form",
+                "title": "VUE - TS - SASS",
+                "subtitle": ""
+            }
+        ]
     }
     ,
     {

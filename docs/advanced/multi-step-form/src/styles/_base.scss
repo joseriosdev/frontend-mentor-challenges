@@ -1,0 +1,72 @@
+@use 'abstracts' as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  // The mobile nav is sticky at the bottom: keep focused inputs above it.
+  scroll-padding-bottom: 5rem;
+
+  @include mq(lg) {
+    scroll-padding-bottom: 0;
+  }
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font-family);
+  font-size: 1rem;
+  font-weight: var(--font-regular);
+  line-height: 1.5;
+  color: var(--color-blue-950);
+  background-color: var(--color-blue-100);
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+.visually-hidden {
+  @include visually-hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

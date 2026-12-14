@@ -1,0 +1,3 @@
+// Sass that emits NO CSS: safe to `@use '@/styles/abstracts' as *;` in every component.
+@forward 'breakpoints';
+@forward 'mixins';
