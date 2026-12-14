@@ -10,5 +10,5 @@
     <img src={icon} alt="" />
   </div>
   <h3 class="text-[1.375rem] font-bold">{title}</h3>
-  <p class="mt-3 text-[0.9375rem] leading-[1.75] text-gray-500 lg:mt-5">{text}</p>
+  <p class="mt-3 text-[0.9375rem] leading-[1.75] text-gray-500 md:mx-auto md:max-w-[28rem] lg:mt-5 lg:max-w-none">{text}</p>
 </article>

@@ -1,4 +1,4 @@
-<section aria-labelledby="boost-title" class="bg-purple-950 bg-boost py-24 text-center lg:py-14">
+<section aria-labelledby="boost-title" class="focus-light bg-purple-950 bg-boost py-24 text-center lg:py-14">
   <div class="page">
     <h2 id="boost-title" class="text-[1.75rem] font-bold text-white lg:text-[2.5rem] lg:tracking-[-0.02em]">
       Boost your links today

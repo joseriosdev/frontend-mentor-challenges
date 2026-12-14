@@ -19,7 +19,7 @@
   ];
 </script>
 
-<footer class="bg-gray-950 pt-14 pb-12 text-white lg:pt-17">
+<footer class="focus-light bg-gray-950 pt-14 pb-12 text-white lg:pt-17">
   <div
     class="page flex flex-col items-center gap-12 text-center lg:grid lg:grid-cols-[1fr_11.875rem_11.875rem_11.25rem_auto] lg:items-start lg:gap-0 lg:text-left"
   >
@@ -34,7 +34,7 @@
         <ul class="mt-5 grid gap-2.5 lg:mt-6">
           {#each group.links as link (link)}
             <li>
-              <a href="#top" class="text-[0.9375rem] text-gray-400 transition-colors hover:text-blue-400">{link}</a>
+              <a href="#top" class="text-[0.9375rem] text-gray-400 motion-safe:transition-colors hover:text-blue-400">{link}</a>
             </li>
           {/each}
         </ul>
@@ -44,7 +44,7 @@
     <ul aria-label="Social media" class="flex items-center gap-6">
       {#each socials as { label, Icon } (label)}
         <li>
-          <a href="#top" aria-label={label} class="block text-white transition-colors hover:text-blue-400">
+          <a href="#top" aria-label={label} class="block text-white motion-safe:transition-colors hover:text-blue-400">
             <Icon />
           </a>
         </li>

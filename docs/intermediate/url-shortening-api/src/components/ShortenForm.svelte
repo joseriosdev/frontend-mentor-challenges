@@ -49,7 +49,7 @@
 <form
   novalidate
   onsubmit={handleSubmit}
-  class="relative z-10 -mt-20 rounded-[0.625rem] bg-purple-950 bg-shorten p-6 md:flex md:items-start md:gap-6 md:px-16 md:py-13 lg:-mt-21"
+  class="focus-light relative z-10 -mt-20 rounded-[0.625rem] bg-purple-950 bg-shorten p-6 md:flex md:items-start md:gap-6 md:px-16 md:py-13 lg:-mt-21"
 >
   <div class="relative md:flex-1">
     <label for="url" class="sr-only">URL to shorten</label>

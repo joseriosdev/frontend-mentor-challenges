@@ -35,14 +35,14 @@
     <ul class="flex gap-8">
       {#each links as link (link)}
         <li>
-          <a href="#top" class="text-[0.9375rem] font-bold text-gray-500 transition-colors hover:text-gray-900">
+          <a href="#top" class="text-[0.9375rem] font-bold text-gray-500 motion-safe:transition-colors hover:text-gray-900">
             {link}
           </a>
         </li>
       {/each}
     </ul>
     <div class="ml-auto flex items-center gap-9">
-      <a href="#top" class="text-[0.9375rem] font-bold text-gray-500 transition-colors hover:text-gray-900">Login</a>
+      <a href="#top" class="text-[0.9375rem] font-bold text-gray-500 motion-safe:transition-colors hover:text-gray-900">Login</a>
       <a href="#top" class="btn rounded-full px-6 py-2 text-[0.9375rem]">Sign Up</a>
     </div>
   </nav>
@@ -68,7 +68,7 @@
     id="mobile-menu"
     aria-label="Main"
     hidden={!open}
-    class="absolute inset-x-6 top-full z-20 mt-6 rounded-[0.625rem] bg-purple-950 px-6 py-10 text-center text-lg font-bold text-white lg:hidden"
+    class="focus-light absolute inset-x-6 top-full z-20 mt-6 rounded-[0.625rem] bg-purple-950 px-6 py-10 text-center text-lg font-bold text-white lg:hidden"
   >
     <ul class="grid gap-7">
       {#each links as link (link)}

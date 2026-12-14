@@ -13,7 +13,7 @@
     >
       More than just shorter links
     </h1>
-    <p class="mt-4 leading-[1.7] text-gray-500 lg:mt-1 lg:max-w-[33rem] lg:text-[1.375rem]">
+    <p class="mt-4 leading-[1.7] text-gray-500 md:mx-auto md:max-w-[33rem] lg:mx-0 lg:mt-1 lg:text-[1.375rem]">
       Build your brand’s recognition and get detailed insights on how your links are performing.
     </p>
     <a href="#top" class="btn mt-8 rounded-full px-10 py-3.5 text-lg lg:mt-10 lg:text-xl">Get Started</a>
