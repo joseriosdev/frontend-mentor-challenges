@@ -43,7 +43,15 @@ A collection of my solutions to [Frontend Mentor](https://www.frontendmentor.io/
 | Calculator App | Angular · TypeScript | [Code](docs/intermediate/calculator-app/) · [Live](https://josechallenges.netlify.app/intermediate/calculator-app/dist/) |
 | Todo App | HTML · CSS · JS | [Code](docs/intermediate/to-do-app/) · [Live](https://josechallenges.netlify.app/intermediate/to-do-app/) |
 
-### 🟧 Advanced · 🟥 Guru
+### 🟧 Advanced
+
+| Project | Stack | Links |
+| --- | --- | --- |
+| Multi-step Form | Vue · TypeScript · SASS | [Code](docs/advanced/multi-step-form/) · [Live](https://josechallenges.netlify.app/advanced/multi-step-form/dist/) |
+
+> **Known deviation (Multi-step Form):** the design's grey text (`hsl(231, 11%, 63%)`, used for descriptions and "Go Back") has about 2.6:1 contrast on white, below the WCAG AA 4.5:1 for body text. It is kept to match the design.
+
+### 🟥 Guru
 
 Coming soon 🧰
 

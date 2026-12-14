@@ -38,3 +38,9 @@ blob-report/
 !docs/junior/product-list-with-cart/tsconfig*.json
 !docs/junior/product-list-with-cart/.oxlintrc.json
 !docs/junior/product-list-with-cart/src/data/products.json
+
+# multi-step-form (Vue + TS + SASS): keep config, build output in dist/ is committed
+!docs/advanced/multi-step-form/package.json
+!docs/advanced/multi-step-form/package-lock.json
+!docs/advanced/multi-step-form/tsconfig*.json
+!docs/advanced/multi-step-form/.oxlintrc.json

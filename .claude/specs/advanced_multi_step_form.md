@@ -15,7 +15,7 @@ A subscription sign-up form for a gaming service, split into 4 steps. Step 1, "P
 
 ### Data flow
 `src/data/catalog.ts` (plans, add-ons, steps: fixed data) + user input → **`createSubscriptionForm()`** in `App.vue` (one `reactive` state: `step`, `info`, `planId`, `billing`, `addOnIds`, `errors`, `confirmed`) → `provide(SUBSCRIPTION_FORM_KEY)` → each step component `inject`s it and renders from it. `computed` values (`plan`, `selectedAddOns`, `total`) are derived with the pure functions in `src/lib/`.
-User action → `v-model` writes the field (or an action such as `toggleBilling()`, `next()`, `back()`, `goTo(2)`, `confirm()` runs) → `next()` validates the current step with a pure function → it stores the errors or advances `step` → Vue re-renders the step, the sidebar and the nav.
+User action → `v-model` writes the field (or an action such as `selectPlan()`, `toggleAddOn()`, `next()`, `back()`, `goBackTo(2)` runs) → `next()` validates the current step with a pure function → it stores the errors or advances `step` (or confirms on step 4) → Vue re-renders the step, the sidebar and the nav. If `next()` fails, `App.vue` focuses the first invalid control after `nextTick()`; the composable itself never touches the DOM.
 
 ### Patterns used
 - **Composable:** `createSubscriptionForm()` owns all the form state and actions; components never change the state any other way.
@@ -58,7 +58,7 @@ User action → `v-model` writes the field (or an action such as `toggleBilling(
     - Colors are always `var(--color-…)`. No color values in Sass variables.
     - Scoped-style gotcha: a parent's scoped styles don't reach into a child component's elements. Style each element in the component that renders it, and use `:deep()` only as a last resort.
   - **State: composable + provide/inject.** `src/composables/useSubscriptionForm.ts` exports:
-    - `createSubscriptionForm()` → `{ state, plan, selectedAddOns, total, next, back, goTo, toggleBilling, toggleAddOn, confirm }`. `state` is a `reactive<FormState>`, and the derived values are `computed`.
+    - `createSubscriptionForm()` → `{ state, navigated, plan, selectedAddOns, total, next, back, goBackTo, selectPlan, toggleAddOn }`. `state` is a `reactive<FormState>`, the derived values are `computed`, and `navigated` is a `readonly` ref (false until the first step change, so focus isn't moved on page load). `confirm()` and `goTo()` stay internal: `next()` calls them.
     - `SUBSCRIPTION_FORM_KEY: InjectionKey<SubscriptionForm>`.
     - `useSubscriptionForm()` → `inject(SUBSCRIPTION_FORM_KEY)`, and it throws a clear error if nothing was provided.
     `App.vue` calls `createSubscriptionForm()` and `provide`s it. Steps and the nav call `useSubscriptionForm()`.
@@ -241,7 +241,7 @@ Check at 320px (no horizontal scroll: the plan rows and add-on rows must wrap or
 ## 8. Components
 ### App (`App.vue`)
 - **Purpose:** owns the form (`createSubscriptionForm()` + `provide`), lays out the page, and renders the current step.
-- **Structure:** `<div class="layout">` → `<StepSidebar />` + `<main class="card">` → `<form novalidate @submit.prevent="next">` → `<component :is="currentStep" />` + `<FormNav />`. Keeping the nav inside the form makes "Next Step" a real `type="submit"`, so Enter in an input submits the step. When `state.confirmed`, it renders `<ThankYou />` and no nav. Note: the mobile nav sits visually outside the card, but in the DOM it stays inside the form. The card's mobile layout uses `display: contents` or a wrapper so the nav can stick to the viewport bottom (`position: sticky` works because the form spans the page height).
+- **Structure:** `<div class="layout">` → `<StepSidebar />` + `<main class="card">` → `<form novalidate @submit.prevent="onSubmit">` (calls `next()`, then focuses the first invalid control when it returns `false`) → `<component :is="currentStep" />` + `<FormNav />`. Keeping the nav inside the form makes "Next Step" a real `type="submit"`, so Enter in an input submits the step. When `state.confirmed`, it renders `<ThankYou />` and no nav. Note: the mobile nav sits visually outside the card, but in the DOM it stays inside the form. The card's mobile layout uses `display: contents` or a wrapper so the nav can stick to the viewport bottom (`position: sticky` works because the form spans the page height).
 - **States:** none of its own.
 
 ### Step indicator (`StepSidebar.vue`)
@@ -270,7 +270,7 @@ Check at 320px (no horizontal scroll: the plan rows and add-on rows must wrap or
 ### Step 2: Select plan (`steps/StepSelectPlan.vue`, `PlanOption.vue`, `BillingToggle.vue`)
 - **Content:** "Select your plan" / "You have the option of monthly or yearly billing." Plans: Arcade $9/mo · $90/yr, Advanced $12/mo · $120/yr, Pro $15/mo · $150/yr. Yearly cards add "2 months free" (0.75rem, blue-950).
 - **Structure:** `<fieldset>` with `<legend class="visually-hidden">Plan</legend>`. Each `PlanOption` is a `<label class="plan">` wrapping a visually hidden `<input type="radio" name="plan" :value="plan.id">`, the icon `<img alt="">` (40px), the name (1rem medium blue-950) and the price (0.875rem grey-500). Under the options, the error `<p>` "Please select a plan" (red-500, bold, 0.875rem) appears when `errors.plan` is set; the fieldset gets `aria-describedby` to it.
-- **BillingToggle:** a bar (bg blue-50, `--radius-md`, height 3rem, centered, gap 1.5rem) with "Monthly" and "Yearly" as clickable `<button type="button">`s (0.875rem medium; active blue-950, inactive grey-500) around `<input type="checkbox" role="switch" aria-label="Yearly billing">`. The switch is styled as a 2.375×1.25rem (38×20px) blue-950 track with a 0.75rem white knob that slides on `:checked`. `v-model` on the component takes a `Billing`; checked means `'yearly'`.
+- **BillingToggle:** a bar (bg blue-50, `--radius-md`, height 3rem, centered, gap 1.5rem) with the words "Monthly" and "Yearly" (0.875rem medium; active blue-950, inactive grey-500) around `<input type="checkbox" role="switch" aria-label="Yearly billing">`. The words are `<span aria-hidden="true" @click>` mouse shortcuts that set the value: the switch is the only control in the tab order and the accessibility tree, so keyboard and screen-reader users get one control instead of three that do the same thing. Keep `aria-hidden` on the spans: without it they would be clickable elements that the keyboard can't reach. The switch is styled as a 2.375×1.25rem (38×20px) blue-950 track with a 0.75rem white knob that slides on `:checked`. `v-model` on the component takes a `Billing`; checked means `'yearly'`.
 - **States:** plan card default border purple-200; hover border purple-600 (active-states-step-2.jpg); checked border purple-600 + bg blue-50; `:has(:focus-visible)` focus ring on the card. Switch: focus ring on the track; knob `transition: translate 0.2s` (disabled under reduced motion).
 - **Responsive:** mobile = 3 rows, each `display: flex; gap: 0.875rem; padding: 1rem`, icon left; from md = 3 columns `grid-template-columns: repeat(3, 1fr); gap: 1.125rem`, each card a column with the icon on top and the text at the bottom (`gap: 2.5rem`, min-height 10rem). Toggle bar 1.5rem (mobile) / 2rem below the plans.
 
@@ -306,12 +306,15 @@ Check at 320px (no horizontal scroll: the plan rows and add-on rows must wrap or
   - `validatePersonalInfo(info: PersonalInfo): FormErrors`: for each field, if the trimmed value is empty → `'This field is required'`; else if the email is invalid → `'Please enter a valid email'`; else if the phone is invalid → `'Please enter a valid phone number'`. It returns `{}` when everything is valid.
   - `validatePlan(planId: PlanId | null): FormErrors`: `{ plan: 'Please select a plan' }` when `null`, else `{}`.
 - **Composable actions (`createSubscriptionForm`):**
-  - `next()`: step 1 → `errors = validatePersonalInfo(info)`; step 2 → `errors = validatePlan(planId)`; step 3 → no validation (add-ons are optional); step 4 → `confirm()`. If `errors` is empty, `step++`, else it stays on the step and focuses the first invalid control (the field's input, or the first plan radio).
-  - `back()`: `step--` (no validation, nothing is cleared), errors are cleared.
-  - `goTo(step)`: only to a step `<=` the current one (used by "Change" → 2).
-  - `toggleBilling()` / the `v-model` on `BillingToggle`: flips `billing`; the selected plan and add-ons are kept.
-  - `toggleAddOn(id)`: adds or removes the id, keeping the catalog order.
-  - `confirm()`: `confirmed = true`. Nothing is sent anywhere; the page is a front-end mock.
+  - `next(): boolean`: step 1 → `errors = validatePersonalInfo(info)`; step 2 → `errors = validatePlan(planId)`; step 3 → no validation (add-ons are optional); step 4 → `confirm()`. If `errors` is empty it advances (`goTo(step + 1)`) and returns `true`; otherwise it stays on the step and returns `false`.
+  - Focusing the first invalid control is **not** the composable's job: `App.vue`'s submit handler calls `next()`, and on `false` waits for `nextTick()` and focuses `[aria-invalid="true"], [data-invalid] input` (the field's input, or the first plan radio via `data-invalid` on the plan fieldset). This keeps the composable free of DOM code; the cost is an implicit contract between `App.vue` and the step markup, documented by a comment in `StepSelectPlan.vue`.
+  - `back()`: `goTo(step - 1)` (no validation, nothing entered is lost).
+  - `goBackTo(step)`: only to a step `<` the current one (used by "Change" → 2), so it can never skip validation.
+  - `goTo(step)` (internal): sets `step`, clears `errors`, sets `navigated = true`.
+  - `selectPlan(id)`: sets `planId` and clears `errors.plan`.
+  - The `v-model` on `BillingToggle` writes `state.billing` directly; the selected plan and add-ons are kept.
+  - `toggleAddOn(id)`: adds or removes the id (`selectedAddOns` restores the catalog order).
+  - `confirm()` (internal, called by `next()` on step 4): `confirmed = true`. Nothing is sent anywhere; the page is a front-end mock.
   - `computed`: `plan` (catalog lookup or `null`), `selectedAddOns` (in catalog order), `total` (`calculateTotal`, 0 with no plan).
 - **When errors show:** errors only appear after "Next Step" is pressed. After that, while the user types, a `watch` on `info` re-runs `validatePersonalInfo` for the fields that already have an error, so a fixed field's message disappears at once and an untouched field doesn't get a new one. Selecting a plan clears `errors.plan`.
 - **Focus management:** on every step change, focus the step's h1 (wait for `nextTick()` after `step` changes, then call `heading.focus()`). After "Confirm", focus the "Thank you!" h1.
@@ -357,10 +360,10 @@ Use role-based locators (`getByRole('heading', { name: 'Select your plan' })`, `
 - **Landmarks:** `<nav aria-label="Form progress">` for the step indicator, `<main>` for the card, one `<h1>` per step (the step heading). The attribution footer from the starter is dropped (assumption 9).
 - **Progress:** `aria-current="step"` on the active `<li>`; the mobile labels are visually hidden, not `display: none`, so "Step 2 Select plan" is still read.
 - **Forms:** every input has a `<label for>`; errors are linked with `aria-describedby` and marked with `aria-invalid="true"`; `novalidate` on the form so the browser's own bubbles don't compete with the design's messages; `autocomplete` tokens on the three fields.
-- **Custom controls on native inputs:** plans = radios in a `<fieldset>` (arrow keys move between them), add-ons = checkboxes, billing = `<input type="checkbox" role="switch">`. Never `div`s with click handlers. The "Monthly"/"Yearly" words are buttons that set the value, so they work by mouse, and the switch alone works by keyboard.
+- **Custom controls on native inputs:** plans = radios in a `<fieldset>` (arrow keys move between them), add-ons = checkboxes, billing = `<input type="checkbox" role="switch">`. Never `div`s with click handlers. The "Monthly"/"Yearly" words are `aria-hidden` mouse shortcuts that set the value; the switch alone is the keyboard and screen-reader control.
 - **Focus:** visible `:focus-visible` ring (2px purple-600 outline, 2px offset) on every interactive element; plan/add-on cards show it with `:has(:focus-visible)`. Focus moves to the new step's h1 on every step change, and to the first invalid control after a failed "Next Step".
 - **Announcements:** moving focus to the h1 announces each new step; the errors are read through `aria-describedby` when focus lands on the invalid input. The plan error uses `role="alert"`, so it is announced even though focus goes to a radio.
-- **Contrast:** grey-500 on white is about 2.6:1, which fails WCAG AA for body text. It is the design's color for descriptions and Go Back. Keep it to match the design, and list it as a known deviation in the README (assumption 10).
+- **Contrast:** grey-500 on white is about 2.6:1, which fails WCAG AA for body text. It is the design's color for descriptions and Go Back. Keep it to match the design, and list it as a known deviation in the root README, under the Advanced table (assumption 10).
 - **Reduced motion:** `@media (prefers-reduced-motion: reduce)` removes the switch knob transition and any step fade.
 - **Zoom / 320px:** no horizontal scroll; the mobile sticky nav must not cover the focused input (add `scroll-padding-bottom: 5rem` on `html` for mobile).
 

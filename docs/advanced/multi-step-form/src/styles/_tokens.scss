@@ -1,0 +1,33 @@
+// Design tokens as CSS custom properties: readable from any component's scoped style.
+:root {
+  // Primary
+  --color-blue-950: hsl(213, 96%, 18%);
+  --color-purple-600: hsl(243, 100%, 62%);
+  --color-blue-300: hsl(228, 100%, 84%);
+  --color-blue-200: hsl(206, 94%, 87%);
+  --color-red-500: hsl(354, 84%, 57%);
+
+  // Neutral
+  --color-grey-500: hsl(231, 11%, 63%);
+  --color-purple-200: hsl(229, 24%, 87%);
+  --color-blue-100: hsl(218, 100%, 97%);
+  --color-blue-50: hsl(231, 100%, 99%);
+  --color-white: hsl(0, 100%, 100%);
+
+  // Hover shades, read from the active-states images (not in the style guide)
+  --color-blue-950-hover: hsl(213, 70%, 32%);
+  --color-purple-600-hover: hsl(243, 100%, 77%);
+
+  // Typography
+  --font-family: 'Ubuntu', Arial, sans-serif;
+  --font-regular: 400;
+  --font-medium: 500;
+  --font-bold: 700;
+
+  // Shape
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.9375rem;
+  --shadow-card: 0 1.5625rem 2.5rem -1.25rem hsl(0 0% 0% / 0.095);
+}

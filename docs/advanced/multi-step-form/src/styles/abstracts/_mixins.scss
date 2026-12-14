@@ -1,0 +1,53 @@
+@use 'sass:map';
+@use 'breakpoints' as *;
+
+/// Mobile-first media query: `@include mq(lg) { … }`.
+@mixin mq($name) {
+  @if not map.has-key($breakpoints, $name) {
+    @error 'Unknown breakpoint `#{$name}`. Use one of: #{map.keys($breakpoints)}.';
+  }
+
+  @media (min-width: map.get($breakpoints, $name)) {
+    @content;
+  }
+}
+
+/// Hover styles only where a real pointer can hover: touch screens apply :hover
+/// on tap and keep it, so a tapped button would stay in its hover color.
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+/// The same visible focus ring on every interactive element.
+@mixin focus-ring($offset: 2px) {
+  outline: 2px solid var(--color-purple-600);
+  outline-offset: $offset;
+}
+
+/// Hidden on screen, still read by screen readers.
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/// Undo `visually-hidden` (e.g. labels that only show from a breakpoint up).
+@mixin visually-hidden-undo {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}
