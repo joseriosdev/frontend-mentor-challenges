@@ -144,9 +144,10 @@
         "projects": [
             {
                 "url": "./intermediate/url-shortening-api/dist/",
+                "explanation": "./explanations/IN_url-shortening-api.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/erg4fyzl3bu0r4kwcvvq.jpg",
                 "name": "URL Shortening API",
-                "title": "SVELTE - TS - TAILWIND",
+                "title": "SVELTE - TS - TAILWIND - API",
                 "subtitle": ""
             },
             {

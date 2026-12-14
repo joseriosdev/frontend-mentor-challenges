@@ -37,11 +37,10 @@
     value = '';
   }
 
+  // Any edit makes the last message (validation or API) out of date, so clear it
   function handleInput() {
-    if (invalid) {
-      error = null;
-      invalid = false;
-    }
+    error = null;
+    invalid = false;
   }
 </script>
 

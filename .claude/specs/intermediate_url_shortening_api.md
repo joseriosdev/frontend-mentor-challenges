@@ -79,7 +79,7 @@ The brief names the **Clean URI API**, but it is dead: on 2026-12-14 `POST https
   │   ├── app.css                 # @import "tailwindcss"; @theme; @utility page / bg-shorten / bg-boost; @layer base
   │   ├── App.svelte              # Header, <main> (Hero, shorten section, Statistics, BoostCta), Footer, attribution
   │   ├── lib/
-  │   │   ├── types.ts            # ShortLink, ShortenResult, ValidationResult, IsGdResponse
+  │   │   ├── types.ts            # ShortLink, ShortenResult, ValidationResult
   │   │   ├── messages.ts         # ERROR_MESSAGES: every user-facing error string (shared by validation, API and tests)
 │   │   ├── validate-url.ts     # PURE: validateUrlInput()
   │   │   ├── validate-url.test.ts  # unit tests 1-3
@@ -90,7 +90,7 @@ The brief names the **Clean URI API**, but it is dead: on 2026-12-14 `POST https
   │   │   └── links.svelte.ts     # class LinkHistory { items = $state(); add() } + export const linkHistory
   │   ├── components/
   │   │   ├── Header.svelte       # logo, desktop nav, hamburger + mobile menu panel; state: open
-  │   │   ├── Logo.svelte         # inline "Shortly" SVG, fill="currentColor"; prop: class
+  │   │   ├── Logo.svelte         # inline "Shortly" SVG, fill="currentColor"; no props (color from the parent link)
   │   │   ├── Hero.svelte         # illustration + h1 + text + Get Started
   │   │   ├── ShortenForm.svelte  # <form> input + button + error; state: value, error, invalid, pending; prop: onshorten
   │   │   ├── LinkList.svelte     # <ul> of LinkItem; prop: links (App passes linkHistory.items); state: copiedId
@@ -276,7 +276,7 @@ Details:
 
 ### Header (`Header.svelte`)
 - **Purpose:** brand and navigation.
-- **Structure:** `<header class="page relative flex items-center">` → `<a href="./" aria-label="Shortly home"><Logo class="text-gray-950" /></a>`, `<nav aria-label="Main">`.
+- **Structure:** `<header class="page relative flex items-center">` → `<a href="./" aria-label="Shortly home" class="text-gray-950"><Logo /></a>`, `<nav aria-label="Main">`.
   - **Desktop** (`hidden lg:flex`): `<ul>` Features, Pricing, Resources, and a second `<div class="ml-auto">` with Login (link) and Sign Up (link styled as a pill button).
   - **Mobile:** `<button class="lg:hidden ml-auto" aria-expanded={open} aria-controls="mobile-menu" aria-label="Menu">` with a 24×18 hamburger (three 3px gray-500 bars, inline `<svg aria-hidden>`; the starter has no hamburger icon). The panel `<div id="mobile-menu" hidden={!open}>` is absolutely positioned under the header (`absolute inset-x-6 top-full z-20 rounded-[0.625rem] bg-purple-950 px-6 py-10 text-center`): the three links, a `<hr class="border-gray-500/25">`, Login, and a full-width Sign Up pill.
 - **Local state:** `let open = $state(false)`.
@@ -286,7 +286,7 @@ Details:
 
 ### Logo (`Logo.svelte`)
 - **Purpose:** the "Shortly" wordmark, recolorable.
-- **Structure:** `<svg width="121" height="33" viewBox="0 0 121 33" aria-hidden="true" class={className}><path fill="currentColor" d="…from logo.svg…" /></svg>`. Props: `class` (renamed in `$props()`: `let { class: className = '' } = $props()`). The accessible name comes from the wrapping link (header) or a `<span class="sr-only">Shortly</span>` (footer).
+- **Structure:** `<svg width="121" height="33" viewBox="0 0 121 33" aria-hidden="true"><path fill="currentColor" d="…from logo.svg…" /></svg>`. No props: the color comes from the wrapping link's text color (`currentColor`). The accessible name comes from the wrapping link (header) or a `<span class="sr-only">Shortly</span>` (footer).
 
 ### Hero (`Hero.svelte`)
 - **Purpose:** headline and first call to action.
@@ -311,7 +311,7 @@ Details:
   ```
   `novalidate` turns off the browser's own popup so the design's error text shows instead.
 - **Local state:** `let value = $state('')`, `let error = $state<string | null>(null)`, `let pending = $state(false)`.
-- **Behavior** (`handleSubmit`): `preventDefault()`; ignore if `pending`; `const v = validateUrlInput(value)`; if `!v.ok`, set `error = v.message` and stop (no request). Otherwise `pending = true`, `const r = await shortenUrl(v.url, fetch)`, `pending = false`. If `r.ok`: `onshorten({ id: crypto.randomUUID(), original: v.url, short: r.shortUrl, createdAt: Date.now() })` (the parent stores it), clear `value` and `error`. If not: `error = r.message` (keep the typed value so the user can fix it). Typing in the input clears a validation error (`oninput={() => (error = null)}`).
+- **Behavior** (`handleSubmit`): `preventDefault()`; ignore if `pending`; `const v = validateUrlInput(value)`; if `!v.ok`, set `error = v.message` and stop (no request). Otherwise `pending = true`, `const r = await shortenUrl(v.url, fetch)`, `pending = false`. If `r.ok`: `onshorten({ id: crypto.randomUUID(), original: v.url, short: r.shortUrl, createdAt: Date.now() })` (the parent stores it), clear `value` and `error`. If not: `error = r.message` (keep the typed value so the user can fix it). Typing in the input clears any error, from validation or the API (`oninput` resets `error` and `invalid`), because the message no longer describes what is typed.
 - **Content:** placeholder "Shorten a link here..."; button "Shorten It!"; errors from section 9.
 - **States:**
   - Input default: white bg, no border (`border-[3px] border-transparent`, so the error border doesn't shift the layout), gray-500 placeholder.
@@ -354,7 +354,7 @@ Details:
 - **States:** Get Started as in the hero.
 
 ### Footer (`Footer.svelte`)
-- **Structure:** `<footer class="bg-gray-950">` → `<div class="page …">`: `<a href="#top"><Logo class="text-white" /><span class="sr-only">Shortly home</span></a>`; three `<nav aria-labelledby="footer-features">` groups, each `<h2 id="…" class="text-base text-white">` + `<ul>` of links; `<ul aria-label="Social media">` with four `<a href="#top" aria-label="Facebook">` (Twitter, Pinterest, Instagram) wrapping the icon components.
+- **Structure:** `<footer class="bg-gray-950">` → `<div class="page …">`: `<a href="#top" class="text-white"><Logo /><span class="sr-only">Shortly home</span></a>`; three `<nav aria-labelledby="footer-features">` groups, each `<h2 id="…" class="text-base text-white">` + `<ul>` of links; `<ul aria-label="Social media">` with four `<a href="#top" aria-label="Facebook">` (Twitter, Pinterest, Instagram) wrapping the icon components.
 - **Content:** Features: Link Shortening, Branded Links, Analytics. Resources: Blog, Developers, Support. Company: About, Our Team, Careers, Contact.
 - **States:** links gray-400 → hover blue-400 ("Developers" in the active-states design); social icons white → hover blue-400 (Pinterest in the design); focus-visible outline.
 - **Note:** footer group headings are `h2` (they head the footer's own sections, and the outline stays `h1 → h2`). They are styled small, which is fine: the level is about structure, not size.
@@ -365,7 +365,6 @@ Details:
 export type ShortLink = { id: string; original: string; short: string; createdAt: number };
 export type ValidationResult = { ok: true; url: string } | { ok: false; message: string };
 export type ShortenResult = { ok: true; shortUrl: string } | { ok: false; message: string };
-export type IsGdResponse = { shorturl: string } | { errorcode: number; errormessage: string };
 ```
 
 ### Validation (`src/lib/validate-url.ts`)
@@ -397,17 +396,17 @@ export type IsGdResponse = { shorturl: string } | { errorcode: number; errormess
   ```ts
   export class LinkHistory {
     items = $state<ShortLink[]>([]);
-    #storage: Storage;
-    constructor(storage: Storage) {
+    #storage: Storage | null;
+    constructor(storage: Storage | null) {
       this.#storage = storage;
-      this.items = parseStoredLinks(storage.getItem(STORAGE_KEY));
+      try { this.items = parseStoredLinks(storage?.getItem(STORAGE_KEY) ?? null); } catch { /* blocked: start empty */ }
     }
     add(link: ShortLink) {
       this.items = addLink(this.items, link);
-      try { this.#storage.setItem(STORAGE_KEY, JSON.stringify(this.items)); } catch { /* storage full or blocked: keep the in-memory list */ }
+      try { this.#storage?.setItem(STORAGE_KEY, JSON.stringify(this.items)); } catch { /* storage full or blocked: keep the in-memory list */ }
     }
   }
-  export const linkHistory = new LinkHistory(localStorage);
+  export const linkHistory = new LinkHistory(browserStorage()); // window.localStorage, or null if reading it throws
   ```
   Reassigning `items` (instead of mutating) keeps `addLink` pure and the update explicit. Writing to storage inside `add()` (instead of a `$effect`) means the write happens exactly when the list changes, and the class works outside a component.
 

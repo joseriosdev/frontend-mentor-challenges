@@ -1,8 +1,5 @@
-<script lang="ts">
-  // Inlined (not an <img>) so the color comes from the parent's text color:
-  // dark in the header, white in the footer.
-  let { class: className = '' }: { class?: string } = $props();
-</script>
+<!-- Inlined (not an <img>) so the color comes from the parent's text color:
+     dark in the header, white in the footer. -->
 
 <svg
   xmlns="http://www.w3.org/2000/svg"
@@ -11,7 +8,6 @@
   viewBox="0 0 121 33"
   aria-hidden="true"
   focusable="false"
-  class={className}
 >
   <path
     fill="currentColor"

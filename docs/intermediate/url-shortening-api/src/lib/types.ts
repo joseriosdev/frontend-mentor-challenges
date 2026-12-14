@@ -11,6 +11,3 @@ export type ValidationResult = { ok: true; url: string } | { ok: false; message:
 
 /** Result of asking the API for a short link: never thrown, always returned. */
 export type ShortenResult = { ok: true; shortUrl: string } | { ok: false; message: string };
-
-/** What is.gd answers with `format=json` (errors also come back with HTTP 200). */
-export type IsGdResponse = { shorturl: string } | { errorcode: number; errormessage: string };
