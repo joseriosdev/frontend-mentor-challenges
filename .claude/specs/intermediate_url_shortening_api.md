@@ -19,7 +19,7 @@ The brief names the **Clean URI API**, but it is dead: on 2026-12-14 `POST https
 `localStorage["shortly:links"] → parseStoredLinks() → linkHistory.items ($state) → LinkList → LinkItem × n`
 
 `user submits → validateUrlInput(value) → (invalid) error shown under the input, nothing sent`
-`→ (valid) shortenUrl(url, fetch) → is.gd → parseShortenResponse() → Result → (ok) linkHistory.add(link) → items updated + saved to localStorage → new row on top`
+`→ (valid) shortenUrl(url, fetch) → is.gd → parseShortenResponse() → Result → (ok) onshorten(link) → App calls linkHistory.add(link) → items updated + saved to localStorage → new row on top`
 `→ (error) the message shows under the input, the list is unchanged`
 
 `click Copy → navigator.clipboard.writeText(short) → copiedId = link.id → that button shows "Copied!" for 2 s`
@@ -79,8 +79,9 @@ The brief names the **Clean URI API**, but it is dead: on 2026-12-14 `POST https
   │   ├── app.css                 # @import "tailwindcss"; @theme; @utility page / bg-shorten / bg-boost; @layer base
   │   ├── App.svelte              # Header, <main> (Hero, shorten section, Statistics, BoostCta), Footer, attribution
   │   ├── lib/
-  │   │   ├── types.ts            # ShortLink, ShortenResult, ValidationResult, IsGdResponse
-  │   │   ├── validate-url.ts     # PURE: validateUrlInput(), ERROR_MESSAGES
+  │   │   ├── types.ts            # ShortLink, ShortenResult, ValidationResult
+  │   │   ├── messages.ts         # ERROR_MESSAGES: every user-facing error string (shared by validation, API and tests)
+│   │   ├── validate-url.ts     # PURE: validateUrlInput()
   │   │   ├── validate-url.test.ts  # unit tests 1-3
   │   │   ├── shorten.ts          # PURE: buildShortenRequestUrl(), parseShortenResponse(); shortenUrl(url, fetchFn)
   │   │   ├── shorten.test.ts     # unit tests 4-5
@@ -89,13 +90,13 @@ The brief names the **Clean URI API**, but it is dead: on 2026-12-14 `POST https
   │   │   └── links.svelte.ts     # class LinkHistory { items = $state(); add() } + export const linkHistory
   │   ├── components/
   │   │   ├── Header.svelte       # logo, desktop nav, hamburger + mobile menu panel; state: open
-  │   │   ├── Logo.svelte         # inline "Shortly" SVG, fill="currentColor"; prop: class
+  │   │   ├── Logo.svelte         # inline "Shortly" SVG, fill="currentColor"; no props (color from the parent link)
   │   │   ├── Hero.svelte         # illustration + h1 + text + Get Started
-  │   │   ├── ShortenForm.svelte  # <form> input + button + error; state: value, error, pending
-  │   │   ├── LinkList.svelte     # <ul> of LinkItem from linkHistory.items; state: copiedId
+  │   │   ├── ShortenForm.svelte  # <form> input + button + error; state: value, error, invalid, pending; prop: onshorten
+  │   │   ├── LinkList.svelte     # <ul> of LinkItem; prop: links (App passes linkHistory.items); state: copiedId
   │   │   ├── LinkItem.svelte     # one result row; props: link, copied, oncopy
-  │   │   ├── Statistics.svelte   # h2 + intro + 3 FeatureCard + cyan connector line
-  │   │   ├── FeatureCard.svelte  # props: icon, title, text, index (0-2, desktop stagger)
+  │   │   ├── Statistics.svelte   # h2 + intro + 3 FeatureCard; connector = the <ul>'s ::before; stagger on the <li>
+  │   │   ├── FeatureCard.svelte  # props: icon, title, text
   │   │   ├── BoostCta.svelte     # "Boost your links today" + Get Started
   │   │   ├── Footer.svelte       # logo, 3 link groups, social icons
   │   │   └── icons/
@@ -127,7 +128,7 @@ The brief names the **Clean URI API**, but it is dead: on 2026-12-14 `POST https
     });
     ```
     Keep the default `build.outDir: 'dist'`. The unit tests only cover pure `.ts` files, so `environment: 'node'` is enough (no jsdom, no `@testing-library/svelte`). `LinkHistory` (`links.svelte.ts`) is not unit-tested: its logic is `parseStoredLinks()` + `addLink()`, which are.
-  - `tsconfig.app.json`: keep the template's settings (they extend `@tsconfig/svelte`, which turns on `strict`). `tsconfig.node.json`: add `playwright.config.ts` and `tests/**/*.ts` to `include`, so they are type-checked too.
+  - `tsconfig.app.json`: keep the template's settings (they extend `@tsconfig/svelte`, which turns on `strict`). `tsconfig.node.json`: add `playwright.config.ts` and `tests/**/*.ts` to `include`, so they are type-checked too, and `"lib": ["ES2023", "DOM"]` (the functions passed to `page.evaluate()` run in the browser and use `navigator`).
   - `package.json` scripts: `"dev": "vite"`, `"check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json"` (template), `"build": "npm run check && vite build"` (the template's `build` skips the type check, so add it), `"preview": "vite preview"`, `"test": "vitest"`, `"test:run": "vitest run"`, `"test:e2e": "playwright test"`, `"lint": "oxlint"`.
   - `.oxlintrc.json`: `"plugins": ["typescript", "import", "unicorn", "oxc"]`, `"categories": { "correctness": "error" }`, `"env": { "browser": true, "builtin": true }`, `"ignorePatterns": ["dist/**", "test-results/**", "playwright-report/**"]`. Oxlint lints the `<script>` blocks of `.svelte` files. Markup and type errors are `svelte-check`'s job.
   - `playwright.config.ts`: `testDir: 'tests/e2e'`, one project `{ name: 'chromium', use: devices['Desktop Chrome'] }`, `use.baseURL: 'http://localhost:4278'`, `webServer: { command: 'npm run build && npm run preview', url: 'http://localhost:4278', reuseExistingServer: !process.env.CI, timeout: 120_000 }`. Port 4278, so it never reuses a server another project left running (4274-4277 are taken).
@@ -262,7 +263,7 @@ Details:
 - **Shorten area:** the section after the hero has `bg-gray-50`. The shorten box is the first child of that section and is pulled up with `-mt-20` (mobile) / `lg:-mt-21` so half of it sits on the white hero. Box padding `p-6` mobile / `md:px-16 md:py-13`. Input `h-12` mobile / `md:h-16 md:flex-1`. Button full width mobile / `md:w-[11.75rem]`, `gap-4` mobile / `md:gap-6`.
 - **Result list:** `mt-6`, `gap-4` between rows (mobile) / `md:gap-4`. Row padding mobile: `px-4 py-2.5` per line with a `border-t border-gray-400/40` between the original and the short link. Desktop row: `md:flex md:items-center md:px-6 md:py-4 md:gap-6`, original `md:flex-1` truncated with ellipsis, Copy `md:w-[6.5rem]`.
 - **Statistics:** section padding `pt-20 pb-20` (after the results) / `lg:pt-30 lg:pb-30`. Intro `max-w-[33.75rem] mx-auto text-center`. Card list `mt-23` (room for the circles) / `lg:mt-25`, `gap-23` mobile (the connector shows in the gap) / `lg:gap-7.5 lg:grid-cols-3 lg:items-start`. Desktop stagger: card 2 `lg:mt-11`, card 3 `lg:mt-22`.
-  - **Connector:** an `aria-hidden` cyan bar absolutely positioned behind the cards (`-z-0` with cards `relative z-10`): mobile `w-2 inset-y-0 left-1/2 -translate-x-1/2`; desktop `lg:h-2 lg:w-full lg:inset-x-0 lg:top-1/2 lg:left-0 lg:translate-x-0` (it is hidden by the cards except in the gaps).
+  - **Connector:** the list's `::before` (Tailwind `before:` variant, no extra markup: a `<ul>` may only hold `<li>`), painted behind the cards with `isolate` on the `<ul>` and `before:-z-10`: mobile `before:w-2 before:inset-y-0 before:left-1/2 before:-translate-x-1/2`; desktop `lg:before:h-2 lg:before:inset-x-0 lg:before:top-[45%]` (hidden by the cards except in the gaps).
   - **Card:** `px-8 pb-10 pt-[4.75rem] lg:pt-[4.75rem]`, the icon circle `size-22` (88px) absolutely placed at `-top-11` (half above the card), centered on mobile (`left-1/2 -translate-x-1/2`) and at `lg:left-8 lg:translate-x-0` on desktop.
 - **Boost:** `bg-purple-950 bg-boost`, `py-22` mobile / `lg:py-14`, centered h2 and button, `gap-4` / `lg:gap-8`.
 - **Footer:** `bg-gray-950 py-14 lg:py-18`. Mobile: `flex flex-col items-center text-center gap-12`, each group `gap-5`. Desktop: `lg:grid lg:grid-cols-[1fr_auto_auto_auto_auto] lg:items-start lg:text-left lg:gap-x-20`, social icons `gap-6`.
@@ -270,26 +271,26 @@ Details:
 ## 8. Components
 ### App (`App.svelte`)
 - **Purpose:** page layout.
-- **Structure:** `<div class="overflow-x-clip">` → `<Header />`, `<main>` (`<Hero />`, `<section aria-label="Shorten a link" class="bg-gray-50">` with `<ShortenForm />`, `<LinkList />` and `<Statistics />` inside it, since the gray-50 area covers the results and the statistics), `<BoostCta />`, `<Footer />`. Below the site footer, a small attribution line (see Content).
-- **Content:** attribution, kept as in `intermediate/to-do-app`: "Challenge by Frontend Mentor. Coded by Jose Rios." in `text-xs text-gray-400` centered inside the dark footer area, with the two links.
+- **Structure:** `<div class="overflow-x-clip">` → `<Header />`, `<main>` (`<Hero />`, a `<div class="flow-root bg-gray-50">` wrapping `<section aria-label="Shorten a link">` (`<ShortenForm onshorten={(link) => linkHistory.add(link)} />`, `<LinkList links={linkHistory.items} />`) and `<Statistics />`, `<BoostCta />`), `<Footer />`. App is the only component that touches `linkHistory`. `flow-root` stops the form's negative top margin from collapsing through the wrapper (which would move the gray background up).
+- **Content:** attribution, worded as in `intermediate/to-do-app` ("Challenge by Frontend Mentor. Coded by joseriosdev | Thank you Jesus my LORD!"), `text-xs` centered at the bottom of the dark footer, rendered by `Footer.svelte`.
 
 ### Header (`Header.svelte`)
 - **Purpose:** brand and navigation.
-- **Structure:** `<header class="page relative flex items-center">` → `<a href="./" aria-label="Shortly home"><Logo class="text-gray-950" /></a>`, `<nav aria-label="Main">`.
+- **Structure:** `<header class="page relative flex items-center">` → `<a href="./" aria-label="Shortly home" class="text-gray-950"><Logo /></a>`, `<nav aria-label="Main">`.
   - **Desktop** (`hidden lg:flex`): `<ul>` Features, Pricing, Resources, and a second `<div class="ml-auto">` with Login (link) and Sign Up (link styled as a pill button).
   - **Mobile:** `<button class="lg:hidden ml-auto" aria-expanded={open} aria-controls="mobile-menu" aria-label="Menu">` with a 24×18 hamburger (three 3px gray-500 bars, inline `<svg aria-hidden>`; the starter has no hamburger icon). The panel `<div id="mobile-menu" hidden={!open}>` is absolutely positioned under the header (`absolute inset-x-6 top-full z-20 rounded-[0.625rem] bg-purple-950 px-6 py-10 text-center`): the three links, a `<hr class="border-gray-500/25">`, Login, and a full-width Sign Up pill.
 - **Local state:** `let open = $state(false)`.
 - **Behavior:** the button toggles `open`. Escape closes it and returns focus to the button. A click on a link or outside the panel closes it (`<svelte:window onkeydown onclick>`, checking `event.target` against the header). The panel also has `lg:hidden`, so if the window is resized to desktop width while it is open, it disappears and the desktop nav shows; no `$effect` is needed for that.
-- **Content:** "Features", "Pricing", "Resources", "Login", "Sign Up". All `href="#"` (there are no pages behind them).
+- **Content:** "Features", "Pricing", "Resources", "Login", "Sign Up". All `href="#top"` (there are no pages behind them; Svelte's a11y check rejects `href="#"`, and `#top` is the page wrapper's id).
 - **States:** nav links / Login: gray-500 → hover/focus gray-900 (`desktop-active-states.jpg` shows "Pricing" darker). Mobile menu links are white with an underline on hover. Sign Up: blue-400 → hover blue-200. Focus-visible: `outline-2 outline-offset-4 outline-blue-400` on every link and button (one `@layer base` rule for `:focus-visible`).
 
 ### Logo (`Logo.svelte`)
 - **Purpose:** the "Shortly" wordmark, recolorable.
-- **Structure:** `<svg width="121" height="33" viewBox="0 0 121 33" aria-hidden="true" class={className}><path fill="currentColor" d="…from logo.svg…" /></svg>`. Props: `class` (renamed in `$props()`: `let { class: className = '' } = $props()`). The accessible name comes from the wrapping link (header) or a `<span class="sr-only">Shortly</span>` (footer).
+- **Structure:** `<svg width="121" height="33" viewBox="0 0 121 33" aria-hidden="true"><path fill="currentColor" d="…from logo.svg…" /></svg>`. No props: the color comes from the wrapping link's text color (`currentColor`). The accessible name comes from the wrapping link (header) or a `<span class="sr-only">Shortly</span>` (footer).
 
 ### Hero (`Hero.svelte`)
 - **Purpose:** headline and first call to action.
-- **Structure:** `<section aria-labelledby="hero-title" class="page …">` → text block (`<h1 id="hero-title">`, `<p>`, `<a href="#" class="btn">Get Started</a>`) and `<img src={illustration} alt="" width="733" height="482" class="order-first lg:order-none …">` (decorative, so empty `alt`).
+- **Structure:** `<section aria-labelledby="hero-title" class="page …">` → text block (`<h1 id="hero-title">`, `<p>`, `<a href="#top" class="btn">Get Started</a>`) and `<img src={illustration} alt="" width="733" height="482" class="order-first lg:order-none …">` (decorative, so empty `alt`).
 - **Content:** h1 "More than just shorter links"; p "Build your brand’s recognition and get detailed insights on how your links are performing."; button "Get Started".
 - **States:** Get Started: blue-400 → hover blue-200, `px-10 py-3.5 rounded-full`.
 - **Responsive:** centered text on mobile, left-aligned on desktop (section 7).
@@ -310,12 +311,12 @@ Details:
   ```
   `novalidate` turns off the browser's own popup so the design's error text shows instead.
 - **Local state:** `let value = $state('')`, `let error = $state<string | null>(null)`, `let pending = $state(false)`.
-- **Behavior** (`handleSubmit`): `preventDefault()`; ignore if `pending`; `const v = validateUrlInput(value)`; if `!v.ok`, set `error = v.message` and stop (no request). Otherwise `pending = true`, `const r = await shortenUrl(v.url, fetch)`, `pending = false`. If `r.ok`: `linkHistory.add({ id: crypto.randomUUID(), original: v.url, short: r.shortUrl, createdAt: Date.now() })`, clear `value` and `error`. If not: `error = r.message` (keep the typed value so the user can fix it). Typing in the input clears a validation error (`oninput={() => (error = null)}`).
+- **Behavior** (`handleSubmit`): `preventDefault()`; ignore if `pending`; `const v = validateUrlInput(value)`; if `!v.ok`, set `error = v.message` and stop (no request). Otherwise `pending = true`, `const r = await shortenUrl(v.url, fetch)`, `pending = false`. If `r.ok`: `onshorten({ id: crypto.randomUUID(), original: v.url, short: r.shortUrl, createdAt: Date.now() })` (the parent stores it), clear `value` and `error`. If not: `error = r.message` (keep the typed value so the user can fix it). Typing in the input clears any error, from validation or the API (`oninput` resets `error` and `invalid`), because the message no longer describes what is typed.
 - **Content:** placeholder "Shorten a link here..."; button "Shorten It!"; errors from section 9.
 - **States:**
   - Input default: white bg, no border (`border-[3px] border-transparent`, so the error border doesn't shift the layout), gray-500 placeholder.
   - Input error: `aria-invalid:border-red-400 aria-invalid:placeholder:text-red-400/50` (the error placeholder is pale red in the design).
-  - Focus-visible: the cyan outline.
+  - Focus-visible: white outline (the form has the `focus-light` utility, see section 12).
   - Button: blue-400 → hover blue-200; `disabled:opacity-70 disabled:cursor-wait` while pending.
 - **Responsive:** error text sits under the input. On desktop it hangs below the input inside the box's bottom padding (`md:absolute md:mt-2`) so the box height doesn't change.
 
@@ -335,12 +336,12 @@ Details:
 
 ### Statistics (`Statistics.svelte`)
 - **Purpose:** feature marketing.
-- **Structure:** `<section aria-labelledby="stats-title" class="page">` → `<h2 id="stats-title">`, `<p>`, `<ul class="relative grid …">` with the `aria-hidden` connector `<span>` and three `<li><FeatureCard …/></li>`.
+- **Structure:** `<section aria-labelledby="stats-title" class="page">` → `<h2 id="stats-title">`, `<p>`, `<ul class="relative isolate grid … before:…">` (connector as `::before`) and three `<li class={offsets[i]}><FeatureCard …/></li>`; `offsets = ['', 'lg:mt-11', 'lg:mt-22']` is the desktop stagger, so the card doesn't need to know its position.
 - **Content:** h2 "Advanced Statistics"; p "Track how your links are performing across the web with our advanced statistics dashboard."
 - **Data:** a local `const features = [{ icon, title, text }, …]` array in the component's script (the icons are imported URLs, so it stays out of `src/lib/`).
 
 ### FeatureCard (`FeatureCard.svelte`)
-- **Props:** `icon: string` (URL), `title: string`, `text: string`, `index: number` (0-2, for the desktop stagger: `[ '', 'lg:mt-11', 'lg:mt-22' ][index]`).
+- **Props:** `icon: string` (URL), `title: string`, `text: string`. The stagger is set on the parent `<li>`.
 - **Structure:** `<article class="relative rounded-[0.3125rem] bg-white text-center lg:text-left">` → `<div class="absolute -top-11 … size-22 rounded-full bg-purple-950 grid place-items-center"><img src={icon} alt="" /></div>`, `<h3>`, `<p>`.
 - **Content:**
   1. "Brand Recognition": "Boost your brand recognition with each click. Generic links don’t mean a thing. Branded links help instil confidence in your content."
@@ -349,11 +350,11 @@ Details:
 - **States:** none (not interactive).
 
 ### BoostCta (`BoostCta.svelte`)
-- **Structure:** `<section aria-labelledby="boost-title" class="bg-purple-950 bg-boost text-center">` → `<h2 id="boost-title" class="text-white">Boost your links today</h2>`, `<a href="#" class="btn">Get Started</a>`.
+- **Structure:** `<section aria-labelledby="boost-title" class="bg-purple-950 bg-boost text-center">` → `<h2 id="boost-title" class="text-white">Boost your links today</h2>`, `<a href="#top" class="btn">Get Started</a>`.
 - **States:** Get Started as in the hero.
 
 ### Footer (`Footer.svelte`)
-- **Structure:** `<footer class="bg-gray-950">` → `<div class="page …">`: `<a href="./"><Logo class="text-white" /><span class="sr-only">Shortly home</span></a>`; three `<nav aria-labelledby="footer-features">` groups, each `<h2 id="…" class="text-base text-white">` + `<ul>` of links; `<ul aria-label="Social media">` with four `<a href="#" aria-label="Facebook">` (Twitter, Pinterest, Instagram) wrapping the icon components.
+- **Structure:** `<footer class="bg-gray-950">` → `<div class="page …">`: `<a href="#top" class="text-white"><Logo /><span class="sr-only">Shortly home</span></a>`; three `<nav aria-labelledby="footer-features">` groups, each `<h2 id="…" class="text-base text-white">` + `<ul>` of links; `<ul aria-label="Social media">` with four `<a href="#top" aria-label="Facebook">` (Twitter, Pinterest, Instagram) wrapping the icon components.
 - **Content:** Features: Link Shortening, Branded Links, Analytics. Resources: Blog, Developers, Support. Company: About, Our Team, Careers, Contact.
 - **States:** links gray-400 → hover blue-400 ("Developers" in the active-states design); social icons white → hover blue-400 (Pinterest in the design); focus-visible outline.
 - **Note:** footer group headings are `h2` (they head the footer's own sections, and the outline stays `h1 → h2`). They are styled small, which is fine: the level is about structure, not size.
@@ -364,7 +365,6 @@ Details:
 export type ShortLink = { id: string; original: string; short: string; createdAt: number };
 export type ValidationResult = { ok: true; url: string } | { ok: false; message: string };
 export type ShortenResult = { ok: true; shortUrl: string } | { ok: false; message: string };
-export type IsGdResponse = { shorturl: string } | { errorcode: number; errormessage: string };
 ```
 
 ### Validation (`src/lib/validate-url.ts`)
@@ -373,7 +373,7 @@ export type IsGdResponse = { shorturl: string } | { errorcode: number; errormess
   2. No scheme (`!/^[a-z][a-z\d+.-]*:\/\//i.test(value)`) → prefix `https://`, so "www.frontendmentor.io" works.
   3. `URL.canParse(candidate)` false, protocol not `http:`/`https:`, or a hostname with no dot (e.g. `https://hello`) → `{ ok: false, message: 'Please enter a valid link' }`. Spaces inside the value also fail.
   4. Otherwise `{ ok: true, url: new URL(candidate).href }` (normalized: lowercase host, a trailing `/` on bare domains, e.g. `https://www.frontendmentor.io/`).
-- `ERROR_MESSAGES` constant holds every user-facing string (validation and API), so tests and components share them.
+- `ERROR_MESSAGES` (in `src/lib/messages.ts`) holds every user-facing string (validation and API), so the logic, the components and the tests share them. It lives in its own module so `shorten.ts` doesn't import from `validate-url.ts`.
 
 ### API (`src/lib/shorten.ts`): is.gd
 - **Endpoint:** `GET https://is.gd/create.php?format=json&url=<encodeURIComponent(url)>`. No key, no body, no custom headers (a "simple" request, so the browser sends no CORS preflight). Response header `Access-Control-Allow-Origin: *`.
@@ -396,17 +396,17 @@ export type IsGdResponse = { shorturl: string } | { errorcode: number; errormess
   ```ts
   export class LinkHistory {
     items = $state<ShortLink[]>([]);
-    #storage: Storage;
-    constructor(storage: Storage) {
+    #storage: Storage | null;
+    constructor(storage: Storage | null) {
       this.#storage = storage;
-      this.items = parseStoredLinks(storage.getItem(STORAGE_KEY));
+      try { this.items = parseStoredLinks(storage?.getItem(STORAGE_KEY) ?? null); } catch { /* blocked: start empty */ }
     }
     add(link: ShortLink) {
       this.items = addLink(this.items, link);
-      try { this.#storage.setItem(STORAGE_KEY, JSON.stringify(this.items)); } catch { /* storage full or blocked: keep the in-memory list */ }
+      try { this.#storage?.setItem(STORAGE_KEY, JSON.stringify(this.items)); } catch { /* storage full or blocked: keep the in-memory list */ }
     }
   }
-  export const linkHistory = new LinkHistory(localStorage);
+  export const linkHistory = new LinkHistory(browserStorage()); // window.localStorage, or null if reading it throws
   ```
   Reassigning `items` (instead of mutating) keeps `addLink` pure and the update explicit. Writing to storage inside `add()` (instead of a `$effect`) means the write happens exactly when the list changes, and the class works outside a component.
 
@@ -461,7 +461,7 @@ All tests mock is.gd with `page.route('https://is.gd/create.php**', …)` so the
 - **Form:** a real `<label>` (visually hidden) for the input; `aria-invalid` and `aria-describedby="url-error"` link the error to the input; the error `<p role="alert">` is announced when it appears. The submit button reads "Shortening…" and has `aria-busy` while waiting.
 - **Copy feedback:** the visible button text changes and a polite live region announces "Copied … to the clipboard", because a text change on the focused button is not reliably announced.
 - **Keyboard:** everything is a native link or button. Enter submits the form. The mobile menu button has `aria-expanded` / `aria-controls`; Escape closes the menu and returns focus to the button; the menu links come right after the button in tab order (the panel follows it in the DOM).
-- **Focus:** visible `:focus-visible` outline (2px blue-400, offset 4px; on the cyan buttons use a white or purple outline so it shows).
+- **Focus:** visible `:focus-visible` outline, 2px, offset 4px, color `var(--focus-color, gray-950)`. Dark areas (shorten form, mobile menu, boost banner, footer) carry the `focus-light` utility, which sets `--focus-color` to white. Not the design's cyan: it is only ~2.2:1 on white, below the 3:1 a focus indicator needs.
 - **Contrast (deviation, as in `advanced/multi-step-form`):** white text on blue-400 (about 2.2:1) and gray-500 text on white (about 2.6:1) are below WCAG AA for normal text. The design colors are kept, and this is noted in the README row / explanation as a known deviation. Buttons are bold and 15-20px, which helps but doesn't reach 3:1 for large text either.
 - **Motion:** only hover color transitions (`transition-colors`); wrap them in `motion-safe:`.
 - **Zoom / reflow:** works at 320px wide and at 200% zoom without horizontal scroll (`overflow-x-clip` on the wrapper only hides the decorative illustration overflow).
@@ -501,7 +501,7 @@ And a matching row in the root `README.md` project table:
 4. **History order and size:** newest first, at most 10 links, and a repeated URL moves to the top instead of duplicating. There is no "clear" or "delete" button (none in the design).
 5. **"Copied!" duration:** 2 seconds, one button at a time.
 6. **Colors not in the style guide:** the gray-50 section background (`hsl(230 25% 95%)`) and the hover cyan (`hsl(180 56% 75%)`) are estimated from the designs.
-7. **Nav, Login, Sign Up, Get Started and footer links** go nowhere (`href="#"`): there are no other pages.
+7. **Nav, Login, Sign Up, Get Started and footer links** go nowhere (`href="#top"`, back to the top of the page): there are no other pages.
 8. **Mobile menu:** no close (X) icon in the design, so the hamburger toggles it; it doesn't trap focus (it is a disclosure, not a modal) and doesn't lock page scroll.
 9. **Tablet:** no tablet design. The shorten box and the result rows go horizontal at `md`; the header, hero, cards and footer switch at `lg`.
 10. **Attribution footer:** kept (as in `intermediate/to-do-app`), inside the dark footer, small and gray.
@@ -521,7 +521,7 @@ Tickets: 1 · single ticket (one page; the API layer is small and only useful to
 | T1.2 | `url shortening: url validation, is.gd adapter and link history logic with unit tests` | `src/lib/types.ts`, `validate-url.ts`, `shorten.ts`, `links.ts`, `links.svelte.ts`, the three `*.test.ts` | `npm run test:run` passes all 7 unit tests; `npm run check` clean |
 | T1.3 | `url shortening: tailwind theme, page shell, header with mobile menu and hero` | `src/app.css`, `App.svelte`, `Header.svelte`, `Logo.svelte`, `Hero.svelte` | text renders in Poppins in the gray-950 token; `bg-red-500` (a default Tailwind color) generates nothing; the hamburger opens/closes the purple panel, Escape closes it and focus returns; at `lg` the desktop nav shows and the illustration reaches the right edge without horizontal scroll |
 | T1.4 | `url shortening: shorten form calling is.gd with errors and loading state` | `ShortenForm.svelte`, `@utility bg-shorten` in `app.css` | empty submit shows "Please add a link" with a red border and no network request (DevTools); `www.frontendmentor.io` returns a real `is.gd` link (logged for now); "not a link" shows "Please enter a valid link"; the button reads "Shortening…" while waiting |
-| T1.5 | `url shortening: saved links list with one-click copy` | `LinkList.svelte`, `LinkItem.svelte`, `ShortenForm.svelte` (calls `linkHistory.add`) | a shortened link appears on top; reload keeps it (`shortly:links` in DevTools → Application); Copy pastes the short URL elsewhere and shows "Copied!" for 2 s, only on that row; long URLs truncate on mobile |
+| T1.5 | `url shortening: saved links list with one-click copy` | `LinkList.svelte`, `LinkItem.svelte`, `App.svelte` (passes `linkHistory.items`) | a shortened link appears on top; reload keeps it (`shortly:links` in DevTools → Application); Copy pastes the short URL elsewhere and shows "Copied!" for 2 s, only on that row; long URLs truncate on mobile |
 | T1.6 | `url shortening: advanced statistics cards, boost banner and footer` | `Statistics.svelte`, `FeatureCard.svelte`, `BoostCta.svelte`, `Footer.svelte`, `icons/*.svelte`, `@utility bg-boost` | the cards stack with a vertical cyan line on mobile and stagger with a horizontal line at `lg`; footer centered on mobile and in columns at `lg`; social icons and links turn cyan on hover |
 | T1.7 | `url shortening: responsive and accessibility polish plus playwright tests` | components touched for fixes, `tests/e2e/shortly.spec.ts` | compare with all 5 design images at 375 / 768 / 1024 / 1440px; no horizontal scroll at 320px; keyboard-only run through header, form and Copy; `npm run test:e2e` passes all 3 tests |
 | T1.8 | `url shortening: build, showcase card and readme row` | `dist/`, `docs/assets/rawProjectsData.json`, `README.md` | `npm run build` clean; `npx serve docs` → the card is first in the Intermediate tab and opens `/intermediate/url-shortening-api/dist/` with all images, a working shorten request and a working Copy |
