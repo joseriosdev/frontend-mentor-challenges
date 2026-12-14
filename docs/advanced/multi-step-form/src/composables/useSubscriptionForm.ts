@@ -5,11 +5,11 @@ import { validatePersonalInfo, validatePlan } from '../lib/validation'
 import type {
   AddOn,
   AddOnId,
-  Billing,
   FormErrors,
   FormState,
   PersonalInfo,
   Plan,
+  PlanId,
   StepNumber,
 } from '../types'
 
@@ -93,8 +93,9 @@ export function createSubscriptionForm() {
     if (step < state.step) goTo(step)
   }
 
-  function setBilling(billing: Billing) {
-    state.billing = billing
+  function selectPlan(id: PlanId) {
+    state.planId = id
+    delete state.errors.plan
   }
 
   function toggleAddOn(id: AddOnId) {
@@ -117,7 +118,7 @@ export function createSubscriptionForm() {
     next,
     back,
     goBackTo,
-    setBilling,
+    selectPlan,
     toggleAddOn,
   }
 }
