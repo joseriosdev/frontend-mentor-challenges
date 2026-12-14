@@ -166,6 +166,7 @@
         "projects": [
             {
                 "url": "./advanced/multi-step-form/dist/",
+                "explanation": "./explanations/AD_multi-step-form.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/v1676299213/Challenges/tn6hip0khjvu4qrhww7r.jpg",
                 "name": "Multi-step Form",
                 "title": "VUE - TS - SASS",
