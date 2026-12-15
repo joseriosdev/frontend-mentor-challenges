@@ -1,0 +1,107 @@
+@use '@/styles/abstracts' as *;
+
+// Same column and header rhythm as Manage feeds
+.page {
+  max-width: var(--feed-max-width);
+  padding-bottom: var(--space-16);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+
+  @include mq(md) {
+    padding-inline: var(--space-6);
+  }
+}
+
+.title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+}
+
+.intro,
+.note {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+
+  @include mq(md) {
+    padding-inline: var(--space-6);
+  }
+}
+
+.heading {
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+}
+
+.headingGroup {
+  display: grid;
+  gap: var(--space-1);
+}
+
+// The preview reads the same --reader-* properties as the reader view, so it
+// changes with every click above
+.preview {
+  margin: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-secondary);
+}
+
+.previewLabel {
+  margin-bottom: var(--space-2);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.previewText {
+  max-width: var(--reader-measure);
+  color: var(--color-text-primary);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+
+  @include hover {
+    background: var(--color-bg-tertiary);
+  }
+
+  @include mq(lg) {
+    min-height: 2.25rem;
+  }
+}
+
+.credit {
+  padding: var(--space-6) var(--space-4) 0;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+
+  @include mq(md) {
+    padding-inline: var(--space-6);
+  }
+}

@@ -3,8 +3,15 @@ import { Link } from 'react-router';
 import { BookOpen, Layers, Rss, SlidersHorizontal, type LucideIcon } from 'lucide-react';
 import { Logo } from '@/components/Logo/Logo.tsx';
 import { SkipLink } from '@/components/SkipLink/SkipLink.tsx';
+import { useShownTheme } from '@/hooks/useShownTheme.ts';
 import { getMeta } from '@/lib/db.ts';
 import styles from './LandingPage.module.scss';
+
+// Captured from the finished dashboard at 1280×800 (light and dark), WebP.
+// In public/ with fixed names, not imported: the script in index.html
+// preloads the same URLs before React runs, so the hero image (the LCP)
+// starts downloading with the bundle instead of after it.
+const shotUrl = (theme: 'light' | 'dark', width: 640 | 1280) => `./images/app-screenshot-${theme}-${width}.webp`;
 
 const FEATURES: Array<{ icon: LucideIcon; title: string; text: string }> = [
   { icon: Rss, title: 'All your sources, one feed', text: 'RSS and Atom from any site, newest first.' },
@@ -18,6 +25,7 @@ const FEATURES: Array<{ icon: LucideIcon; title: string; text: string }> = [
 ];
 
 export function LandingPage() {
+  const theme = useShownTheme();
   // A returning visitor has opened the dashboard before
   const [returning, setReturning] = useState(false);
   useEffect(() => {
@@ -58,32 +66,18 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Stand-in for the app screenshot added in T5: same box, no layout shift */}
-          <div className={styles.preview} aria-hidden="true">
-            <div className={styles.previewBar}>
-              <span />
-              <span />
-              <span />
-            </div>
-            <div className={styles.previewBody}>
-              <div className={styles.previewSidebar}>
-                {Array.from({ length: 7 }, (_, i) => (
-                  <span key={i} className={i === 0 ? styles.previewActive : undefined} />
-                ))}
-              </div>
-              <div className={styles.previewList}>
-                {Array.from({ length: 4 }, (_, i) => (
-                  <div key={i} className={styles.previewItem}>
-                    <span className={styles.previewDot} />
-                    <span className={styles.previewMeta} />
-                    <span className={styles.previewTitle} />
-                    <span className={styles.previewLine} />
-                    <span className={styles.previewLine} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          {/* width/height reserve the 16:10 box before the file arrives (no CLS);
+              srcset lets phones take the 640px file */}
+          <img
+            className={styles.screenshot}
+            src={shotUrl(theme, 1280)}
+            srcSet={`${shotUrl(theme, 640)} 640w, ${shotUrl(theme, 1280)} 1280w`}
+            sizes="(min-width: 64rem) min(40rem, 50vw), 100vw"
+            width={1280}
+            height={800}
+            fetchPriority="high"
+            alt="The Frontpage dashboard showing articles grouped by day"
+          />
         </section>
 
         <section className={styles.features} aria-labelledby="features-title">
@@ -109,6 +103,9 @@ export function LandingPage() {
             Frontend Mentor
           </a>
           . Coded by joseriosdev | Thank you Jesus my LORD!
+        </p>
+        <p>
+          <Link to="/app/accessibility">Accessibility statement</Link>
         </p>
       </footer>
     </div>

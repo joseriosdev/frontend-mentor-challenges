@@ -1,4 +1,4 @@
-import { Menu, PanelLeftClose, PanelLeftOpen, Plus } from 'lucide-react';
+import { Menu, PanelLeftClose, PanelLeftOpen, Plus, Settings } from 'lucide-react';
 import { Link } from 'react-router';
 import { Logo } from '@/components/Logo/Logo.tsx';
 import { SearchBox } from '@/components/SearchBox/SearchBox.tsx';
@@ -15,8 +15,8 @@ interface TopBarProps {
 /**
  * The sticky top bar. One button, two jobs: below lg it opens the drawer,
  * from lg it collapses the persistent sidebar. Its name and aria-expanded
- * always describe what it controls now. On the right: search and add feed
- * (settings joins them in T5, with its route).
+ * always describe what it controls now. On the right: search, add feed and
+ * settings.
  */
 export function TopBar({ isDesktop, navExpanded, navId, onMenuClick }: TopBarProps) {
   const Icon = isDesktop ? (navExpanded ? PanelLeftClose : PanelLeftOpen) : Menu;
@@ -35,13 +35,16 @@ export function TopBar({ isDesktop, navExpanded, navId, onMenuClick }: TopBarPro
         <Icon size={20} aria-hidden="true" />
       </button>
       <Link to="/app" className={styles.homeLink} aria-label="Frontpage, all items">
-        <Logo />
+        <Logo wordClassName={styles.logoWord} />
       </Link>
       <div className={styles.actions}>
         <SearchBox />
         {/* #add: Manage feeds opens with focus in the URL field */}
         <Link to="/app/feeds#add" className={styles.iconButton} aria-label="Add feed" title="Add feed">
           <Plus size={20} aria-hidden="true" />
+        </Link>
+        <Link to="/app/settings" className={styles.iconButton} aria-label="Settings" title="Settings">
+          <Settings size={20} aria-hidden="true" />
         </Link>
       </div>
     </header>

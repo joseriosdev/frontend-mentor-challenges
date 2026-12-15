@@ -1,3 +1,15 @@
+// Shown until Inter arrives: local Arial resized to Inter's metrics, so the
+// swap changes the letters but not the line breaks (no layout shift).
+// Values: Arial measured against Inter (the ones Next.js generates).
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
+
 // Design tokens: the brand kit (guidance/brand-kit.md, starter/tokens.css)
 // as CSS custom properties, with the same names as the starter. Light values
 // here; dark, high-contrast and reduced-motion overrides in _themes.scss.
@@ -43,9 +55,10 @@
   --cat-5-bg: #ccfbf1;
 
   // Typography
-  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', 'Inter Fallback', system-ui, -apple-system, sans-serif;
   --font-serif: Georgia, Charter, serif;
   --font-mono: 'JetBrains Mono Variable', 'SF Mono', 'Fira Code', monospace;
+  --font-hyperlegible: 'Atkinson Hyperlegible', system-ui, sans-serif; // reader option, loaded when chosen
 
   --text-xs: 0.6875rem;
   --text-sm: 0.8125rem;

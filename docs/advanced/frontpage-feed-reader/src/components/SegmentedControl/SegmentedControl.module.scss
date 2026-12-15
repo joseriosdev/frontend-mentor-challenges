@@ -1,0 +1,75 @@
+@use '@/styles/abstracts' as *;
+
+// Mobile: legend above the control. From md: legend left, control right.
+.group {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0; // fieldsets default to min-content width, which can overflow at 320px
+
+  @include mq(md) {
+    grid-template-columns: 10rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-4);
+  }
+}
+
+// A legend can't be a grid item in every browser; float: left makes it one
+.legend {
+  float: left;
+  padding: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+}
+
+.control {
+  display: flex;
+  flex-wrap: wrap; // never wider than the screen, even at 200% zoom
+  justify-self: start;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+}
+
+// The label is the visible segment; the radio inside stays focusable
+.option {
+  position: relative; // keeps the visually hidden radio inside its segment
+  display: inline-grid;
+  flex: 1 0 auto;
+  place-items: center;
+  min-height: 2.75rem;
+  padding-inline: var(--space-3);
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius-md) - 0.125rem);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  cursor: pointer;
+
+  @include hover {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-primary);
+  }
+
+  // Selected: a raised segment (surface + border + shadow), not color alone.
+  // No bolder weight: wider text would shift the segments on every click.
+  &:has(:checked) {
+    border-color: var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--color-text-primary);
+  }
+
+  &:has(:focus-visible) {
+    @include focus-ring(1px);
+  }
+
+  @include mq(lg) {
+    min-height: 2.25rem;
+  }
+}

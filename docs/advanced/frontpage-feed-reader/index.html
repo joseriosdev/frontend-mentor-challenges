@@ -12,6 +12,40 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1117" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script>
+      // No-flash: apply the saved theme, contrast, motion and reading settings
+      // before the first paint. React's PrefsProvider writes this mirror
+      // (src/lib/appearance.ts); here we only copy allowed keys, no logic.
+      try {
+        var saved = JSON.parse(localStorage.getItem('frontpage-appearance') || 'null');
+        if (saved) {
+          var root = document.documentElement;
+          ['theme', 'contrast', 'motion'].forEach(function (key) {
+            if (typeof saved.attrs[key] === 'string') root.setAttribute('data-' + key, saved.attrs[key]);
+          });
+          ['--reader-size', '--reader-leading', '--reader-measure', '--reader-font'].forEach(function (name) {
+            if (typeof saved.vars[name] === 'string') root.style.setProperty(name, saved.vars[name]);
+          });
+        }
+      } catch (e) {
+        // no storage or a broken value: the OS preferences apply
+      }
+      // The landing page's hero screenshot is its largest paint, but React
+      // creates the <img>: preload it now, in the theme the page will show
+      // (same srcset/sizes as LandingPage.tsx, so the browser reuses it)
+      if (location.hash === '' || location.hash === '#/') {
+        var forced = document.documentElement.getAttribute('data-theme');
+        var dark = forced ? forced === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        var shot = './images/app-screenshot-' + (dark ? 'dark' : 'light') + '-';
+        var preload = document.createElement('link');
+        preload.rel = 'preload';
+        preload.as = 'image';
+        preload.setAttribute('imagesrcset', shot + '640.webp 640w, ' + shot + '1280.webp 1280w');
+        preload.setAttribute('imagesizes', '(min-width: 64rem) min(40rem, 50vw), 100vw');
+        preload.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(preload);
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,4 +1,4 @@
-import { Bookmark, Inbox, Rss } from 'lucide-react';
+import { Accessibility, Bookmark, Inbox, Rss, Settings } from 'lucide-react';
 import { useMemo } from 'react';
 import { NavLink } from 'react-router';
 import { CategoryNav } from '@/components/CategoryNav/CategoryNav.tsx';
@@ -67,6 +67,18 @@ export function Sidebar({ id, onNavigate }: SidebarProps) {
             <NavLink to="/app/feeds" className={styles.link} onClick={onNavigate}>
               <Rss size={18} aria-hidden="true" />
               <span>Manage feeds</span>
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/app/settings" className={styles.link} onClick={onNavigate}>
+              <Settings size={18} aria-hidden="true" />
+              <span>Settings</span>
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/app/accessibility" className={styles.link} onClick={onNavigate}>
+              <Accessibility size={18} aria-hidden="true" />
+              <span>Accessibility</span>
             </NavLink>
           </li>
         </ul>

@@ -1,8 +1,10 @@
 // Content-driven breakpoints (spec §7):
+//   sm  23rem  the top bar's logo word fits beside its four icon buttons
 //   md  48rem  a full search field fits in the top bar; cards fit 2 columns
 //   lg  64rem  a persistent sidebar + a comfortable reading column fit
 //   xl  90rem  cards fit 3 columns
 $breakpoints: (
+  sm: 23rem,
   md: 48rem,
   lg: 64rem,
   xl: 90rem,
