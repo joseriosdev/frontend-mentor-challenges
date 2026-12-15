@@ -2,11 +2,12 @@ import { Inbox } from 'lucide-react';
 import { useMemo } from 'react';
 import { NavLink } from 'react-router';
 import { CategoryNav } from '@/components/CategoryNav/CategoryNav.tsx';
-import { CountBadge, UnreadText } from '@/components/CountBadge/CountBadge.tsx';
+import { CountBadge } from '@/components/CountBadge/CountBadge.tsx';
 import { HealthSummary } from '@/components/HealthSummary/HealthSummary.tsx';
 import { useLibrary } from '@/hooks/useLibrary.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { feedHealth } from '@/lib/fetch-status.ts';
+import { navLabel } from '@/lib/format.ts';
 import { healthSummary, newestItemDates, unreadCounts } from '@/lib/library.ts';
 import type { FeedHealth } from '@/lib/types.ts';
 import styles from './Sidebar.module.scss';
@@ -35,10 +36,9 @@ export function Sidebar({ id, onNavigate }: SidebarProps) {
     <nav id={id} aria-label="Feeds" className={styles.sidebar}>
       <ul role="list" className={styles.main}>
         <li>
-          <NavLink to="/app" end className={styles.link} onClick={onNavigate}>
+          <NavLink to="/app" end className={styles.link} aria-label={navLabel('All Items', counts.total)} onClick={onNavigate}>
             <Inbox size={18} aria-hidden="true" />
             <span>All Items</span>
-            <UnreadText count={counts.total} />
             <CountBadge count={counts.total} />
           </NavLink>
         </li>

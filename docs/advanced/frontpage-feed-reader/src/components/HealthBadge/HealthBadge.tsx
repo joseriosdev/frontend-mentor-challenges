@@ -7,7 +7,7 @@ const ICONS = { active: CheckCircle2, stale: Clock, error: AlertTriangle } as co
 interface HealthBadgeProps {
   health: FeedHealth;
   label: string;
-  /** compact: icon only, with the label as tooltip + hidden text (sidebar) */
+  /** compact: icon only, label as tooltip; the surrounding link names it (sidebar) */
   compact?: boolean;
 }
 
@@ -17,7 +17,8 @@ export function HealthBadge({ health, label, compact = false }: HealthBadgeProps
   return (
     <span className={styles.badge} data-health={health} title={compact ? label : undefined}>
       <Icon size={compact ? 14 : 16} aria-hidden="true" />
-      <span className={compact ? 'visually-hidden' : undefined}>{compact ? `, ${label}` : label}</span>
+      {/* compact: the surrounding link's aria-label already says it */}
+      {!compact && <span>{label}</span>}
     </span>
   );
 }

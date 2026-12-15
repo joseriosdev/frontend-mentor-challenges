@@ -30,6 +30,16 @@ export function formatCount(n: number): string {
   return n > 99 ? '99+' : String(n);
 }
 
+/**
+ * A nav link's accessible name: "Frontend, 14 unread", plus a status when
+ * there is one ("CSS-Tricks, Error: Feed not found (404)…, 3 unread"). Built
+ * as one string for aria-label: names computed from several hidden spans pick
+ * up stray spaces ("Frontend , 14 unread").
+ */
+export function navLabel(name: string, unread: number, status?: string): string {
+  return [name, status, unread > 0 ? `${unread} unread` : ''].filter(Boolean).join(', ');
+}
+
 // Tile backgrounds with white text at ≥ 4.5:1 contrast
 const TILE_COLORS = ['#1d4ed8', '#be185d', '#b45309', '#4338ca', '#6d28d9', '#0f766e', '#b91c1c', '#15803d'];
 

@@ -1,11 +1,12 @@
 import { ChevronRight } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { NavLink } from 'react-router';
-import { CountBadge, UnreadText } from '@/components/CountBadge/CountBadge.tsx';
+import { CountBadge } from '@/components/CountBadge/CountBadge.tsx';
 import { FeedIcon } from '@/components/FeedIcon/FeedIcon.tsx';
 import { HealthBadge } from '@/components/HealthBadge/HealthBadge.tsx';
 import { usePrefs } from '@/hooks/usePrefs.ts';
 import { healthLabel } from '@/lib/fetch-status.ts';
+import { navLabel } from '@/lib/format.ts';
 import { feedTitle, UNCATEGORIZED, type UnreadCounts } from '@/lib/library.ts';
 import type { Category, Feed, FeedHealth } from '@/lib/types.ts';
 import styles from './CategoryNav.module.scss';
@@ -69,10 +70,15 @@ export function CategoryNav({ categories, feeds, counts, health, now, onNavigate
               >
                 <ChevronRight size={16} aria-hidden="true" />
               </button>
-              <NavLink to={`/app/category/${group.id}`} className={styles.link} style={dot} onClick={onNavigate}>
+              <NavLink
+                to={`/app/category/${group.id}`}
+                className={styles.link}
+                style={dot}
+                aria-label={navLabel(group.name, group.unread)}
+                onClick={onNavigate}
+              >
                 <span className={styles.dot} aria-hidden="true" />
                 <span className={styles.name}>{group.name}</span>
-                <UnreadText count={group.unread} />
                 <CountBadge count={group.unread} />
               </NavLink>
             </div>
@@ -80,16 +86,20 @@ export function CategoryNav({ categories, feeds, counts, health, now, onNavigate
               {group.feeds.map((feed) => {
                 const unread = counts.byFeed[feed.id] ?? 0;
                 const status = health[feed.id];
+                // Only when something is wrong: a healthy list stays quiet
+                const problem =
+                  status && status.health !== 'active' ? healthLabel(feed, status.health, status.newest, now) : undefined;
                 return (
                   <li key={feed.id}>
-                    <NavLink to={`/app/feed/${feed.id}`} className={styles.link} onClick={onNavigate}>
+                    <NavLink
+                      to={`/app/feed/${feed.id}`}
+                      className={styles.link}
+                      aria-label={navLabel(feedTitle(feed), unread, problem)}
+                      onClick={onNavigate}
+                    >
                       <FeedIcon title={feedTitle(feed)} iconUrl={feed.iconUrl} />
                       <span className={styles.name}>{feedTitle(feed)}</span>
-                      {/* Only when something is wrong: a healthy list stays quiet */}
-                      {status && status.health !== 'active' && (
-                        <HealthBadge compact health={status.health} label={healthLabel(feed, status.health, status.newest, now)} />
-                      )}
-                      <UnreadText count={unread} />
+                      {problem && <HealthBadge compact health={status.health} label={problem} />}
                       <CountBadge count={unread} />
                     </NavLink>
                   </li>
