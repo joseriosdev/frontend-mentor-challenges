@@ -18,7 +18,7 @@ import { PAGE_SIZE, useVisibleItems } from '@/hooks/useVisibleItems.ts';
 import { feedHealth, looksDead } from '@/lib/fetch-status.ts';
 import { formatRelativeTime } from '@/lib/format.ts';
 import { feedTitle, groupByDay, newestItemDates, UNCATEGORIZED, unreadCounts, unreadIdsIn, type LibraryState } from '@/lib/library.ts';
-import type { Feed, Item, ListFilter } from '@/lib/types.ts';
+import type { Feed, Item, ListFilter, SortOrder } from '@/lib/types.ts';
 import styles from './FeedView.module.scss';
 
 /**
@@ -41,6 +41,11 @@ export function FeedView() {
  * many pages were shown, which item. Module level: it outlives the unmounted
  * list (the reader replaces it) and resets on reload, which is what we want.
  */
+const SORT_OPTIONS: { value: SortOrder; label: string }[] = [
+  { value: 'newest', label: 'Newest' },
+  { value: 'oldest', label: 'Oldest' },
+];
+
 const listMemory = new Map<string, { scrollY: number; pages: number; itemId: string }>();
 
 interface Scope {
@@ -134,6 +139,10 @@ function ListView({ filter }: { filter: ListFilter }) {
     announce(unread ? 'Marked as read' : 'Marked as unread');
   }
 
+  function toggleSaved(item: Item) {
+    announce(actions.toggleBookmark(item) ? 'Saved' : 'Removed from Saved');
+  }
+
   // Undo restores exactly the ids this click changed: items read earlier stay read
   function markAllRead() {
     const ids = unreadIdsIn(state, filter);
@@ -183,8 +192,8 @@ function ListView({ filter }: { filter: ListFilter }) {
   return (
     <div className={styles.view}>
       <title>{`${scope.title} · Frontpage`}</title>
-      <ListToolbar title={scope.title} unread={scope.unread}>
-        <SortMenu value={prefs.sort} onChange={(sort) => prefsDispatch({ type: 'prefsChanged', patch: { sort } })} />
+      <ListToolbar title={scope.title} count={`${scope.unread} unread`}>
+        <SortMenu value={prefs.sort} options={SORT_OPTIONS} onChange={(sort) => prefsDispatch({ type: 'prefsChanged', patch: { sort } })} />
         <button
           type="button"
           className={styles.toolButton}
@@ -262,10 +271,12 @@ function ListView({ filter }: { filter: ListFilter }) {
               feeds={state.feeds}
               categories={state.categories}
               readIds={state.readIds}
+              bookmarks={state.bookmarks}
               showCategory={filter.kind === 'all'}
               now={now}
               onOpen={openItem}
               onToggleRead={toggleRead}
+              onToggleSaved={toggleSaved}
             />
             {hasMore && (
               <div ref={sentinelRef} className={styles.more}>

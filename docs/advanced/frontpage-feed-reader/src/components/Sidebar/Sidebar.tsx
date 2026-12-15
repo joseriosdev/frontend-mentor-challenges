@@ -1,4 +1,4 @@
-import { Inbox, Rss } from 'lucide-react';
+import { Bookmark, Inbox, Rss } from 'lucide-react';
 import { useMemo } from 'react';
 import { NavLink } from 'react-router';
 import { CategoryNav } from '@/components/CategoryNav/CategoryNav.tsx';
@@ -25,6 +25,7 @@ export function Sidebar({ id, onNavigate }: SidebarProps) {
   const counts = useMemo(() => unreadCounts(state), [state]);
   const summary = useMemo(() => healthSummary(state, now), [state, now]);
   const feeds = useMemo(() => Object.values(state.feeds), [state.feeds]);
+  const savedCount = Object.keys(state.bookmarks).length;
   const newest = useMemo(() => newestItemDates(state), [state]);
   const health = useMemo(() => {
     const byFeed: Record<string, { health: FeedHealth; newest: string | null }> = {};
@@ -40,6 +41,18 @@ export function Sidebar({ id, onNavigate }: SidebarProps) {
             <Inbox size={18} aria-hidden="true" />
             <span>All Items</span>
             <CountBadge count={counts.total} />
+          </NavLink>
+        </li>
+        <li>
+          <NavLink
+            to="/app/saved"
+            className={styles.link}
+            aria-label={savedCount > 0 ? `Saved, ${savedCount} ${savedCount === 1 ? 'article' : 'articles'}` : 'Saved'}
+            onClick={onNavigate}
+          >
+            <Bookmark size={18} aria-hidden="true" />
+            <span>Saved</span>
+            <CountBadge count={savedCount} />
           </NavLink>
         </li>
       </ul>

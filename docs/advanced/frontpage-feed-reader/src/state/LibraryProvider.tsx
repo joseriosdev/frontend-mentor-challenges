@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, t
 import sampleFeeds from '@/data/sample-feeds.json';
 import { useAnnounce } from '@/hooks/useAnnounce.ts';
 import * as db from '@/lib/db.ts';
-import { existingCategoryId, initialLibrary, libraryReducer, nextColorIndex, type LibraryAction, type LibraryState } from '@/lib/library.ts';
+import { existingCategoryId, initialLibrary, libraryReducer, nextColorIndex, snapshotOf, type LibraryAction, type LibraryState } from '@/lib/library.ts';
 import { subscribeToChanges, type StoreName } from '@/lib/sync.ts';
 import type { Announce } from './announcer-context.ts';
 import { LibraryContext, type LibraryActions } from './library-context.ts';
@@ -64,6 +64,30 @@ function createActions(
       if (ids.length === 0) return;
       dispatch({ type: 'itemsMarkedUnread', ids });
       persist(db.markUnread(ids), { type: 'itemsMarkedRead', ids });
+    },
+    // The inverse of a toggle is the same toggle, carrying what it removes:
+    // un-saving and undoing brings back the original savedAt and snapshot, so
+    // the item returns to its place in Saved, not to the top.
+    toggleBookmark(item) {
+      const state = getState();
+      const existing = state.bookmarks[item.id];
+      if (existing) {
+        const restore: LibraryAction = { type: 'bookmarkToggled', itemId: item.id, snapshot: existing.snapshot, at: existing.savedAt };
+        dispatch(restore);
+        persist(db.deleteBookmark(item.id), restore);
+        return false;
+      }
+      const bookmark = { itemId: item.id, savedAt: new Date().toISOString(), snapshot: snapshotOf(item, state.feeds[item.feedId]) };
+      const save: LibraryAction = { type: 'bookmarkToggled', itemId: item.id, snapshot: bookmark.snapshot, at: bookmark.savedAt };
+      dispatch(save);
+      persist(db.putBookmark(bookmark), save);
+      return true;
+    },
+    restoreBookmark(bookmark) {
+      if (getState().bookmarks[bookmark.itemId]) return; // saved again meanwhile
+      const restore: LibraryAction = { type: 'bookmarkToggled', itemId: bookmark.itemId, snapshot: bookmark.snapshot, at: bookmark.savedAt };
+      dispatch(restore);
+      persist(db.putBookmark(bookmark), restore);
     },
     editFeed(feed, edit) {
       // Checked against the latest state: the category may be gone by now

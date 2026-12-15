@@ -1,18 +1,22 @@
 @use '@/styles/abstracts' as *;
 
-// Grid areas: the unread dot sits in a left gutter, level with the title; the
-// actions sit on the right of the first two lines. DOM order (title first)
-// stays independent of this visual order.
+// Grid areas: the unread dot sits in a left gutter, level with the title.
+// Mobile: the actions get their own row at the bottom, so the title and meta
+// keep the full width (three 44px buttons beside them left ~200px for the
+// title at 375px). From md they sit on the right of the first two lines.
+// DOM order (title first) stays independent of this visual order.
 .row {
   display: grid;
-  grid-template-columns: var(--space-4) minmax(0, 1fr) auto;
+  grid-template-columns: var(--space-4) minmax(0, 1fr);
   grid-template-areas:
-    '.   meta    actions'
-    'dot title   actions'
-    '.   excerpt excerpt'
-    '.   tag     tag';
+    '.   meta'
+    'dot title'
+    '.   excerpt'
+    '.   tag'
+    '.   actions';
   column-gap: var(--space-2);
-  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-2);
+  // The 44px buttons of the last row bring their own space below the icons
+  padding: var(--space-4) var(--space-4) var(--space-1) var(--space-2);
   border-bottom: 1px solid var(--color-border-subtle);
   transition: background-color var(--duration-fast);
 
@@ -21,6 +25,12 @@
   }
 
   @include mq(md) {
+    grid-template-columns: var(--space-4) minmax(0, 1fr) auto;
+    grid-template-areas:
+      '.   meta    actions'
+      'dot title   actions'
+      '.   excerpt excerpt'
+      '.   tag     tag';
     padding: var(--space-4) var(--space-6) var(--space-4) var(--space-4);
   }
 }
@@ -65,6 +75,7 @@
 }
 
 .source {
+  min-width: 3ch; // gives way to the dates, but never down to nothing
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -107,17 +118,22 @@
 .actions {
   display: flex;
   grid-area: actions;
-  align-items: flex-start;
+  justify-content: flex-end;
   gap: var(--space-1);
-  margin-inline-start: var(--space-2);
 
-  // Revealed on hover / keyboard focus where hover exists; always shown on touch
-  @media (hover: hover) {
-    opacity: 0;
+  @include mq(md) {
+    align-items: flex-start;
+    margin-inline-start: var(--space-2);
 
-    .row:hover &,
-    .row:focus-within & {
-      opacity: 1;
+    // Revealed on hover / keyboard focus where hover exists; always shown on
+    // touch, and below md, where they have their own row anyway
+    @media (hover: hover) {
+      opacity: 0;
+
+      .row:hover &,
+      .row:focus-within & {
+        opacity: 1;
+      }
     }
   }
 }
@@ -140,4 +156,14 @@
   &[aria-pressed='true'] {
     color: var(--color-accent);
   }
+}
+
+.removed {
+  font-style: italic;
+}
+
+// In a narrow meta line the source name gives way (ellipsis), never the dates
+.meta time {
+  flex: none;
+  white-space: nowrap;
 }

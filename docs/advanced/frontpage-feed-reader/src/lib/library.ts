@@ -4,7 +4,7 @@
 // value is stored twice. Pure: no React, no IndexedDB, no clock.
 
 import { feedHealth } from './fetch-status.ts';
-import type { Bookmark, BookmarkSnapshot, Category, Feed, FeedHealth, Item, ListFilter, SortOrder } from './types.ts';
+import type { Bookmark, BookmarkSnapshot, Category, Feed, FeedHealth, Item, ListFilter, SavedSort, SortOrder } from './types.ts';
 
 export const UNCATEGORIZED = 'uncategorized';
 export const MAX_ITEMS_PER_FEED = 200;
@@ -273,6 +273,7 @@ export function feedTitle(feed: Feed): string {
 
 export function snapshotOf(item: Item, feed: Feed | undefined): BookmarkSnapshot {
   return {
+    feedId: item.feedId,
     title: item.title,
     link: item.link,
     feedTitle: feed ? feedTitle(feed) : '',
@@ -302,6 +303,46 @@ export function unreadIdsIn(state: LibraryState, filter: ListFilter): string[] {
   return Object.values(state.items)
     .filter((item) => !state.readIds.has(item.id) && inFilter(state, item, filter))
     .map((item) => item.id);
+}
+
+/** A row of the Saved list. */
+export interface SavedEntry {
+  /** The live item when the library still has it, else one rebuilt from the snapshot */
+  item: Item;
+  bookmark: Bookmark;
+  /** Only the snapshot is left: the item was pruned (200 per feed) or its feed removed */
+  archived: boolean;
+  /** Its feed was removed (the row says "source removed") */
+  sourceRemoved: boolean;
+}
+
+/**
+ * The Saved list, newest first by date saved or by the item's own date.
+ * Bookmarks outlive their items, so a missing item is rebuilt from the
+ * snapshot. Its full content was deleted with it, so it opens the original.
+ */
+export function savedEntries(state: LibraryState, sort: SavedSort): SavedEntry[] {
+  const entries = Object.values(state.bookmarks).map((bookmark): SavedEntry => {
+    const { snapshot, itemId, savedAt } = bookmark;
+    const live = state.items[itemId];
+    const feedId = live?.feedId ?? snapshot.feedId;
+    const sourceRemoved = feedId ? !state.feeds[feedId] : false;
+    if (live && !sourceRemoved) return { item: live, bookmark, archived: false, sourceRemoved };
+    const item: Item = {
+      id: itemId,
+      feedId: feedId ?? '',
+      title: snapshot.title,
+      link: snapshot.link,
+      publishedAt: snapshot.publishedAt,
+      sortDate: snapshot.publishedAt ?? savedAt,
+      fetchedAt: savedAt,
+      excerpt: snapshot.excerpt,
+      hasFullContent: false,
+    };
+    return { item, bookmark, archived: true, sourceRemoved };
+  });
+  const key = (e: SavedEntry) => (sort === 'saved' ? e.bookmark.savedAt : e.item.sortDate);
+  return entries.sort((a, b) => key(b).localeCompare(key(a)) || a.item.id.localeCompare(b.item.id));
 }
 
 export interface UnreadCounts {
