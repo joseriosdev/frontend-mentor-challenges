@@ -1,64 +1,149 @@
-import { useMemo, useState } from 'react';
+import { FolderOpen, Inbox, SearchX } from 'lucide-react';
+import { useMemo } from 'react';
+import { Link, useParams } from 'react-router';
+import { EmptyState } from '@/components/EmptyState/EmptyState.tsx';
+import { ItemList } from '@/components/ItemList/ItemList.tsx';
+import { ListToolbar } from '@/components/ListToolbar/ListToolbar.tsx';
+import { SkeletonRows } from '@/components/Skeleton/Skeleton.tsx';
+import { SortMenu } from '@/components/SortMenu/SortMenu.tsx';
+import { useAnnounce } from '@/hooks/useAnnounce.ts';
+import { useInfiniteScroll } from '@/hooks/useInfiniteScroll.ts';
 import { useLibrary } from '@/hooks/useLibrary.ts';
-import { formatFullDate, formatRelativeTime } from '@/lib/format.ts';
-import { feedTitle, unreadCounts, visibleItems } from '@/lib/library.ts';
+import { useNow } from '@/hooks/useNow.ts';
+import { usePrefs } from '@/hooks/usePrefs.ts';
+import { PAGE_SIZE, useVisibleItems } from '@/hooks/useVisibleItems.ts';
+import { feedTitle, groupByDay, UNCATEGORIZED, unreadCounts, type LibraryState } from '@/lib/library.ts';
+import type { Feed, ListFilter } from '@/lib/types.ts';
 import styles from './FeedView.module.scss';
 
-const FIRST_VERSION_LIMIT = 100;
-
 /**
- * T1: a plain list of every item, newest first, to prove the data layer end to
- * end (seed → proxy → parser → IndexedDB → state). T2.2 replaces it with the
- * real list: day groups, filters, layouts, paging and skeletons.
+ * All Items, one category or one feed: the route params pick the filter.
+ * The list below is keyed by the filter, so moving from Frontend to Design
+ * mounts a fresh list: paging starts again at 30 without any reset code.
  */
 export function FeedView() {
-  const { state } = useLibrary();
-  const [now] = useState(() => Date.now()); // fixed per visit: no re-render churn
+  const { categoryId, feedId } = useParams();
+  const filter = useMemo<ListFilter>(
+    () =>
+      categoryId ? { kind: 'category', id: categoryId } : feedId ? { kind: 'feed', id: feedId } : { kind: 'all' },
+    [categoryId, feedId],
+  );
+  return <ListView key={`${filter.kind}:${'id' in filter ? filter.id : ''}`} filter={filter} />;
+}
 
-  const items = useMemo(() => visibleItems(state, { kind: 'all' }), [state]);
-  const unread = useMemo(() => unreadCounts(state).total, [state]);
-  const fetching = Object.keys(state.fetching).length;
-  const feedCount = Object.keys(state.feeds).length;
+interface Scope {
+  title: string;
+  /** The feeds this list draws from */
+  feeds: Feed[];
+  unread: number;
+  /** The id in the URL matches no category/feed (once the library is loaded) */
+  missing: boolean;
+}
+
+/** What a filter means in the current library: its title, feeds and unread count. */
+function describeScope(state: LibraryState, filter: ListFilter): Scope {
+  const counts = unreadCounts(state);
+  const allFeeds = Object.values(state.feeds);
+  switch (filter.kind) {
+    case 'all':
+      return { title: 'All Items', feeds: allFeeds, unread: counts.total, missing: false };
+    case 'category': {
+      if (filter.id === UNCATEGORIZED) {
+        const feeds = allFeeds.filter((f) => f.categoryId === null);
+        return { title: 'Uncategorized', feeds, unread: counts.uncategorized, missing: false };
+      }
+      const category = state.categories.find((c) => c.id === filter.id);
+      return {
+        title: category?.name ?? 'Category not found',
+        feeds: allFeeds.filter((f) => f.categoryId === filter.id),
+        unread: counts.byCategory[filter.id] ?? 0,
+        missing: !category,
+      };
+    }
+    case 'feed': {
+      const feed = state.feeds[filter.id];
+      return {
+        title: feed ? feedTitle(feed) : 'Feed not found',
+        feeds: feed ? [feed] : [],
+        unread: counts.byFeed[filter.id] ?? 0,
+        missing: !feed,
+      };
+    }
+  }
+}
+
+function ListView({ filter }: { filter: ListFilter }) {
+  const { state } = useLibrary();
+  const { prefs, dispatch: prefsDispatch } = usePrefs();
+  const announce = useAnnounce();
+  const now = useNow();
+
+  const scope = useMemo(() => describeScope(state, filter), [state, filter]);
+  const { items, shown, hasMore, loadMore } = useVisibleItems(state, filter, prefs.sort);
+  const groups = useMemo(() => groupByDay(shown, new Date(now)), [shown, now]);
+
+  function showMore() {
+    loadMore();
+    announce(`Showing ${Math.min(shown.length + PAGE_SIZE, items.length)} of ${items.length} items`);
+  }
+  const sentinelRef = useInfiniteScroll(showMore, hasMore, shown.length);
+
+  // First visit: until every feed of this list has answered once, keep the
+  // skeleton. Streaming each feed in as it lands would insert items above the
+  // ones on screen (newest first) and shove the page down ~15 times: a layout
+  // shift score of 3 instead of 0. Later visits render from IndexedDB at once.
+  const pending = scope.feeds.filter((f) => !f.lastFetchedAt).length;
+  const loading = state.status !== 'ready' || pending > 0;
 
   return (
     <div className={styles.view}>
-      <title>All items · Frontpage</title>
-      <div className={styles.heading}>
-        <h1 className={styles.title}>All Items</h1>
-        <p className={styles.count}>{unread} unread</p>
+      <title>{`${scope.title} · Frontpage`}</title>
+      <ListToolbar title={scope.title} unread={scope.unread}>
+        <SortMenu value={prefs.sort} onChange={(sort) => prefsDispatch({ type: 'prefsChanged', patch: { sort } })} />
+      </ListToolbar>
+
+      <div aria-busy={loading}>
+        {loading ? (
+          <>
+            <p className={styles.progress}>
+              {state.status === 'ready'
+                ? `Loading feeds… ${scope.feeds.length - pending} of ${scope.feeds.length}`
+                : 'Opening your library…'}
+            </p>
+            <SkeletonRows />
+          </>
+        ) : scope.missing ? (
+          <EmptyState icon={SearchX} title={`This ${filter.kind} doesn't exist`} action={<Link to="/app">Go to All Items</Link>}>
+            It may have been removed.
+          </EmptyState>
+        ) : scope.feeds.length === 0 ? (
+          <EmptyState icon={FolderOpen} title={`No feeds in ${scope.title} yet`}>
+            Feeds you add to this category will show up here.
+          </EmptyState>
+        ) : items.length === 0 ? (
+          <EmptyState icon={Inbox} title="No articles yet">
+            New articles from {filter.kind === 'feed' ? scope.title : 'these feeds'} will appear here.
+          </EmptyState>
+        ) : (
+          <>
+            <ItemList
+              groups={groups}
+              feeds={state.feeds}
+              categories={state.categories}
+              readIds={state.readIds}
+              showCategory={filter.kind === 'all'}
+              now={now}
+            />
+            {hasMore && (
+              <div ref={sentinelRef} className={styles.more}>
+                <button type="button" className={styles.moreButton} onClick={showMore}>
+                  Load more
+                </button>
+              </div>
+            )}
+          </>
+        )}
       </div>
-
-      <p className={styles.status} role="status">
-        {state.status === 'loading'
-          ? 'Loading your library…'
-          : fetching > 0
-            ? `Refreshing ${fetching} of ${feedCount} feeds…`
-            : `${items.length} items from ${feedCount} feeds`}
-      </p>
-
-      <ul role="list" className={styles.list}>
-        {items.slice(0, FIRST_VERSION_LIMIT).map((item) => {
-          const feed = state.feeds[item.feedId];
-          return (
-            <li key={item.id} className={styles.item}>
-              <p className={styles.meta}>
-                <span>{feed ? feedTitle(feed) : ''}</span>
-                <span aria-hidden="true"> · </span>
-                <time dateTime={item.sortDate} title={formatFullDate(item.sortDate)}>
-                  {formatRelativeTime(item.sortDate, now)}
-                </time>
-              </p>
-              <h2 className={styles.itemTitle}>
-                <a href={item.link} target="_blank" rel="noopener noreferrer">
-                  {item.title}
-                  <span className="visually-hidden"> (opens in new tab)</span>
-                </a>
-              </h2>
-              {item.excerpt && <p className={styles.excerpt}>{item.excerpt}</p>}
-            </li>
-          );
-        })}
-      </ul>
     </div>
   );
 }
