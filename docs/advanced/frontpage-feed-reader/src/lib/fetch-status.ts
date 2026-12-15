@@ -84,13 +84,15 @@ export function isDueForRefresh(feed: Feed, now: number): boolean {
 export function applyFetchSuccess(
   feed: Feed,
   parsed: ParsedFeed,
-  result: { finalUrl: string; permanentRedirect: boolean; fetchedAt: string },
+  result: { movedTo: string | null; fetchedAt: string },
 ): Feed {
   return {
     ...feed,
     // A permanent redirect (301/308) means the feed moved: remember the new URL
-    url: result.permanentRedirect ? result.finalUrl : feed.url,
-    title: parsed.title || feed.title,
+    url: result.movedTo ?? feed.url,
+    // The name we have (curated in the seed, or chosen by the user) wins; the
+    // feed's own title only fills an empty one, e.g. a feed just added by URL
+    title: feed.title || parsed.title,
     siteUrl: parsed.siteUrl ?? feed.siteUrl,
     description: parsed.description ?? feed.description,
     iconUrl: parsed.iconUrl ?? feed.iconUrl,

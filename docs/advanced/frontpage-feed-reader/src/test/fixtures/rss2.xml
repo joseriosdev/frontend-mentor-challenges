@@ -43,7 +43,8 @@
 
     <item>
       <title>Third post without date or author</title>
-      <link>https://example.com/posts/three/</link>
+      <!-- A hostile link: the parser must drop it (only http and https pass) -->
+      <link>javascript:alert(document.cookie)</link>
       <description>&lt;p&gt;An escaped &lt;em&gt;HTML&lt;/em&gt; summary.&lt;/p&gt;</description>
     </item>
   </channel>

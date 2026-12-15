@@ -36,7 +36,7 @@ export async function fetchFeed(
       ok: true,
       xml: body.xml,
       finalUrl: body.finalUrl,
-      permanentRedirect: body.permanentRedirect,
+      movedTo: body.movedTo,
       fetchedAt: body.fetchedAt,
     };
   }
@@ -54,12 +54,12 @@ export async function fetchFeed(
 
 function isSuccess(
   body: unknown,
-): body is { xml: string; finalUrl: string; permanentRedirect: boolean; fetchedAt: string } {
+): body is { xml: string; finalUrl: string; movedTo: string | null; fetchedAt: string } {
   const b = body as Record<string, unknown> | null;
   return (
     typeof b?.xml === 'string' &&
     typeof b.finalUrl === 'string' &&
-    typeof b.permanentRedirect === 'boolean' &&
+    (typeof b.movedTo === 'string' || b.movedTo === null) &&
     typeof b.fetchedAt === 'string'
   );
 }

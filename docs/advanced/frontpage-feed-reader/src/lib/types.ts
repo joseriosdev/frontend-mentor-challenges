@@ -71,7 +71,7 @@ export type FetchErrorKind =
 
 /** Result of fetchFeed(): never thrown, always returned. */
 export type FetchResult =
-  | { ok: true; xml: string; finalUrl: string; permanentRedirect: boolean; fetchedAt: string }
+  | { ok: true; xml: string; finalUrl: string; movedTo: string | null; fetchedAt: string }
   | { ok: false; kind: FetchErrorKind; status?: number };
 
 export interface FeedError {

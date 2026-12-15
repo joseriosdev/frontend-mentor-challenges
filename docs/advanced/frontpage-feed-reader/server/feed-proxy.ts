@@ -27,8 +27,10 @@ export type ProxyErrorKind =
 
 export interface ProxySuccess {
   url: string;
+  /** Where the XML actually came from, after every redirect (base for relative links) */
   finalUrl: string;
-  permanentRedirect: boolean;
+  /** The feed's new address when it moved permanently, else null (see the redirect loop) */
+  movedTo: string | null;
   status: number;
   xml: string;
   fetchedAt: string;
@@ -77,8 +79,12 @@ export async function handleFeedRequest(request: Request, deps: ProxyDeps): Prom
 
   // 3. Fetch, following redirects by hand (one timeout for the whole chain)
   const signal = AbortSignal.timeout(timeoutMs);
+  // Only an unbroken run of permanent hops from the start means "the feed
+  // moved": 301 → 302 → feed has moved to the 302's URL, which is itself only
+  // temporary, so the address to remember is the 301's target, not the end.
   let current = target.url;
-  let permanentRedirect = false;
+  let movedTo: URL | null = null;
+  let stillPermanent = true;
   let response: Response;
 
   try {
@@ -94,12 +100,12 @@ export async function handleFeedRequest(request: Request, deps: ProxyDeps): Prom
         if (hop >= maxRedirects) {
           return errorResponse(502, 'network', undefined, 'The site redirected too many times.');
         }
-        if (response.status === 301 || response.status === 308) permanentRedirect = true;
-
         const next = parseTargetUrl(new URL(location, current).href);
         if (!next.ok) {
           return errorResponse(400, next.kind, undefined, 'The feed redirected to an address that is not allowed.');
         }
+        stillPermanent &&= response.status === 301 || response.status === 308;
+        if (stillPermanent) movedTo = next.url;
         await response.body?.cancel();
         current = next.url;
         continue;
@@ -140,7 +146,7 @@ export async function handleFeedRequest(request: Request, deps: ProxyDeps): Prom
   const body: ProxySuccess = {
     url: target.url.href,
     finalUrl: current.href,
-    permanentRedirect,
+    movedTo: movedTo?.href ?? null,
     status: response.status,
     xml: text,
     fetchedAt: new Date(now()).toISOString(),

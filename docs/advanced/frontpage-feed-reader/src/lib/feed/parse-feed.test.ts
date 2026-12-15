@@ -52,12 +52,17 @@ describe('parseFeed', () => {
     });
     expect(three.publishedAt).toBeNull();
     expect(three.author).toBeUndefined();
+    expect(three.link).toBeUndefined(); // "javascript:…" dropped: only http(s) links pass
 
     const { items, contents } = normalizeItems(feed, 'f1', '2026-03-10T12:00:00.000Z');
     expect(items[0].hasFullContent).toBe(true);
     expect(items[0].excerpt).toBe('A short summary of the first post.'); // WordPress tail removed
     expect(items[1].hasFullContent).toBe(false);
-    expect(items[2]).toMatchObject({ sortDate: '2026-03-10T12:00:00.000Z', excerpt: 'An escaped HTML summary.' });
+    expect(items[2]).toMatchObject({
+      sortDate: '2026-03-10T12:00:00.000Z',
+      excerpt: 'An escaped HTML summary.',
+      link: 'https://example.com/', // no safe link of its own: falls back to the site
+    });
     expect(contents).toHaveLength(3);
   });
 

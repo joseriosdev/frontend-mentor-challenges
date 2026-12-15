@@ -93,11 +93,18 @@ function htmlOf(el: Element | undefined): string {
   return text(el);
 }
 
+/**
+ * Resolves a feed URL against the base and keeps it only if it is http(s).
+ * Feed XML is untrusted input: a `javascript:` or `data:` link must never
+ * reach an href, an img src or window.open anywhere in the app. Checking it
+ * here, where the data comes in, makes every screen safe without its own check.
+ */
 function absolute(href: string | null | undefined, base: string): string | undefined {
   const value = href?.trim();
   if (!value) return undefined;
   try {
-    return new URL(value, base).href;
+    const url = new URL(value, base);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : undefined;
   } catch {
     return undefined;
   }

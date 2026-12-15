@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { classifyFetchError, feedHealth, retryDelay } from './fetch-status.ts';
-import type { Feed } from './types.ts';
+import { applyFetchSuccess, classifyFetchError, feedHealth, retryDelay } from './fetch-status.ts';
+import type { Feed, ParsedFeed } from './types.ts';
 
 const NOW = Date.parse('2026-03-10T12:00:00Z');
 const daysAgo = (n: number) => new Date(NOW - n * 86_400_000).toISOString();
@@ -16,7 +16,7 @@ const feed = (changes: Partial<Feed> = {}): Feed => ({
 });
 
 describe('fetch status rules (unit test 6)', () => {
-  it('classifies errors, backs off exponentially and computes feed health', () => {
+  it('classifies errors, backs off exponentially, computes feed health and applies a success', () => {
     // Permanent vs temporary, with plain-language messages
     expect(classifyFetchError('http', 404)).toEqual({
       temporary: false,
@@ -37,5 +37,14 @@ describe('fetch status rules (unit test 6)', () => {
     expect(feedHealth(failing, daysAgo(3), NOW)).toBe('error');
     expect(feedHealth(feed({ lastSuccessAt: daysAgo(0) }), daysAgo(45), NOW)).toBe('stale');
     expect(feedHealth(feed({ lastSuccessAt: daysAgo(0) }), daysAgo(1), NOW)).toBe('active');
+
+    // A success: our name wins over the feed's own title (which only fills an
+    // empty one), the URL changes only when the feed moved permanently
+    const parsed: ParsedFeed = { format: 'rss2', title: 'Example Blog: News, Tips & More', items: [] };
+    const fetchedAt = daysAgo(0);
+    const moved = applyFetchSuccess(feed({ errorCount: 2 }), parsed, { movedTo: 'https://example.com/rss', fetchedAt });
+    expect(moved).toMatchObject({ title: 'Example', url: 'https://example.com/rss', errorCount: 0, lastSuccessAt: fetchedAt });
+    const added = applyFetchSuccess(feed({ title: '' }), parsed, { movedTo: null, fetchedAt });
+    expect(added).toMatchObject({ title: 'Example Blog: News, Tips & More', url: 'https://example.com/feed' });
   });
 });

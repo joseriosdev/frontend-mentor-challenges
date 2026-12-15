@@ -571,7 +571,7 @@ Screens (routes) first, then the shared components, top of the page down.
 
 ### Feed fetching (client)
 - **`fetchFeed(url, fetchFn)`** → `FetchResult`:
-  - `{ ok: true, xml, finalUrl, permanentRedirect, fetchedAt }`
+  - `{ ok: true, xml, finalUrl, movedTo, fetchedAt }`
   - `{ ok: false, kind: 'invalid-url' | 'blocked' | 'rate-limited' | 'timeout' | 'network' | 'http' | 'not-xml' | 'too-large' | 'proxy-unavailable', status? }`
 
   It never throws. A proxy 404 or a non-JSON answer maps to `proxy-unavailable`.
@@ -579,7 +579,7 @@ Screens (routes) first, then the shared components, top of the page down.
   - On dashboard mount, it refreshes every feed whose `lastFetchedAt` is older than **15 min** and whose `nextRetryAt` has passed. "Refresh" forces all; "Retry now" forces one.
   - It runs `runWithConcurrency(tasks, 4)`. Each task: `fetchStarted` → `fetchFeed` → `parseFeed` → `normalizeItems` → `db.putItems` + prune → `feedFetched`. Any failure goes through `classifyFetchError` and ends in `feedFailed`.
   - Results stream in per feed; the UI never waits for all of them.
-  - On `permanentRedirect`, it updates `feed.url` to `finalUrl`.
+  - When `movedTo` is set, it updates `feed.url` to it. The feed's own title only fills an empty `feed.title`: the seed's or the user's name wins.
 - **`classifyFetchError(kind, status)`** → `{ temporary: boolean, message }`:
   - temporary: `timeout`, `network`, `rate-limited`, `http` 408/429/5xx, `proxy-unavailable`
   - permanent: `http` 404/410/401/403, `not-xml`, `not-a-feed`, `unparseable`, `invalid-url`, `blocked`, `too-large`
@@ -597,10 +597,10 @@ Screens (routes) first, then the shared components, top of the page down.
 1. **Validate:** `parseTargetUrl()` accepts only `http:`/`https:`. `isPublicHost()` rejects `localhost`, `*.local`, IP literals in private/loopback/link-local ranges (`10/8`, `172.16/12`, `192.168/16`, `127/8`, `169.254/16`, `::1`, `fc00::/7`), to block SSRF. → `400 { error: { kind: 'invalid-url' | 'blocked' } }`.
 2. **Rate limit:** `createRateLimiter({ limit: 60, windowMs: 60_000, now })` per client IP (`x-nf-client-connection-ip` / `x-forwarded-for`), held in memory per warm instance (basic, as the brief asks) → `429` with `Retry-After`.
 3. **Fetch:** `fetchFn(url, { redirect: 'manual', signal: AbortSignal.timeout(10_000), headers: { 'User-Agent': 'FrontpageReader/1.0 (+https://josechallenges.netlify.app/advanced/frontpage-feed-reader/dist/)', Accept: 'application/rss+xml, application/atom+xml, application/rdf+xml, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.5' } })`.
-   - It follows up to 5 redirects by hand, re-validating each host. Any 301/308 in the chain sets `permanentRedirect: true`.
+   - It follows up to 5 redirects by hand, re-validating each host. `movedTo` is the target of the unbroken run of 301/308 hops from the start (`301 → 302` gives the 301's target), else `null`. Only `http(s)` URLs from the feed are kept by the parser.
    - Timeout → `504 { kind: 'timeout' }`; network error → `502 { kind: 'network' }`; upstream non-2xx → `502 { kind: 'http', status }`.
 4. **Read:** stream the body with a **5 MB** cap (→ `413 { kind: 'too-large' }`), then `decodeFeedBytes(bytes, contentType)`. A body that doesn't start (after an optional BOM/whitespace) with `<?xml`, `<rss`, `<feed` or `<rdf:RDF` gets `422 { kind: 'not-xml' }`. HTML pages land here.
-5. **Respond** `200 { url, finalUrl, permanentRedirect, status, xml, fetchedAt }` with `Content-Type: application/json`, `Cache-Control: public, max-age=300` and `Netlify-CDN-Cache-Control: public, durable, s-maxage=900, stale-while-revalidate=86400`. The CDN serves repeated requests for 15 min without touching the source, which is the "cache, don't hammer" requirement. Error responses get `Cache-Control: no-store`.
+5. **Respond** `200 { url, finalUrl, movedTo, status, xml, fetchedAt }` with `Content-Type: application/json`, `Cache-Control: public, max-age=300` and `Netlify-CDN-Cache-Control: public, durable, s-maxage=900, stale-while-revalidate=86400`. The CDN serves repeated requests for 15 min without touching the source, which is the "cache, don't hammer" requirement. Error responses get `Cache-Control: no-store`.
 
 **Charset (`server/charset.ts`):** `detectCharset(contentType, bytes)` checks, in order:
 1. a BOM (UTF-8/UTF-16)
