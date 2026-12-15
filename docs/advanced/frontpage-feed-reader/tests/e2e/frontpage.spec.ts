@@ -160,9 +160,17 @@ test('search, bookmark and layout persist', async ({ page }) => {
   await search.press('Enter');
   await expect(main.getByRole('heading', { level: 1, name: 'Search' })).toBeFocused();
   await expect(main.getByRole('status')).toHaveText(/^\d+ results? for "container"$/);
+
+  // Refine on the search page, key by key: the URL follows the field, and no
+  // keystroke is lost while it does (fill() would set it in one go)
+  await search.press('End');
+  await search.pressSequentially(' queries');
+  await expect(search).toHaveValue('container queries');
+  await expect(page).toHaveURL(/q=container(%20|\+)queries/);
+  await expect(main.getByRole('status')).toHaveText(/^\d+ results? for "container queries"$/);
   const first = main.getByRole('article').first();
   await expect(first).toHaveAccessibleName(/Container queries in practice/);
-  await expect(first.locator('h3 mark')).toHaveText(['Container']);
+  await expect(first.locator('h3 mark')).toHaveText(['Container', 'queries']);
 
   // Save the first result: the nav count and Saved follow
   await first.getByRole('button', { name: 'Save' }).click();

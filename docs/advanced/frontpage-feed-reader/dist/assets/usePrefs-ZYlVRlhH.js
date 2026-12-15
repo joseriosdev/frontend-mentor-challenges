@@ -1,0 +1,1 @@
+import{H as e,V as t,t as n}from"./index-BmlwlLD3.js";var r=e(t(),1);function i(){let e=(0,r.use)(n);if(!e)throw Error(`usePrefs must be used inside <PrefsProvider>`);return e}export{i as t};

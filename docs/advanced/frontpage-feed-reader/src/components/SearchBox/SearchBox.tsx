@@ -20,6 +20,12 @@ function isSearchShortcut(event: globalThis.KeyboardEvent): boolean {
  * updates ?q= in place (replace, so Back doesn't walk every keystroke) and
  * the results follow it. Elsewhere it is a draft until submitted, which opens
  * the search page. Below md it is an icon that expands over the logo.
+ *
+ * The field always shows its own state (`text`), never the URL directly: a
+ * router navigation lands a moment after the keystroke, and a field rendered
+ * from the URL would be reset to the old value in between, dropping typed
+ * characters. The URL flows back into the field only while it isn't being
+ * edited (a recent search, Back/Forward, a submit from another page).
  */
 export function SearchBox() {
   const location = useLocation();
@@ -33,14 +39,28 @@ export function SearchBox() {
   const container = useRef<HTMLDivElement>(null);
 
   const onSearchPage = location.pathname === SEARCH_PATH;
-  const [draft, setDraft] = useState('');
+  const urlQuery = onSearchPage ? (params.get('q') ?? '') : '';
+  const [text, setText] = useState(urlQuery);
+  const [editing, setEditing] = useState(false);
   const [open, setOpen] = useState(false);
   // On the search page the field is the page's input, so it stays expanded
   const expanded = open || onSearchPage;
-  const value = onSearchPage ? (params.get('q') ?? '') : draft;
+
+  // Following the URL, adjusted during render (React's pattern for state that
+  // tracks a changing input; no effect, no extra paint with the old text):
+  // a new page starts from its own query (none outside search); on the
+  // search page, outside changes win only while the field isn't being edited.
+  const [path, setPath] = useState(location.pathname);
+  if (location.pathname !== path) {
+    setPath(location.pathname);
+    setText(urlQuery);
+  } else if (onSearchPage && !editing && text !== urlQuery) {
+    setText(urlQuery);
+  }
 
   function change(next: string) {
-    if (!onSearchPage) return setDraft(next);
+    setText(next);
+    if (!onSearchPage) return;
     setParams(
       (current) => {
         const updated = new URLSearchParams(current);
@@ -54,12 +74,11 @@ export function SearchBox() {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const query = value.trim();
+    const query = text.trim();
     if (!query) return;
     dispatch({ type: 'prefsChanged', patch: { recentSearches: withRecentSearch(prefs.recentSearches, query) } });
     if (onSearchPage) return; // the results already follow the field
     navigate(`${SEARCH_PATH}?q=${encodeURIComponent(query)}`);
-    setDraft('');
     setOpen(false);
   }
 
@@ -74,7 +93,7 @@ export function SearchBox() {
 
   function collapse() {
     returnFocus.current = true;
-    setDraft('');
+    setText('');
     setOpen(false);
   }
 
@@ -82,14 +101,14 @@ export function SearchBox() {
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key !== 'Escape') return;
     event.preventDefault(); // we clear it ourselves, the same in every browser
-    if (value) change('');
+    if (text) change('');
     else if (open && !onSearchPage) collapse();
   }
 
   // An empty expanded field closes when focus leaves the whole search box
   function onBlur(event: FocusEvent<HTMLDivElement>) {
     if (container.current?.contains(event.relatedTarget as Node | null)) return;
-    if (!value && !onSearchPage) setOpen(false);
+    if (!text && !onSearchPage) setOpen(false);
   }
 
   // One listener for the page's lifetime; the Effect Event sees fresh state
@@ -131,8 +150,10 @@ export function SearchBox() {
           placeholder="Search articles…"
           autoComplete="off"
           enterKeyHint="search"
-          value={value}
+          value={text}
           onChange={(event) => change(event.target.value)}
+          onFocus={() => setEditing(true)}
+          onBlur={() => setEditing(false)}
           onKeyDown={onKeyDown}
         />
         <kbd className={styles.hint} aria-hidden="true">
