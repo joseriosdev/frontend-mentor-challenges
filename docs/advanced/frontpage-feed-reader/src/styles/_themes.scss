@@ -1,8 +1,8 @@
 @use 'abstracts' as *;
 
 // Themes switch token values only; components never test the theme.
-// "System" follows the OS; data-* attributes on <html> (set from Settings in
-// T5) win over it.
+// "System" follows the OS; data-* attributes on <html> (set from Settings by
+// PrefsProvider, and before first paint by the script in index.html) win.
 
 // Dark: OS preference, unless the user picked light
 @media (prefers-color-scheme: dark) {
@@ -23,13 +23,21 @@
   --color-border: #57606a;
   --color-border-subtle: #8b949e;
   --color-accent: #1e40af;
+  --color-accent-hover: #1e3a8a;
   --focus-width: 3px;
+
+  // Links never rely on color alone (WCAG 1.4.1). Navigation lists are left
+  // as they are: there, position and the list itself say "link".
+  a:not(nav a) {
+    text-decoration-line: underline;
+  }
 }
 
 @mixin high-contrast-dark {
   --color-border: #8b949e;
   --color-border-subtle: #6e7681;
   --color-accent: #a5d6ff;
+  --color-accent-hover: #cae8ff;
 }
 
 @media (prefers-contrast: more) {

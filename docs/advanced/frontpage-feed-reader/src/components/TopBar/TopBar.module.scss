@@ -50,6 +50,16 @@
   }
 }
 
+// Below sm the four icon buttons leave no room for the word: the mark stays,
+// and the link's aria-label still says "Frontpage"
+.logoWord {
+  display: none;
+
+  @include mq(sm) {
+    display: inline;
+  }
+}
+
 // Fills the rest of the bar, content on the right; the search field can grow
 .actions {
   display: flex;
