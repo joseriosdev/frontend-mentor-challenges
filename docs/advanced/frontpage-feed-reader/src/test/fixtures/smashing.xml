@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Browser test 3: a seeded feed (Smashing Magazine) with "container" in a
+     title, so search has a title match to mark. Summaries only, no images:
+     cards show the source block. -->
+<rss version="2.0">
+  <channel>
+    <title>Smashing Magazine</title>
+    <link>https://www.smashingmagazine.com/</link>
+    <description>For web designers and developers.</description>
+    <language>en</language>
+    <item>
+      <title>Container queries in practice</title>
+      <link>https://www.smashingmagazine.com/2026/03/container-queries-practice/</link>
+      <guid>https://www.smashingmagazine.com/2026/03/container-queries-practice/</guid>
+      <pubDate>Tue, 10 Mar 2026 08:30:00 GMT</pubDate>
+      <description>Components that adapt to the box they live in, not the viewport.</description>
+    </item>
+    <item>
+      <title>Accessible forms, revisited</title>
+      <link>https://www.smashingmagazine.com/2026/03/accessible-forms-revisited/</link>
+      <guid>https://www.smashingmagazine.com/2026/03/accessible-forms-revisited/</guid>
+      <pubDate>Mon, 09 Mar 2026 14:00:00 GMT</pubDate>
+      <description>Labels, errors and the small details that make forms forgiving.</description>
+    </item>
+  </channel>
+</rss>
