@@ -52,3 +52,39 @@ export const forecastFixture = {
     temperature_2m_min: [14, 15, 14, 13, 15, 16, 15],
   },
 }
+
+// Open-Meteo geocoding search for "Lon" (shape checked 2026-12-14; trimmed to the fields we read plus a few).
+// The third item has no coordinates: parsePlaces must skip it, not fail the whole list.
+export const londonSearchFixture = {
+  results: [
+    {
+      id: 2643743,
+      name: 'London',
+      latitude: 51.50853,
+      longitude: -0.12574,
+      elevation: 25,
+      feature_code: 'PPLC',
+      country_code: 'GB',
+      timezone: 'Europe/London',
+      country: 'United Kingdom',
+      admin1: 'England',
+    },
+    {
+      id: 6058560,
+      name: 'London',
+      latitude: 42.98339,
+      longitude: -81.23304,
+      elevation: 252,
+      feature_code: 'PPL',
+      country_code: 'CA',
+      timezone: 'America/Toronto',
+      country: 'Canada',
+      admin1: 'Ontario',
+    },
+    { id: 1, name: 'Broken place' },
+  ],
+  generationtime_ms: 0.6,
+}
+
+// No match: Open-Meteo answers 200 with no `results` key at all.
+export const emptySearchFixture = { generationtime_ms: 0.1 }
