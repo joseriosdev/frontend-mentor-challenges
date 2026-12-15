@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import iconDropdown from '@/assets/images/icon-dropdown.svg'
 import { useDismiss } from '@/hooks/useDismiss'
 import { formatWeekday } from '@/lib/dates'
@@ -39,11 +39,21 @@ export function DaySelect({ days, value, onChange, disabled = false }: Props) {
     setOpen(false)
   }
 
+  // Enter and Space are left to the button: it turns them into a click (Space on keyup), so
+  // handling them on keydown too would run twice in browsers that still fire that click.
+  // event.detail is 0 for a click made with the keyboard: it then picks the highlighted
+  // option, while a mouse click on the button only closes the list (like a native <select>).
+  function onClick(event: MouseEvent<HTMLButtonElement>) {
+    if (!open) openList()
+    else if (event.detail === 0) choose(active)
+    else setOpen(false)
+  }
+
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const last = days.length - 1
     if (!open) {
-      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
-        event.preventDefault() // no page scroll, no click from Enter/Space
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault() // no page scroll
         openList()
       }
       return
@@ -53,8 +63,6 @@ export function DaySelect({ days, value, onChange, disabled = false }: Props) {
       ArrowUp: () => setActive((i) => Math.max(i - 1, 0)),
       Home: () => setActive(0),
       End: () => setActive(last),
-      Enter: () => choose(active),
-      ' ': () => choose(active),
       Escape: () => setOpen(false),
     }
     const move = moves[event.key]
@@ -78,7 +86,7 @@ export function DaySelect({ days, value, onChange, disabled = false }: Props) {
         aria-activedescendant={open ? optionId(active) : undefined}
         className={styles.trigger}
         disabled={disabled}
-        onClick={() => (open ? setOpen(false) : openList())}
+        onClick={onClick}
         onKeyDown={onKeyDown}
       >
         {value ? formatWeekday(value, 'long') : '–'}

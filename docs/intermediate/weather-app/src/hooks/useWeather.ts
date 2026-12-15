@@ -51,8 +51,23 @@ export function useWeather() {
   /** Runs the last request again: the reason every state keeps `request`. */
   const retry = useCallback(() => {
     const { request } = state
-    if (request.type === 'place') void loadPlace(request.place)
-    else void loadStartPlace()
+    // A switch over every request type, not an if/else: when T2 adds searches, TypeScript
+    // flags the missing case here instead of a failed search silently re-running the first load.
+    switch (request.type) {
+      case 'place':
+        void loadPlace(request.place)
+        return
+      case 'start':
+        void loadStartPlace()
+        return
+      case 'search':
+        // T2: searchCity(request.query). No search can fail yet, so nothing to retry.
+        return
+      default: {
+        const unhandled: never = request
+        throw new Error(`Unknown request: ${JSON.stringify(unhandled)}`)
+      }
+    }
   }, [state, loadPlace, loadStartPlace])
 
   useEffect(() => {
