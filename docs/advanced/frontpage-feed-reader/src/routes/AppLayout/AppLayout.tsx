@@ -9,6 +9,7 @@ import { DESKTOP_QUERY, useMediaQuery } from '@/hooks/useMediaQuery.ts';
 import { usePrefs } from '@/hooks/usePrefs.ts';
 import { useRouteFocus } from '@/hooks/useRouteFocus.ts';
 import { setMeta } from '@/lib/db.ts';
+import { ToastProvider } from '@/state/ToastProvider.tsx';
 import styles from './AppLayout.module.scss';
 
 const NAV_ID = 'feeds-nav';
@@ -44,30 +45,32 @@ export function AppLayout() {
   }
 
   return (
-    <div className={styles.shell} data-sidebar={sidebarShown ? 'shown' : 'hidden'}>
-      <SkipLink />
-      <TopBar
-        isDesktop={isDesktop}
-        navExpanded={isDesktop ? sidebarShown : drawerOpen}
-        navId={NAV_ID}
-        onMenuClick={toggleNav}
-      />
-      <div className={styles.body}>
-        {isDesktop ? (
-          sidebarShown && (
-            <aside className={styles.sidebar}>
-              <Sidebar id={NAV_ID} />
-            </aside>
-          )
-        ) : (
-          <Drawer id={`${NAV_ID}-drawer`} label="Feeds" open={drawerOpen} onClose={() => setDrawerOpen(false)}>
-            <Sidebar id={NAV_ID} onNavigate={() => setDrawerOpen(false)} />
-          </Drawer>
-        )}
-        <main id="main" tabIndex={-1} className={styles.main}>
-          <Outlet />
-        </main>
+    <ToastProvider>
+      <div className={styles.shell} data-sidebar={sidebarShown ? 'shown' : 'hidden'}>
+        <SkipLink />
+        <TopBar
+          isDesktop={isDesktop}
+          navExpanded={isDesktop ? sidebarShown : drawerOpen}
+          navId={NAV_ID}
+          onMenuClick={toggleNav}
+        />
+        <div className={styles.body}>
+          {isDesktop ? (
+            sidebarShown && (
+              <aside className={styles.sidebar}>
+                <Sidebar id={NAV_ID} />
+              </aside>
+            )
+          ) : (
+            <Drawer id={`${NAV_ID}-drawer`} label="Feeds" open={drawerOpen} onClose={() => setDrawerOpen(false)}>
+              <Sidebar id={NAV_ID} onNavigate={() => setDrawerOpen(false)} />
+            </Drawer>
+          )}
+          <main id="main" tabIndex={-1} className={styles.main}>
+            <Outlet />
+          </main>
+        </div>
       </div>
-    </div>
+    </ToastProvider>
   );
 }

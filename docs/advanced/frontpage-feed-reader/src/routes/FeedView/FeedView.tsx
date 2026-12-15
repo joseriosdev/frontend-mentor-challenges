@@ -1,4 +1,4 @@
-import { FolderOpen, Inbox, SearchX } from 'lucide-react';
+import { CheckCheck, FolderOpen, Inbox, SearchX } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 import { EmptyState } from '@/components/EmptyState/EmptyState.tsx';
@@ -10,10 +10,11 @@ import { useAnnounce } from '@/hooks/useAnnounce.ts';
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll.ts';
 import { useLibrary } from '@/hooks/useLibrary.ts';
 import { useNow } from '@/hooks/useNow.ts';
+import { useUndoToast } from '@/hooks/useUndoToast.ts';
 import { usePrefs } from '@/hooks/usePrefs.ts';
 import { PAGE_SIZE, useVisibleItems } from '@/hooks/useVisibleItems.ts';
-import { feedTitle, groupByDay, UNCATEGORIZED, unreadCounts, type LibraryState } from '@/lib/library.ts';
-import type { Feed, ListFilter } from '@/lib/types.ts';
+import { feedTitle, groupByDay, UNCATEGORIZED, unreadCounts, unreadIdsIn, type LibraryState } from '@/lib/library.ts';
+import type { Feed, Item, ListFilter } from '@/lib/types.ts';
 import styles from './FeedView.module.scss';
 
 /**
@@ -73,9 +74,10 @@ function describeScope(state: LibraryState, filter: ListFilter): Scope {
 }
 
 function ListView({ filter }: { filter: ListFilter }) {
-  const { state } = useLibrary();
+  const { state, actions } = useLibrary();
   const { prefs, dispatch: prefsDispatch } = usePrefs();
   const announce = useAnnounce();
+  const showUndo = useUndoToast();
   const now = useNow();
 
   const scope = useMemo(() => describeScope(state, filter), [state, filter]);
@@ -86,6 +88,28 @@ function ListView({ filter }: { filter: ListFilter }) {
     loadMore();
     announce(`Showing ${Math.min(shown.length + PAGE_SIZE, items.length)} of ${items.length} items`);
   }
+  function openItem(item: Item) {
+    if (!state.readIds.has(item.id)) actions.markRead([item.id]);
+  }
+
+  function toggleRead(item: Item, unread: boolean) {
+    if (unread) actions.markRead([item.id]);
+    else actions.markUnread([item.id]);
+    announce(unread ? 'Marked as read' : 'Marked as unread');
+  }
+
+  // Undo restores exactly the ids this click changed: items read earlier stay read
+  function markAllRead() {
+    const ids = unreadIdsIn(state, filter);
+    if (ids.length === 0) return;
+    actions.markRead(ids);
+    const noun = ids.length === 1 ? 'item' : 'items';
+    showUndo(`Marked ${ids.length} ${noun} as read.`, () => {
+      actions.markUnread(ids);
+      announce(`${ids.length} ${noun} unread again`);
+    });
+  }
+
   const sentinelRef = useInfiniteScroll(showMore, hasMore, shown.length);
 
   // First visit: until every feed of this list has answered once, keep the
@@ -100,6 +124,13 @@ function ListView({ filter }: { filter: ListFilter }) {
       <title>{`${scope.title} · Frontpage`}</title>
       <ListToolbar title={scope.title} unread={scope.unread}>
         <SortMenu value={prefs.sort} onChange={(sort) => prefsDispatch({ type: 'prefsChanged', patch: { sort } })} />
+        <button type="button" className={styles.markAll} disabled={scope.unread === 0} onClick={markAllRead}>
+          <CheckCheck size={16} aria-hidden="true" />
+          {/* Name: "Mark all read in Frontend": it starts with the visible
+              words, so voice users can say what they see (WCAG 2.5.3) */}
+          <span className={styles.markAllText}>Mark all read</span>
+          <span className="visually-hidden"> in {scope.title}</span>
+        </button>
       </ListToolbar>
 
       <div aria-busy={loading}>
@@ -133,6 +164,8 @@ function ListView({ filter }: { filter: ListFilter }) {
               readIds={state.readIds}
               showCategory={filter.kind === 'all'}
               now={now}
+              onOpen={openItem}
+              onToggleRead={toggleRead}
             />
             {hasMore && (
               <div ref={sentinelRef} className={styles.more}>

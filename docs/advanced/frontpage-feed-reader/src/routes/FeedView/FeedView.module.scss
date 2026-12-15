@@ -6,6 +6,49 @@
   padding-bottom: var(--space-12);
 }
 
+.markAll {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  justify-content: center;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+
+  @include hover {
+    background: var(--color-bg-tertiary);
+  }
+
+  &:disabled {
+    color: var(--color-text-tertiary);
+    cursor: not-allowed;
+  }
+
+  @include mq(lg) {
+    min-height: 2rem;
+  }
+}
+
+// Mobile: an icon button (its name stays in the hidden text); words from md
+.markAllText {
+  @include visually-hidden;
+
+  @include mq(md) {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+}
+
 .progress {
   padding: var(--space-3) var(--space-4) 0 var(--space-8);
   color: var(--color-text-tertiary);

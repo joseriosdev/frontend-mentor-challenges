@@ -1,7 +1,7 @@
 import { DayHeading } from '@/components/DayHeading/DayHeading.tsx';
 import { ItemRow } from '@/components/ItemRow/ItemRow.tsx';
 import type { DayGroup } from '@/lib/library.ts';
-import type { Category, Feed } from '@/lib/types.ts';
+import type { Category, Feed, Item } from '@/lib/types.ts';
 
 interface ItemListProps {
   groups: DayGroup[];
@@ -11,10 +11,12 @@ interface ItemListProps {
   /** Mixed lists show each item's category tag */
   showCategory: boolean;
   now: number;
+  onOpen: (item: Item) => void;
+  onToggleRead: (item: Item, unread: boolean) => void;
 }
 
 /** Day groups, each a <section> labelled by its h2, holding a list of items. */
-export function ItemList({ groups, feeds, categories, readIds, showCategory, now }: ItemListProps) {
+export function ItemList({ groups, feeds, categories, readIds, showCategory, now, onOpen, onToggleRead }: ItemListProps) {
   const categoryById = new Map(categories.map((c) => [c.id, c]));
 
   return (
@@ -36,6 +38,8 @@ export function ItemList({ groups, feeds, categories, readIds, showCategory, now
                       category={showCategory && categoryId ? categoryById.get(categoryId) : undefined}
                       unread={!readIds.has(item.id)}
                       now={now}
+                      onOpen={onOpen}
+                      onToggleRead={onToggleRead}
                     />
                   </li>
                 );
