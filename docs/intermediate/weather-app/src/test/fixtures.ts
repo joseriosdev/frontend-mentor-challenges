@@ -36,7 +36,7 @@ export const forecastFixture = {
     time: '2025-08-05T15:30',
     interval: 900,
     temperature_2m: 20.2,
-    apparent_temperature: 18.1,
+    apparent_temperature: 17.9,
     relative_humidity_2m: 46,
     precipitation: 0,
     weather_code: 0,
