@@ -3,6 +3,7 @@ import { useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, u
 import { useLocation, useSearchParams } from 'react-router';
 import { EmptyState } from '@/components/EmptyState/EmptyState.tsx';
 import { ItemList } from '@/components/ItemList/ItemList.tsx';
+import { LayoutSwitcher } from '@/components/LayoutSwitcher/LayoutSwitcher.tsx';
 import type { SavedInfo } from '@/components/ItemRow/ItemRow.tsx';
 import { ListToolbar } from '@/components/ListToolbar/ListToolbar.tsx';
 import { SkeletonRows } from '@/components/Skeleton/Skeleton.tsx';
@@ -133,9 +134,10 @@ export function SavedView() {
   const noun = entries.length === 1 ? 'article' : 'articles';
 
   return (
-    <div className={styles.view}>
+    <div className={styles.view} data-layout={prefs.layout}>
       <title>Saved · Frontpage</title>
       <ListToolbar title="Saved" count={`${entries.length} saved`}>
+        <LayoutSwitcher value={prefs.layout} onChange={(layout) => prefsDispatch({ type: 'prefsChanged', patch: { layout } })} />
         <SortMenu
           value={prefs.savedSort}
           options={SORT_OPTIONS}
@@ -168,7 +170,7 @@ export function SavedView() {
 
       <div aria-busy={state.status !== 'ready'}>
         {state.status !== 'ready' ? (
-          <SkeletonRows />
+          <SkeletonRows layout={prefs.layout} />
         ) : entries.length === 0 ? (
           <EmptyState icon={BookmarkIcon} title="Nothing saved yet">
             Use the bookmark button on any article to read it later.
@@ -188,6 +190,7 @@ export function SavedView() {
         ) : (
           <ItemList
             groups={groups}
+            layout={prefs.layout}
             feeds={state.feeds}
             categories={state.categories}
             readIds={state.readIds}

@@ -3,6 +3,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useOutletContext, useParams } from 'react-router';
 import { EmptyState } from '@/components/EmptyState/EmptyState.tsx';
 import { ItemList } from '@/components/ItemList/ItemList.tsx';
+import { LayoutSwitcher } from '@/components/LayoutSwitcher/LayoutSwitcher.tsx';
 import { ListToolbar } from '@/components/ListToolbar/ListToolbar.tsx';
 import { SkeletonRows } from '@/components/Skeleton/Skeleton.tsx';
 import { SortMenu } from '@/components/SortMenu/SortMenu.tsx';
@@ -190,9 +191,10 @@ function ListView({ filter }: { filter: ListFilter }) {
   });
 
   return (
-    <div className={styles.view}>
+    <div className={styles.view} data-layout={prefs.layout}>
       <title>{`${scope.title} · Frontpage`}</title>
       <ListToolbar title={scope.title} count={`${scope.unread} unread`}>
+        <LayoutSwitcher value={prefs.layout} onChange={(layout) => prefsDispatch({ type: 'prefsChanged', patch: { layout } })} />
         <SortMenu value={prefs.sort} options={SORT_OPTIONS} onChange={(sort) => prefsDispatch({ type: 'prefsChanged', patch: { sort } })} />
         <button
           type="button"
@@ -229,7 +231,7 @@ function ListView({ filter }: { filter: ListFilter }) {
                 ? `Loading feeds… ${scope.feeds.length - pending} of ${scope.feeds.length}`
                 : 'Opening your library…'}
             </p>
-            <SkeletonRows />
+            <SkeletonRows layout={prefs.layout} />
           </>
         ) : scope.missing ? (
           <EmptyState icon={SearchX} title={`This ${filter.kind} doesn't exist`} action={<Link to="/app">Go to All Items</Link>}>
@@ -268,6 +270,7 @@ function ListView({ filter }: { filter: ListFilter }) {
           <>
             <ItemList
               groups={groups}
+              layout={prefs.layout}
               feeds={state.feeds}
               categories={state.categories}
               readIds={state.readIds}

@@ -44,7 +44,7 @@
     color var(--duration-fast),
     font-weight var(--duration-fast);
 
-  .row[data-read='true'] & {
+  :is(.row, .compact)[data-read='true'] & {
     font-weight: var(--font-regular);
   }
 }
@@ -53,7 +53,7 @@
   color: var(--color-text-primary);
   text-decoration: none;
 
-  .row[data-read='true'] & {
+  :is(.row, .compact)[data-read='true'] & {
     color: var(--color-text-secondary);
   }
 
@@ -166,4 +166,101 @@
 .meta time {
   flex: none;
   white-space: nowrap;
+}
+
+// ── Compact: one line ──────────────────────────────────────────────────────
+// dot · icon · title (ellipsis) · source (from md) · time · Save (from md).
+// 2.5rem tall, 2.75rem (44px) where the pointer is a finger.
+.compact {
+  display: grid;
+  grid-template-columns: var(--space-4) auto minmax(0, 1fr) auto;
+  grid-template-areas: 'dot icon title time';
+  align-items: center;
+  column-gap: var(--space-2);
+  min-height: 2.5rem;
+  padding-inline: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+  transition: background-color var(--duration-fast);
+
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+
+  @include hover {
+    background: var(--color-bg-tertiary);
+  }
+
+  @include mq(md) {
+    grid-template-columns: var(--space-4) auto minmax(0, 1fr) minmax(0, 10rem) auto auto;
+    grid-template-areas: 'dot icon title source time actions';
+    padding-inline: var(--space-4) var(--space-6);
+  }
+
+  .dot {
+    height: auto;
+  }
+}
+
+.compactTitle {
+  grid-area: title;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .compact[data-read='true'] & {
+    font-weight: var(--font-regular);
+  }
+}
+
+.compactIcon {
+  display: flex;
+  grid-area: icon;
+}
+
+.compactSource {
+  display: none;
+  grid-area: source;
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include mq(md) {
+    display: block;
+  }
+}
+
+.compactTime {
+  grid-area: time;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  text-align: end;
+  white-space: nowrap;
+}
+
+// Only the bookmark, from md; revealed on hover/focus where hover exists
+.compactActions {
+  display: none;
+  grid-area: actions;
+
+  @include mq(md) {
+    display: flex;
+
+    @media (hover: hover) {
+      opacity: 0;
+
+      .compact:hover &,
+      .compact:focus-within & {
+        opacity: 1;
+      }
+    }
+  }
+
+  // A saved item keeps its filled bookmark visible
+  &:has([aria-pressed='true']) {
+    opacity: 1;
+  }
 }

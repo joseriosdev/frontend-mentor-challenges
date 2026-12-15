@@ -2,9 +2,11 @@
 // returns (old versions, hand-edited values, nothing) into valid Prefs.
 // T2 holds the dashboard's own choices; T4/T5 add layout, theme and reading.
 
-import type { SavedSort, SortOrder } from './types.ts';
+import type { Layout, SavedSort, SortOrder } from './types.ts';
 
 export interface Prefs {
+  /** Comfortable (the preview's), Compact or Cards */
+  layout: Layout;
   sort: SortOrder;
   /** Saved: by when it was saved, or by its own date */
   savedSort: SavedSort;
@@ -27,6 +29,7 @@ export function withRecentSearch(list: string[], query: string): string[] {
 }
 
 export const defaultPrefs: Prefs = {
+  layout: 'comfortable',
   sort: 'newest',
   savedSort: 'saved',
   sidebarCollapsed: false,
@@ -63,6 +66,7 @@ export function prefsReducer(state: PrefsState, action: PrefsAction): PrefsState
 export function parsePrefs(raw: unknown): Prefs {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   return {
+    layout: r.layout === 'compact' || r.layout === 'cards' ? r.layout : 'comfortable',
     sort: r.sort === 'oldest' ? 'oldest' : 'newest',
     savedSort: r.savedSort === 'published' ? 'published' : 'saved',
     sidebarCollapsed: r.sidebarCollapsed === true,

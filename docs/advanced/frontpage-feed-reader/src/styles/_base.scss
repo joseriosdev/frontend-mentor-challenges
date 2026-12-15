@@ -68,8 +68,10 @@ p {
   display: none !important;
 }
 
-ul[role='list'],
-ol[role='list'] {
+// :where() gives the reset zero specificity: any component class (a list's
+// own padding, the card grid) overrides it, without !important or doubled
+// selectors. Without it, ul[role='list'] (0,1,1) beat every single class.
+:where(ul[role='list'], ol[role='list']) {
   list-style: none;
   padding: 0;
 }

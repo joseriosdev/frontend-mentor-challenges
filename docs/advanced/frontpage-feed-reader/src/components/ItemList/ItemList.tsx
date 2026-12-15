@@ -1,11 +1,14 @@
 import { DayHeading } from '@/components/DayHeading/DayHeading.tsx';
+import { ItemCard } from '@/components/ItemCard/ItemCard.tsx';
 import { ItemRow, type SavedInfo } from '@/components/ItemRow/ItemRow.tsx';
 import type { DayGroup } from '@/lib/library.ts';
-import type { Bookmark, Category, Feed, Item } from '@/lib/types.ts';
+import type { Bookmark, Category, Feed, Item, Layout } from '@/lib/types.ts';
+import styles from './ItemList.module.scss';
 
 interface ItemListProps {
   /** Day groups; a group with an empty label is a plain list (Saved) */
   groups: DayGroup[];
+  layout?: Layout;
   feeds: Record<string, Feed>;
   categories: Category[];
   readIds: ReadonlySet<string>;
@@ -22,32 +25,36 @@ interface ItemListProps {
   onToggleSaved: (item: Item) => void;
 }
 
-/** Day groups, each a <section> labelled by its h2, holding a list of items. */
+/**
+ * Day groups, each a <section> labelled by its h2, holding a list of items:
+ * rows (Comfortable / Compact) or a grid of cards.
+ */
 export function ItemList(props: ItemListProps) {
-  const { groups, feeds, categories, readIds, bookmarks, savedInfo, highlight, showCategory, now, onOpen, onToggleRead, onToggleSaved } = props;
+  const { groups, layout = 'comfortable', feeds, categories, readIds, bookmarks, savedInfo, highlight, showCategory, now, onOpen, onToggleRead, onToggleSaved } = props;
   const categoryById = new Map(categories.map((c) => [c.id, c]));
 
   function renderItems(items: Item[]) {
     return (
-      <ul role="list">
+      <ul role="list" className={layout === 'cards' ? styles.cards : undefined}>
         {items.map((item) => {
           const feed = feeds[item.feedId];
           const categoryId = feed?.categoryId;
+          const props = {
+            item,
+            feed,
+            category: showCategory && categoryId ? categoryById.get(categoryId) : undefined,
+            unread: !readIds.has(item.id),
+            saved: item.id in bookmarks,
+            savedInfo: savedInfo?.[item.id],
+            highlight,
+            now,
+            onOpen,
+            onToggleRead,
+            onToggleSaved,
+          };
           return (
             <li key={item.id}>
-              <ItemRow
-                item={item}
-                feed={feed}
-                category={showCategory && categoryId ? categoryById.get(categoryId) : undefined}
-                unread={!readIds.has(item.id)}
-                saved={item.id in bookmarks}
-                savedInfo={savedInfo?.[item.id]}
-                highlight={highlight}
-                now={now}
-                onOpen={onOpen}
-                onToggleRead={onToggleRead}
-                onToggleSaved={onToggleSaved}
-              />
+              {layout === 'cards' ? <ItemCard {...props} /> : <ItemRow {...props} variant={layout} />}
             </li>
           );
         })}

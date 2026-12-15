@@ -140,3 +140,6 @@ export type SortOrder = 'newest' | 'oldest';
 
 /** Saved list order: date saved or date published (newest first either way) */
 export type SavedSort = 'saved' | 'published';
+
+/** How lists show items; one global choice, every list's toolbar can change it */
+export type Layout = 'comfortable' | 'compact' | 'cards';

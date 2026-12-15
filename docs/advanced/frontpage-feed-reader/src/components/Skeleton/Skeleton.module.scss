@@ -62,3 +62,40 @@
     background-position: -50% 0, 0 0;
   }
 }
+
+// Compact: one line, the real row's height
+.compactRow {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding-inline: calc(var(--space-2) + var(--space-4) + var(--space-2)) var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+
+  @include mq(md) {
+    padding-inline: calc(var(--space-4) + var(--space-4) + var(--space-2)) var(--space-6);
+  }
+}
+
+// Cards: the 16:9 media box, then the text lines
+.card {
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.media {
+  @extend %block;
+
+  aspect-ratio: 16 / 9;
+  border-radius: 0;
+}
+
+.cardBody {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
