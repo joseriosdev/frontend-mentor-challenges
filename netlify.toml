@@ -1,0 +1,16 @@
+# Netlify configuration for the whole showcase site (configuration as code).
+# Values here override the ones in the Netlify UI.
+
+[build]
+  # The showcase is deployed as-is from docs/; there is no build command.
+  publish = "docs"
+
+[functions]
+  # Serverless functions. Today only the Frontpage feed reader's feed proxy
+  # (served at /api/frontpage/feed, see its feed.mts).
+  directory = "docs/advanced/frontpage-feed-reader/netlify/functions"
+  node_bundler = "esbuild"
+
+[dev]
+  # `netlify dev` serves docs/ as static files instead of guessing a framework.
+  framework = "#static"

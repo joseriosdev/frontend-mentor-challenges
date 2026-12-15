@@ -2,11 +2,13 @@
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { feedProxy } from './server/vite-feed-proxy.ts';
 
 export default defineConfig({
   // Relative asset URLs, so the build works under /advanced/frontpage-feed-reader/dist/
   base: './',
-  plugins: [react()],
+  // feedProxy(): /api/frontpage/feed in dev and preview, same code as the Netlify Function
+  plugins: [react(), feedProxy()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
