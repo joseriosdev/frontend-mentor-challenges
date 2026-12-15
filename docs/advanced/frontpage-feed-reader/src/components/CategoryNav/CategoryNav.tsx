@@ -3,15 +3,19 @@ import type { CSSProperties } from 'react';
 import { NavLink } from 'react-router';
 import { CountBadge, UnreadText } from '@/components/CountBadge/CountBadge.tsx';
 import { FeedIcon } from '@/components/FeedIcon/FeedIcon.tsx';
+import { HealthBadge } from '@/components/HealthBadge/HealthBadge.tsx';
 import { usePrefs } from '@/hooks/usePrefs.ts';
+import { healthLabel } from '@/lib/fetch-status.ts';
 import { feedTitle, UNCATEGORIZED, type UnreadCounts } from '@/lib/library.ts';
-import type { Category, Feed } from '@/lib/types.ts';
+import type { Category, Feed, FeedHealth } from '@/lib/types.ts';
 import styles from './CategoryNav.module.scss';
 
 interface CategoryNavProps {
   categories: Category[];
   feeds: Feed[];
   counts: UnreadCounts;
+  health: Record<string, { health: FeedHealth; newest: string | null }>;
+  now: number;
   onNavigate?: () => void;
 }
 
@@ -29,7 +33,7 @@ interface Group {
  * that opens the category. Two controls, two jobs: no "click the name to
  * expand AND navigate" ambiguity.
  */
-export function CategoryNav({ categories, feeds, counts, onNavigate }: CategoryNavProps) {
+export function CategoryNav({ categories, feeds, counts, health, now, onNavigate }: CategoryNavProps) {
   const { prefs, dispatch } = usePrefs();
 
   const byTitle = (a: Feed, b: Feed) => feedTitle(a).localeCompare(feedTitle(b));
@@ -75,11 +79,16 @@ export function CategoryNav({ categories, feeds, counts, onNavigate }: CategoryN
             <ul role="list" id={listId} className={styles.feeds} hidden={!expanded}>
               {group.feeds.map((feed) => {
                 const unread = counts.byFeed[feed.id] ?? 0;
+                const status = health[feed.id];
                 return (
                   <li key={feed.id}>
                     <NavLink to={`/app/feed/${feed.id}`} className={styles.link} onClick={onNavigate}>
                       <FeedIcon title={feedTitle(feed)} iconUrl={feed.iconUrl} />
                       <span className={styles.name}>{feedTitle(feed)}</span>
+                      {/* Only when something is wrong: a healthy list stays quiet */}
+                      {status && status.health !== 'active' && (
+                        <HealthBadge compact health={status.health} label={healthLabel(feed, status.health, status.newest, now)} />
+                      )}
                       <UnreadText count={unread} />
                       <CountBadge count={unread} />
                     </NavLink>

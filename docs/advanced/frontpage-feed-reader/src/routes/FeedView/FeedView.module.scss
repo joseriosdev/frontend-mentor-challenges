@@ -6,7 +6,7 @@
   padding-bottom: var(--space-12);
 }
 
-.markAll {
+.toolButton {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -35,7 +35,7 @@
 }
 
 // Mobile: an icon button (its name stays in the hidden text); words from md
-.markAllText {
+.toolText {
   @include visually-hidden;
 
   @include mq(md) {
@@ -47,6 +47,59 @@
     clip-path: none;
     white-space: normal;
   }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+
+  :root[data-motion='reduce'] & {
+    animation: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: var(--space-4) var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+
+  @include mq(md) {
+    margin-inline: var(--space-6);
+  }
+}
+
+.noticeIcon {
+  flex: none;
+  margin-top: 0.125rem;
+  color: var(--color-error);
+}
+
+.noticeBody {
+  flex: 1 1 16rem;
+}
+
+.noticeTitle {
+  font-weight: var(--font-semibold);
+}
+
+.noticeText {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
 }
 
 .progress {

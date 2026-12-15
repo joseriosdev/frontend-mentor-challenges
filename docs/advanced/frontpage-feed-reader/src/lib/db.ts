@@ -140,6 +140,11 @@ export async function isSeeded(): Promise<boolean> {
 
 // ── Feeds & items ──────────────────────────────────────────────────────────
 
+export async function getFeed(id: string): Promise<Feed | undefined> {
+  const db = await openFrontpageDb();
+  return db.get('feeds', id);
+}
+
 export async function putFeed(feed: Feed): Promise<void> {
   const db = await openFrontpageDb();
   await db.put('feeds', feed);
@@ -150,15 +155,25 @@ export async function putFeed(feed: Feed): Promise<void> {
  * Saves a fetch result in one transaction: the updated feed, its merged items
  * (deduplicated by id, pruned to the newest 200) and their HTML. Contents and
  * read rows of pruned items are deleted too, so storage can't grow forever.
- * Returns the feed's complete item list, for the `feedFetched` action.
+ * Returns the feed's complete item list (for the `feedFetched` action) and how
+ * many of the incoming items are new (for "Feeds updated, 6 new items").
  */
-export async function saveFetchedItems(feed: Feed, incoming: Item[], contents: ItemContent[]): Promise<Item[]> {
+export async function saveFetchedItems(
+  feed: Feed,
+  incoming: Item[],
+  contents: ItemContent[],
+): Promise<{ items: Item[]; added: number }> {
   const db = await openFrontpageDb();
   const tx = db.transaction(['feeds', 'items', 'contents', 'readItems'], 'readwrite');
   const itemStore = tx.objectStore('items');
 
   const existing = await itemStore.index('feedId').getAll(feed.id);
   const { items, removedIds } = mergeItems(existing, incoming);
+  // New = kept after pruning AND not stored before. Counting `incoming` instead
+  // would call a big feed's old entries (Hugging Face sends 900+) "new" on
+  // every fetch, though they are pruned again right away.
+  const existingIds = new Set(existing.map((i) => i.id));
+  const added = items.filter((i) => !existingIds.has(i.id)).length;
   const kept = new Set(items.map((i) => i.id));
 
   await tx.objectStore('feeds').put(feed);
@@ -173,7 +188,7 @@ export async function saveFetchedItems(feed: Feed, incoming: Item[], contents: I
   }
   await tx.done;
   postChange(['feeds', 'items']);
-  return items;
+  return { items, added };
 }
 
 /** Removes a feed with its items, contents and read rows. Bookmarks stay. */

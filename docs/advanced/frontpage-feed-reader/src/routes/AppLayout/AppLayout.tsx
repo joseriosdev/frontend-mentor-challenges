@@ -20,7 +20,7 @@ const NAV_ID = 'feeds-nav';
  * the other, so its ids and links never exist twice.
  */
 export function AppLayout() {
-  useFeedRefresh();
+  const feedRefresh = useFeedRefresh();
   useRouteFocus();
   const { prefs, dispatch } = usePrefs();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
@@ -67,7 +67,8 @@ export function AppLayout() {
             </Drawer>
           )}
           <main id="main" tabIndex={-1} className={styles.main}>
-            <Outlet />
+            {/* The routes below reach refreshAll / retryFeed with useOutletContext */}
+            <Outlet context={feedRefresh} />
           </main>
         </div>
       </div>

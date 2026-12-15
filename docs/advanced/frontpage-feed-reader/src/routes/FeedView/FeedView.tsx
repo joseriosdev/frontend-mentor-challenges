@@ -1,12 +1,13 @@
-import { CheckCheck, FolderOpen, Inbox, SearchX } from 'lucide-react';
+import { AlertTriangle, CheckCheck, FolderOpen, Inbox, RefreshCw, SearchX } from 'lucide-react';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router';
+import { Link, useLocation, useOutletContext, useParams } from 'react-router';
 import { EmptyState } from '@/components/EmptyState/EmptyState.tsx';
 import { ItemList } from '@/components/ItemList/ItemList.tsx';
 import { ListToolbar } from '@/components/ListToolbar/ListToolbar.tsx';
 import { SkeletonRows } from '@/components/Skeleton/Skeleton.tsx';
 import { SortMenu } from '@/components/SortMenu/SortMenu.tsx';
 import { useAnnounce } from '@/hooks/useAnnounce.ts';
+import type { FeedRefresh } from '@/hooks/useFeedRefresh.ts';
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll.ts';
 import { useLibrary } from '@/hooks/useLibrary.ts';
 import { useNow } from '@/hooks/useNow.ts';
@@ -14,7 +15,9 @@ import { useUndoToast } from '@/hooks/useUndoToast.ts';
 import { usePrefs } from '@/hooks/usePrefs.ts';
 import type { RestoreState } from '@/hooks/useRouteFocus.ts';
 import { PAGE_SIZE, useVisibleItems } from '@/hooks/useVisibleItems.ts';
-import { feedTitle, groupByDay, UNCATEGORIZED, unreadCounts, unreadIdsIn, type LibraryState } from '@/lib/library.ts';
+import { feedHealth, looksDead } from '@/lib/fetch-status.ts';
+import { formatRelativeTime } from '@/lib/format.ts';
+import { feedTitle, groupByDay, newestItemDates, UNCATEGORIZED, unreadCounts, unreadIdsIn, type LibraryState } from '@/lib/library.ts';
 import type { Feed, Item, ListFilter } from '@/lib/types.ts';
 import styles from './FeedView.module.scss';
 
@@ -91,6 +94,7 @@ function ListView({ filter }: { filter: ListFilter }) {
   const { prefs, dispatch: prefsDispatch } = usePrefs();
   const announce = useAnnounce();
   const showUndo = useUndoToast();
+  const { refreshAll, retryFeed } = useOutletContext<FeedRefresh>();
   const now = useNow();
 
   const scope = useMemo(() => describeScope(state, filter), [state, filter]);
@@ -136,6 +140,12 @@ function ListView({ filter }: { filter: ListFilter }) {
   const pending = scope.feeds.filter((f) => !f.lastFetchedAt).length;
   const loading = state.status !== 'ready' || pending > 0;
 
+  const refreshing = Object.keys(state.fetching).length > 0;
+  // A single-feed view of a failing feed explains what's wrong, with a retry
+  const viewedFeed = filter.kind === 'feed' ? state.feeds[filter.id] : undefined;
+  const failing =
+    viewedFeed && feedHealth(viewedFeed, newestItemDates(state)[viewedFeed.id] ?? null, now) === 'error' ? viewedFeed : undefined;
+
   // Back from the reader: same scroll position, focus on the article we opened.
   // A layout effect runs before paint, so the list never flashes at the top.
   const restored = useRef(false);
@@ -151,14 +161,27 @@ function ListView({ filter }: { filter: ListFilter }) {
       <title>{`${scope.title} · Frontpage`}</title>
       <ListToolbar title={scope.title} unread={scope.unread}>
         <SortMenu value={prefs.sort} onChange={(sort) => prefsDispatch({ type: 'prefsChanged', patch: { sort } })} />
-        <button type="button" className={styles.markAll} disabled={scope.unread === 0} onClick={markAllRead}>
+        <button
+          type="button"
+          className={styles.toolButton}
+          aria-busy={refreshing}
+          disabled={refreshing}
+          onClick={() => void refreshAll()}
+        >
+          <RefreshCw size={16} aria-hidden="true" className={refreshing ? styles.spin : undefined} />
+          <span className={styles.toolText}>Refresh</span>
+          <span className="visually-hidden"> feeds</span>
+        </button>
+        <button type="button" className={styles.toolButton} disabled={scope.unread === 0} onClick={markAllRead}>
           <CheckCheck size={16} aria-hidden="true" />
           {/* Name: "Mark all read in Frontend": it starts with the visible
               words, so voice users can say what they see (WCAG 2.5.3) */}
-          <span className={styles.markAllText}>Mark all read</span>
+          <span className={styles.toolText}>Mark all read</span>
           <span className="visually-hidden"> in {scope.title}</span>
         </button>
       </ListToolbar>
+
+      {failing && <FeedErrorNotice feed={failing} now={now} onRetry={() => void retryFeed(failing.id)} />}
 
       <div aria-busy={loading}>
         {loading ? (
@@ -204,6 +227,31 @@ function ListView({ filter }: { filter: ListFilter }) {
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Why a feed fails, in plain words, whether it retries by itself, and a Retry button. */
+function FeedErrorNotice({ feed, now, onRetry }: { feed: Feed; now: number; onRetry: () => void }) {
+  const error = feed.lastError;
+  const dead = looksDead(feed);
+  return (
+    <div className={styles.notice}>
+      <AlertTriangle size={20} aria-hidden="true" className={styles.noticeIcon} />
+      <div className={styles.noticeBody}>
+        <p className={styles.noticeTitle}>{dead ? 'Feed looks dead. Check the address or remove it.' : (error?.message ?? 'The last fetch failed.')}</p>
+        <p className={styles.noticeText}>
+          {error?.temporary
+            ? feed.nextRetryAt
+              ? 'This is usually temporary: it retries by itself.'
+              : 'This is usually temporary, but it kept failing. Try again later.'
+            : "This won't fix itself: check the address."}
+          {feed.lastSuccessAt && <> Last success {formatRelativeTime(feed.lastSuccessAt, now)}.</>}
+        </p>
+      </div>
+      <button type="button" className={styles.toolButton} onClick={onRetry}>
+        Retry now
+      </button>
     </div>
   );
 }
