@@ -1,4 +1,4 @@
-# Current Feature: Frontpage Feed Reader · T5 Accessibility-first reading and ship
+# Current Feature
 
 ## Status
 
@@ -6,109 +6,28 @@ Not Started
 
 ## Project
 
-- Spec: `.claude/specs/advanced_frontpage_feed_reader.md`
-- Ticket: T5 of 5 · Branch: `feature/frontpage-feed-reader-t5-a11y-ship`
-- Source folder: `docs/advanced/frontpage-feed-reader/` (+ repo-root `netlify.toml`)
-- Deploy folder: `docs/advanced/frontpage-feed-reader/dist/` (committed); function deployed by Netlify from `docs/advanced/frontpage-feed-reader/netlify/functions/`
-- Tech: React 19 · TypeScript · SCSS Modules · Netlify Function · Category: Build step
+<!-- Spec: .claude/specs/<level>_<project_name>.md -->
+<!-- Ticket: T<n> of <total> · Branch: feature/<project-name>[-t<n>-<slug>] -->
+<!-- Source folder: docs/<level>/<project-name>/ (or "main app" for the showcase page) -->
+<!-- Deploy folder: same as source for static projects, docs/<level>/<project-name>/dist/ for build-step projects -->
+<!-- Starter: absolute path to the Frontend Mentor starter folder (local only, never commit it) -->
+<!-- Tech: <tech> · Category: Static | Static + SASS | Build step -->
 
 ## Goals
 
-- Settings (`#/app/settings`, Settings · Frontpage): Appearance (Theme System/Light/Dark, Contrast System/Standard/High, Motion System/Reduce, Default layout) and Reading (Text size S/M/L/XL, Line height, Line length, Font Serif/Sans/Hyperlegible) as fieldsets of native radios styled as segmented controls, a live preview paragraph and "Reset to defaults"; every change applies at once, persists to prefs and is announced ("Dark theme on")
-- `PrefsProvider` applies `data-theme` / `data-contrast` / `data-motion` and the `--reader-*` custom properties on `<html>`; a tiny inline script in `index.html` reads a localStorage mirror so a reload never flashes the wrong theme; high contrast underlines links and reaches AAA on body text; Reduce motion stops the drawer slide, shimmer and spinner; Atkinson Hyperlegible loads only when chosen
-- The shell gains the Settings link (top bar) and the sidebar footer's Settings and Accessibility links
-- Accessibility statement (`#/app/accessibility`): WCAG 2.1 AA target, what was implemented, how it was tested, known limitations, feedback via GitHub issues
-- Final audit: keyboard-only pass of every route; NVDA reads items as "Unread, title, source, time"; Lighthouse Accessibility ≥ 95 on landing, list, reader and settings; 320px and 200% zoom without horizontal scroll
-- Landing screenshot (webp, width/height, no CLS) and a performance pass: Lighthouse on `netlify dev` Performance > 85 (landing TTI < 2 s), Best Practices > 90
-- Browser test 3 gains its settings part (Dark theme + text size L survive a reload: `<html data-theme="dark">`, `--reader-size: 1.25rem`); all 3 browser tests pass; the 7 unit tests still pass; lint and typecheck clean
-- Ship: project README (with the Lighthouse scores), fresh `dist/`, the showcase card first in Advanced and the root README row; under `netlify dev` and live, the card opens `/advanced/frontpage-feed-reader/dist/` with real feeds, deep links and reload working; every user story and acceptance criterion met
+<!-- Bullet points of what success looks like for the current ticket -->
 
 ## Steps
 
-- [ ] T5.1 `frontpage feed reader (T5): settings for theme, contrast, motion and reader typography` · check: each option applies instantly with a live preview and is announced; the dark theme survives a reload with no light flash; high contrast underlines links and reaches AAA on body text (DevTools contrast); Reduce motion stops the drawer slide, shimmer and spinner; Atkinson Hyperlegible loads only when chosen
-- [ ] T5.2 `frontpage feed reader (T5): accessibility statement, focus and live region audit` · check: keyboard-only pass of every route; NVDA reads items as "Unread, title, source, time"; Lighthouse Accessibility ≥ 95 on landing, list, reader and settings; 320px and 200% zoom without horizontal scroll
-- [ ] T5.3 `frontpage feed reader (T5): landing screenshot, performance pass and browser test 3 settings` · check: Lighthouse on `netlify dev`: Performance > 85 (landing TTI < 2 s), Best Practices > 90; no CLS from the hero image; `npm run test:e2e` passes all 3 tests
-- [ ] T5.4 `frontpage feed reader (T5): build, project readme, showcase card and readme row` · check: `npm run lint`, `npm run typecheck`, `npm run test:run` clean; `npm run build` clean; `npx netlify-cli@latest dev --offline` → the card is first in the Advanced tab and opens `/advanced/frontpage-feed-reader/dist/` with real feeds, deep links and reload working; after deploy, the live URL loads the feeds through the function (incognito) and the Lighthouse scores go into the README
+<!-- The current ticket's steps from the spec's Implementation plan, one commit each: - [ ] T1.1 <commit message> -->
 
 ## Commands
 
-Node.js 24 LTS. Run from `docs/advanced/frontpage-feed-reader/` unless noted.
-
-| # | Command | Run from | What it does |
-| --- | --- | --- | --- |
-| 1 | `npm create vite@latest frontpage-feed-reader -- --template react-ts --no-eslint --no-interactive --no-immediate` | `docs/advanced/` | Scaffolds React + TS with Oxlint, without questions or auto-install; then do the clean-up |
-| 2 | `npm install` | project | Installs the template's dependencies |
-| 3 | `npm install react-router idb dompurify lucide-react @fontsource-variable/inter @fontsource-variable/jetbrains-mono @fontsource/atkinson-hyperlegible` | project | Runtime libraries: router, IndexedDB wrapper, sanitizer, icons, fonts |
-| 4 | `npm install -D sass` | project | Vite compiles `.scss` / `.module.scss` |
-| 5 | `npm install -D vitest jsdom @playwright/test @types/node` | project | Unit tests, a DOM for the parser tests, browser tests, Node types |
-| 6 | `npx oxlint --init` | project | Only if the template has no `.oxlintrc.json` |
-| 7 | `npx playwright install chromium` | project | Chromium for Playwright, once per machine |
-| 8 | Config edits + `netlify.toml` + root `.gitignore` | project / repo root | Spec section 4 config |
-| 9 | Copy `data/sample-feeds.json` → `src/data/`, token values → `src/styles/_tokens.scss` | project | Starter files |
-| 10 | `npm run dev` | project | Vite dev server at :5173, with the feed proxy plugin at `/api/frontpage/feed` |
-| 11 | `npm run lint` / `npm run typecheck` | project | Oxlint / `tsc -b` with no emit |
-| 12 | `npm test` / `npm run test:run` | project | Vitest watch / single run |
-| 13 | `npm run test:e2e` | project | Playwright on the production build (proxy mocked, fixed clock), port 4280 |
-| 14 | `npm run build` | project | `tsc -b && vite build` → `dist/` (committed) |
-| 15 | `npm run preview` | project | Serves `dist/` at :4280 with the proxy plugin |
-| 16 | `npx netlify-cli@latest dev --offline` | repo root | Netlify locally (docs/ + the real function) at :8888 → `/advanced/frontpage-feed-reader/dist/` |
-| 17 | `npx serve docs` | repo root | Static showcase check (no function: feeds show "proxy unavailable") |
-| 18 | `git check-ignore -v --no-index <path>` | repo root | Shows which ignore rule decides a path (seed JSON, node_modules, dist) |
-| 19 | `npx lighthouse http://localhost:8888/advanced/frontpage-feed-reader/dist/ --only-categories=performance,accessibility,best-practices,seo --view` | repo root (row 16 running) | Lighthouse audit; targets Perf > 85, A11y > 90, BP > 90 |
+<!-- From the spec's Commands section: command, folder to run it from, what it does -->
 
 ## Notes
 
-- **Product Challenge, frontend-only path:** no auth, no database service. IndexedDB (`idb`) stores feeds, categories, items, contents, readItems, bookmarks, prefs and meta. The 19 sample feeds are the seed (the `edgeCases` block is not seeded).
-- **Feed proxy:** a zero-dependency Netlify Function `netlify/functions/feed.mts` → `server/feed-proxy.ts`, path `/api/frontpage/feed`, with the same handler mounted in Vite dev/preview by `server/vite-feed-proxy.ts`. The app calls the absolute path `/api/frontpage/feed?url=…`.
-- **New repo-root `netlify.toml`** (`publish = "docs"`, functions directory, `node_bundler = "esbuild"`, `[dev] framework = "#static"`). **Before T1.2, check in the Netlify UI** that the site publishes `docs` with no build command.
-- **Parsing in the browser** with `DOMParser`. Parser tests use `// @vitest-environment jsdom`, everything else runs in Node.
-- **Routing:** `createHashRouter`; `/app/*` routes are lazy-loaded.
-- **Styling:** SCSS Modules (camelCase classes), globals in `src/styles/`, abstracts emit no CSS, `mq()` mixin. Breakpoints `md 48rem`, `lg 64rem` (persistent sidebar), `xl 90rem` (3 card columns).
-- **Tokens:** the starter's names. Tertiary text adjusted for AA: `#656D76` light, `#7D8590` dark. Six category colors `--cat-0…5`. Theme via `data-theme` / `data-contrast` / `data-motion` with `prefers-*` defaults.
-- **Fonts:** Fontsource (Inter Variable, JetBrains Mono Variable, Atkinson Hyperlegible); Georgia is a system font.
-- **No Co-Authored-By lines in commits** (CLAUDE.md).
-- **Done in T1:** scaffold, feed proxy (function + Vite plugin), parser, fetch-status rules, library reducer, IndexedDB repository, landing page and a first plain list. The showcase card and README row already exist (added in T1's build), so T5.4 only updates them.
-- **Done in T2:** app shell (top bar, sidebar, <dialog> drawer, announcer, route focus), Comfortable list with day groups, filters, sort and paging, read state with undo and tab sync, sanitized reader view with prev/next, feed error states with backoff retries and health indicators, browser test 1. Reusable for T3: `HealthBadge`, `healthLabel()`/`feedHealth()`, `retryFeed`/`refreshAll` via the outlet context, `useAnnounce`, `useUndoToast`, `EmptyState`, the `Drawer` <dialog> pattern (for ConfirmDialog), `tests/e2e/mock-proxy.ts` (`DEAD_URL` already answers 404).
-- **Done in T3:** Manage feeds route (`#/app/feeds`, `#add` focus), add feed with URL normalizing and duplicate checks, health dashboard, feed rows with inline edit / retry / remove (ConfirmDialog), category manager (create, rename, reorder, delete with reassignment), restore sample feeds, browser test 2. Reusable for T4: `ConfirmDialog`, `withUserFields`, `existingCategoryId`, the `getState` ref in `LibraryProvider` actions, `NEW_FEED_URL` in `mock-proxy.ts`. Bookmarks already outlive their feed (removing a feed keeps them).
-- **Done in T4:** bookmarks (Saved view with sort and search within, nav count, snapshots outliving their feed), full search (top bar SearchBox with "/", `#/app/search` with URL state, highlights, filters, recent searches), three layouts (LayoutSwitcher, compact rows, ItemCard with source block), browser test 3 without settings. Reusable for T5: `LayoutSwitcher` (native radios as a segmented control: the pattern for every Settings fieldset), `prefs.layout` (Settings "Default layout" sets the same value), `PrefsProvider` + `parsePrefs`, `--color-mark-bg`, the `:where()` list reset. Open review nits: a shared hook for the three lists' reader-return and toggles, debounce the search count announcement, the skeleton importing ItemList styles.
-- **Later tickets:** T5 accessibility settings and ship (the last ticket).
-- **Open questions:** none blocking; spec section 15 holds the assumptions.
-- **Reader sanitizing:** DOMPurify (installed in T1) in `lib/sanitize.ts`; Assumption 6: the title opens the reader only when `hasFullContent`, otherwise the original.
-- **Refresh policy (Assumption 4):** refresh on dashboard open if older than 15 min, plus manual Refresh/Retry; no timed auto-refresh. Keep 200 items per feed (Assumption 5).
-- **Lint warnings carried from T1:** resolved in T2.1: `jsx-a11y/no-redundant-roles` and `prefer-tag-over-role` are off in `.oxlintrc.json`.
-- **T2 decisions and deviations** (for review/explain):
-  - A minimal `PrefsProvider` (sort, sidebarCollapsed, collapsedCategories) landed in T2.1; T4/T5 extend it. `collapsedCategories` instead of the spec's `expandedCategories`, so new categories start open.
-  - Sidebar link names are one `aria-label` built by `navLabel()` ("Frontend, 14 unread"; problem feeds add their health): names computed from hidden spans got a stray space.
-  - The list actions are `role="group"`, not `role="toolbar"` (that role promises arrow-key navigation). Read toggles change their name instead of using `aria-pressed`. "Mark all read in Frontend" starts with its visible words (WCAG 2.5.3) rather than the spec's "Mark all in Frontend as read".
-  - First visit keeps the skeleton until every feed of the list has answered once: streaming gave CLS 3.0, now 0.
-  - Web Lock per feed (`frontpage-feed:<id>`), re-reading the feed inside the lock, instead of one global refresh lock. `refreshAll`/`retryFeed` reach routes through the outlet context.
-  - `listViewed` now carries `{ ids, path, title }` (`lastList`), for prev/next and "Back to …"; scroll position + pages restored from a module-level map.
-  - Lint rules `jsx-a11y/no-redundant-roles` and `prefer-tag-over-role` turned off (`role="list"` is the Safari workaround; `<output>` is wrong for live regions).
-  - Search box, add-feed and settings links, Saved and Manage feeds links are not in the shell yet: they arrive with their routes (T3-T5).
-- **Live data notes (Dec 2026):** Figma Blog and Netlify Blog seed URLs now return 404 (shown as errors; fix in T3 with feed editing). The Pragmatic Engineer feed now ships 7-14k chars of article HTML, so its items open the reader (the `hasFullContent` rule follows the data; the spec assumed excerpt-only). Hugging Face sends 900+ items per fetch (pruned to 200).
-- **Review fixes (commit `09da133`, after `/feature review`):** Refresh and "Mark all read" use `aria-disabled` instead of `disabled`, because disabling the focused button sent keyboard focus to `<body>`. "Back to …" with nothing stored to restore (after a reload or a direct link) scrolls to the top and focuses the list `h1`. The announcer has one timer per live region, so a polite message can't cancel a pending assertive one. The reader's sanitize `useMemo` depends on `link`/`hasFullContent`, not the whole item.
-- **T3 decisions and deviations** (for review/explain):
-  - Two writers per feed: the user owns `customTitle`/`categoryId`, fetching owns the rest (`withUserFields`). Applied in the reducer and inside the save transactions, so a fetch that lands after an edit can't undo it, and one that lands after a remove can't bring the feed back. `feedUpdated` is now a patch `{ id, patch }`; `putFeed` became `patchFeed` / `saveFetchFailure`.
-  - Add feed: `normalizeFeedUrl` + `feedKey` (scheme, www, case and trailing slash don't make another feed), duplicate check before and after the fetch (redirects), `checkFeed` returns a Result, `db.addFeed` re-checks the unique url index inside its transaction. The form uses `noValidate` so our linked message replaces the browser tooltip. Extra wordings for kinds the spec doesn't word (timeout, network, blocked…).
-  - `useRouteFocus` steps aside for URL fragments (`#add`): the page focuses its own target (a parent's effects run after its children's).
-  - ConfirmDialog: `<form method="dialog">` + `returnValue`, Cancel focused first, one dialog per page (not per row: confirming removes the row). Destructive button text uses `--color-on-accent` (white fails AA on the dark theme's red).
-  - Focus after Save/move/remove/delete is restored by id or to the section h2 (moving a row to another group remounts it).
-  - Category actions read the latest state through a ref synced in a layout effect, and persist what `libraryReducer` returns. One justified `react/refs` disable.
-  - New category color = least used, starting after the newest's. Names validated case-insensitively; "Uncategorized" reserved.
-  - Restore sample feeds: `restoreSampleFeeds` (seed + reload); `useFeedRefresh` fetches feeds that appear never fetched, each id queued once (stacked runs would break the 4-at-a-time limit).
-  - The categories list is an `<ol>` (order is the content). Feed rows use CSS `subgrid` from md for table-like columns.
-  - No new unit tests: the 7 allowed are used; validate-url and category rules are covered by browser test 2 and the T3 checks.
-- **T3 review fix (commit `c41a4c7`):** a form kept the id of a category deleted while it was open (same page or another tab), and the feed saved with it belonged to no group, so it vanished from the sidebar and the feeds list. The forms now derive the selected category from the current list (`existingCategoryId`, missing = Uncategorized) and `editFeed` re-checks against the latest state. Remaining tiny window: a category deleted during the add-feed fetch.
-- **T4 decisions and deviations** (for review/explain):
-  - Bookmarks: `toggleBookmark` is optimistic with an exact inverse (un-saving restores the original `savedAt` and snapshot); `restoreBookmark` for Undo in Saved. Snapshots gain an optional `feedId` (backwards compatible) to tell a removed feed ("source removed") from an item pruned past 200. `savedEntries()` rebuilds missing items from the snapshot (`archived`: no read state, opens the original).
-  - Saved: search within with `useDeferredValue`, a `role="status"` count, sort "Date saved/Date published" in prefs (`savedSort`); removing a row moves focus to the next row (a ref read by an effect after the commit, not state: oxlint set-state-in-effect); Undo toast. `?q=` pre-fills it ("search Saved instead").
-  - Search: `indexOf` on accent-folded text instead of regex-escaped terms (same result, nothing to escape, `c++` safe); `highlightSegments` maps folded positions back to the original (Café, emoji). A `WeakMap` caches each item's folded text: ~27 ms cold / ~5 ms warm on 3,000 items. The URL is the state on the search page (`replace: true` while typing); recent searches recorded on submit, max 5. Results ranked (title matches first), so a flat list, not day groups; always Comfortable.
-  - SearchBox: "/" via one window listener + `useEffectEvent`; below md an icon that expands over the logo (CSS `:has()`), expanded on the search page; Escape clears, then closes.
-  - Layouts: `LayoutSwitcher` is native radios in a fieldset (label positioned so the hidden radio stays inside it). `ItemParts` holds the shared title link/toggles; `item-display.ts` the shared derivation. Compact 40px / 44px on `pointer: coarse`; cards fall back to a source block when there is no image or it fails. Skeletons per layout.
-  - Mobile Comfortable rows put the actions on their own bottom row (three 44px buttons left ~200px for titles at 375px); hover reveal only from md.
-  - Base reset changed to `:where(ul[role=list], ol[role=list])`: its (0,1,1) specificity was silently cancelling list padding (the card grid, and the sidebar list's own padding-bottom).
-  - Browser test 3 uses a new Smashing fixture (a "container" title); one unexplained parallel-run failure during T4.3 did not reproduce in 18 later runs.
-- **T4 review fix (commit `57d07c1`):** typing on the search page dropped characters ("container queries…" became "ess"): the field rendered the URL's q, and each router navigation lands a moment after the keystroke, so React reset the field to the old value in between. The field now owns its text; the URL flows back only while it isn't being edited (state adjusted during render). Browser test 3 now types " queries" key by key on the search page (fails on the old code with "containerrs").
+<!-- Additional context, constraints, or details from the spec -->
 
 ## History
 
@@ -125,3 +44,4 @@ Node.js 24 LTS. Run from `docs/advanced/frontpage-feed-reader/` unless noted.
 - 2026-12-15 frontpage feed reader T2 reading dashboard (React 19 · TypeScript · SCSS Modules, build step): app shell with a native <dialog> drawer (showModal: focus trap, inert page, Escape) synced from React state, useSyncExternalStore over matchMedia, adjusting state during render instead of an effect, route-change focus to the h1 plus polite/assertive live regions (one timer each), keyed remounts to reset paging per filter, IntersectionObserver infinite scroll with useEffectEvent and a state-held callback ref, waiting for every feed before first paint (CLS 3.0 → 0), optimistic actions with rollback and an Undo toast that pauses on hover/focus (WCAG 2.2.1), BroadcastChannel tab sync with debounced reloads, DOMPurify allow-list + DOM post-processing (URL resolution, tracking pixels, heading shift, scrollable code regions), scroll + focus restore with useLayoutEffect, capped exponential backoff timers and per-feed Web Locks across tabs, aria-label names over hidden spans, aria-disabled so busy buttons keep focus, Playwright with page.route mocks and a fixed clock
 - 2026-12-15 frontpage feed reader T3 feed & category management (React 19 · TypeScript · SCSS Modules, build step): URL normalizing into a comparable key and duplicate checks before/after the fetch plus a unique index re-checked inside the IndexedDB transaction, Result-returning checkFeed, two writers per record (user fields vs fetched fields merged in the reducer and the save transaction, so late fetches can't undo edits or resurrect removed feeds), optimistic edits with inverse-patch rollback, native <dialog> confirm with form method="dialog" + returnValue and Cancel focused first, focus restored by id after remounts, noValidate forms with linked errors (aria-describedby/aria-invalid), latest-state ref read by actions and the reducer reused to decide what to persist, least-used color assignment, derived (not stored) form selections against stale ids, CSS subgrid table-like rows, minmax(0, 1fr) for ellipsis in grid, Playwright add/edit/remove flow on a mocked proxy
 - 2026-12-15 frontpage feed reader T4 bookmarks, search and layouts (React 19 · TypeScript · SCSS Modules, build step): bookmark snapshots that outlive their items (optional feedId to tell removed feeds from pruned items), optimistic toggles whose inverse restores the original record, accent-folded text search with indexOf (no regex to escape) ranked title-first, highlight segments mapped from folded back to original positions, WeakMap cache keyed by immutable records (27 ms cold / 5 ms warm on 3,000 items), URL as the search page state with replace while typing, a field that owns its text so async router navigations never drop keystrokes, useDeferredValue for filtering as you type, "/" shortcut via one listener + useEffectEvent, native radios as a segmented control (:has(:checked), :has(:focus-visible)), shared item parts across three layouts, compact rows sized by pointer: coarse, cards with a 16:9 source-block fallback, per-layout skeletons, :where() for zero-specificity resets, focus moved by a ref read after commit, Playwright regression test that fails on the old code
+- 2026-12-15 frontpage feed reader T5 accessibility-first reading and ship, challenge complete (React 19 · TypeScript · SCSS Modules · Netlify Function, build step): one pure appearanceOf() mapping prefs to data-* attributes and --reader-* custom properties, a localStorage mirror applied by an inline head script so the theme never flashes, useLayoutEffect to apply before paint and a loaded flag so defaults never undo it, source-tagged prefs (only user changes persisted, no cross-tab write loops), prefers-color-scheme / prefers-contrast / prefers-reduced-motion as defaults with explicit overrides, native radios as segmented controls with announced changes, a font loaded by dynamic import only when chosen, accessibility statement and a keyboard/320px/200% zoom audit, Lighthouse A11y 100, a theme-aware preloaded responsive WebP hero with width/height (CLS 0, LCP ~1.5 s), a metric-matched fallback font, Playwright settings-survive-reload test, whole-project explanation with a page per ticket
