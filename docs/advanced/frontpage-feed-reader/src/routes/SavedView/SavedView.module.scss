@@ -1,0 +1,87 @@
+@use '@/styles/abstracts' as *;
+
+// Same column as the other lists
+.view {
+  max-width: var(--feed-max-width);
+  padding-bottom: var(--space-12);
+
+  // Cards widen the column at xl so three fit (rows keep the reading width)
+  &[data-layout='cards'] {
+    @include mq(xl) {
+      max-width: 80rem;
+    }
+  }
+}
+
+// Search within: under the toolbar, full width on mobile, capped from md
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: var(--space-3) var(--space-4) 0;
+
+  @include mq(md) {
+    max-width: 28rem;
+    padding-inline: var(--space-6);
+  }
+}
+
+.searchIcon {
+  position: absolute;
+  left: calc(var(--space-4) + var(--space-3));
+  color: var(--color-text-tertiary);
+  pointer-events: none;
+
+  @include mq(md) {
+    left: calc(var(--space-6) + var(--space-3));
+  }
+}
+
+.searchInput {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3) 0 calc(var(--space-3) + 16px + var(--space-2));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  font-size: var(--text-base); // 16px: iOS doesn't zoom into the field
+
+  &:focus {
+    background: var(--color-surface);
+  }
+
+  @include mq(lg) {
+    min-height: 2.25rem;
+    font-size: var(--text-sm);
+  }
+}
+
+.status {
+  padding: var(--space-2) var(--space-4) 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+
+  @include mq(md) {
+    padding-inline: var(--space-6);
+  }
+}
+
+.clearButton {
+  min-height: 2.75rem;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+
+  @include hover {
+    background: var(--color-bg-tertiary);
+  }
+
+  @include mq(lg) {
+    min-height: 2.25rem;
+  }
+}

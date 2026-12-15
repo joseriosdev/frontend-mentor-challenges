@@ -111,6 +111,8 @@ export interface Category {
 }
 
 export interface BookmarkSnapshot {
+  /** Missing on bookmarks saved before T4; tells a removed feed from a pruned item */
+  feedId?: string;
   title: string;
   link: string;
   feedTitle: string;
@@ -135,3 +137,9 @@ export type ListFilter =
   | { kind: 'feed'; id: string };
 
 export type SortOrder = 'newest' | 'oldest';
+
+/** Saved list order: date saved or date published (newest first either way) */
+export type SavedSort = 'saved' | 'published';
+
+/** How lists show items; one global choice, every list's toolbar can change it */
+export type Layout = 'comfortable' | 'compact' | 'cards';

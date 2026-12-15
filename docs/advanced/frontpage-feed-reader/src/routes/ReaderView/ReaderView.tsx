@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronLeft, ChevronRight, Circle, CircleCheck, ExternalLink, FileX } from 'lucide-react';
+import { ArrowLeft, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Circle, CircleCheck, ExternalLink, FileX } from 'lucide-react';
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { EmptyState } from '@/components/EmptyState/EmptyState.tsx';
@@ -11,6 +11,7 @@ import { formatFullDate } from '@/lib/format.ts';
 import { feedTitle, visibleItems, type LastList, type LibraryState } from '@/lib/library.ts';
 import { cleanArticleHtml } from '@/lib/sanitize.ts';
 import type { Item } from '@/lib/types.ts';
+import type { LibraryActions } from '@/state/library-context.ts';
 import styles from './ReaderView.module.scss';
 
 /** The list to walk: the one the item was opened from, else All Items (a direct link). */
@@ -47,17 +48,17 @@ export function ReaderView() {
     );
   }
   // Keyed: a new article (Next) starts with fresh content state
-  return <Article key={item.id} item={item} state={state} markRead={actions.markRead} markUnread={actions.markUnread} />;
+  return <Article key={item.id} item={item} state={state} actions={actions} />;
 }
 
 interface ArticleProps {
   item: Item;
   state: LibraryState;
-  markRead: (ids: string[]) => void;
-  markUnread: (ids: string[]) => void;
+  actions: LibraryActions;
 }
 
-function Article({ item, state, markRead, markUnread }: ArticleProps) {
+function Article({ item, state, actions }: ArticleProps) {
+  const { markRead, markUnread } = actions;
   const announce = useAnnounce();
   const feed = state.feeds[item.feedId];
   const source = feed ? feedTitle(feed) : 'Unknown source';
@@ -97,6 +98,11 @@ function Article({ item, state, markRead, markUnread }: ArticleProps) {
     announce(unread ? 'Marked as read' : 'Marked as unread');
   }
 
+  const saved = item.id in state.bookmarks;
+  function toggleSaved() {
+    announce(actions.toggleBookmark(item) ? 'Saved' : 'Removed from Saved');
+  }
+
   const backState: RestoreState = { restoreScroll: true };
 
   return (
@@ -125,6 +131,11 @@ function Article({ item, state, markRead, markUnread }: ArticleProps) {
             )}
           </p>
           <div className={styles.actions}>
+            {/* A true toggle: the name stays "Save", aria-pressed and the filled icon say it is */}
+            <button type="button" className={styles.action} aria-pressed={saved} onClick={toggleSaved}>
+              {saved ? <BookmarkCheck size={16} aria-hidden="true" /> : <Bookmark size={16} aria-hidden="true" />}
+              Save
+            </button>
             <button type="button" className={styles.action} onClick={toggleRead}>
               {unread ? <CircleCheck size={16} aria-hidden="true" /> : <Circle size={16} aria-hidden="true" />}
               {unread ? 'Mark as read' : 'Mark as unread'}

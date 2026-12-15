@@ -39,11 +39,23 @@
   border-radius: var(--radius-md);
   color: var(--color-text-primary);
   text-decoration: none;
+
+  // Mobile: the expanded search field takes the logo's place
+  .topBar:has([data-search-open='true']) & {
+    display: none;
+
+    @include mq(md) {
+      display: inline-flex;
+    }
+  }
 }
 
+// Fills the rest of the bar, content on the right; the search field can grow
 .actions {
   display: flex;
+  flex: 1;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-1);
-  margin-left: auto;
+  min-width: 0;
 }

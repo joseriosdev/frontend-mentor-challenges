@@ -94,6 +94,13 @@
     color: var(--color-text-primary);
   }
 
+  // Saved: accent border and text, not color alone (the icon is filled too)
+  &[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent-subtle);
+    color: var(--color-accent);
+  }
+
   @include mq(lg) {
     min-height: 2.25rem;
   }

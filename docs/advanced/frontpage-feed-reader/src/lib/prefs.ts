@@ -2,20 +2,39 @@
 // returns (old versions, hand-edited values, nothing) into valid Prefs.
 // T2 holds the dashboard's own choices; T4/T5 add layout, theme and reading.
 
-import type { SortOrder } from './types.ts';
+import type { Layout, SavedSort, SortOrder } from './types.ts';
 
 export interface Prefs {
+  /** Comfortable (the preview's), Compact or Cards */
+  layout: Layout;
   sort: SortOrder;
+  /** Saved: by when it was saved, or by its own date */
+  savedSort: SavedSort;
   /** Desktop only: the persistent sidebar is hidden */
   sidebarCollapsed: boolean;
   /** Category ids whose feed list is folded in the sidebar (new ones start open) */
   collapsedCategories: string[];
+  /** The last searches, newest first (at most MAX_RECENT_SEARCHES) */
+  recentSearches: string[];
+}
+
+export const MAX_RECENT_SEARCHES = 5;
+
+/** Puts a query on top of the recent list: a repeat moves up instead of appearing twice. */
+export function withRecentSearch(list: string[], query: string): string[] {
+  const q = query.trim();
+  if (!q) return list;
+  const rest = list.filter((s) => s.toLowerCase() !== q.toLowerCase());
+  return [q, ...rest].slice(0, MAX_RECENT_SEARCHES);
 }
 
 export const defaultPrefs: Prefs = {
+  layout: 'comfortable',
   sort: 'newest',
+  savedSort: 'saved',
   sidebarCollapsed: false,
   collapsedCategories: [],
+  recentSearches: [],
 };
 
 export interface PrefsState {
@@ -47,10 +66,15 @@ export function prefsReducer(state: PrefsState, action: PrefsAction): PrefsState
 export function parsePrefs(raw: unknown): Prefs {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   return {
+    layout: r.layout === 'compact' || r.layout === 'cards' ? r.layout : 'comfortable',
     sort: r.sort === 'oldest' ? 'oldest' : 'newest',
+    savedSort: r.savedSort === 'published' ? 'published' : 'saved',
     sidebarCollapsed: r.sidebarCollapsed === true,
     collapsedCategories: Array.isArray(r.collapsedCategories)
       ? r.collapsedCategories.filter((id): id is string => typeof id === 'string')
+      : [],
+    recentSearches: Array.isArray(r.recentSearches)
+      ? r.recentSearches.filter((q): q is string => typeof q === 'string' && q.trim() !== '').slice(0, MAX_RECENT_SEARCHES)
       : [],
   };
 }

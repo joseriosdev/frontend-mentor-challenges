@@ -21,6 +21,8 @@ const FIXTURES: Record<string, string> = {
   'https://web.dev/feed.xml': fixture('atom.xml'),
   'https://blog.cloudflare.com/rss/': fixture('cloudflare.xml'),
   [NEW_FEED_URL]: fixture('example-org.xml'),
+  // Browser test 3 searches "container": a title match to mark
+  'https://www.smashingmagazine.com/feed/': fixture('smashing.xml'),
 };
 
 /** A one-item RSS feed for every other seeded URL, dated this morning. */

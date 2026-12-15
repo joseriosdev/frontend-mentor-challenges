@@ -141,3 +141,53 @@ test('manage feeds: add (errors, then success), edit and remove a feed', async (
   await expect(main.getByRole('article').first()).toBeVisible();
   await expect(main.getByRole('article', { name: /Designing calm interfaces|Forms that forgive/ })).toHaveCount(0);
 });
+
+// Test 3 without its settings part (theme and text size arrive in T5)
+test('search, bookmark and layout persist', async ({ page }) => {
+  await page.goto('./#/app');
+  const nav = page.getByRole('navigation', { name: 'Feeds' });
+  const main = page.getByRole('main');
+  await expect(main.getByRole('article').first()).toBeVisible();
+
+  // In All Items, choose the Cards layout
+  const layout = main.getByRole('group', { name: 'Layout' });
+  await layout.getByTitle('Cards').click();
+  await expect(layout.getByRole('radio', { name: 'Cards' })).toBeChecked();
+
+  // Type "container" in the search box and press Enter
+  const search = page.getByRole('searchbox', { name: 'Search articles' });
+  await search.fill('container');
+  await search.press('Enter');
+  await expect(main.getByRole('heading', { level: 1, name: 'Search' })).toBeFocused();
+  await expect(main.getByRole('status')).toHaveText(/^\d+ results? for "container"$/);
+
+  // Refine on the search page, key by key: the URL follows the field, and no
+  // keystroke is lost while it does (fill() would set it in one go)
+  await search.press('End');
+  await search.pressSequentially(' queries');
+  await expect(search).toHaveValue('container queries');
+  await expect(page).toHaveURL(/q=container(%20|\+)queries/);
+  await expect(main.getByRole('status')).toHaveText(/^\d+ results? for "container queries"$/);
+  const first = main.getByRole('article').first();
+  await expect(first).toHaveAccessibleName(/Container queries in practice/);
+  await expect(first.locator('h3 mark')).toHaveText(['Container', 'queries']);
+
+  // Save the first result: the nav count and Saved follow
+  await first.getByRole('button', { name: 'Save' }).click();
+  await expect(first.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(nav.getByRole('link', { name: 'Saved, 1 article' })).toBeVisible();
+  await nav.getByRole('link', { name: /^Saved/ }).click();
+  await expect(main.getByRole('heading', { level: 1, name: 'Saved' })).toBeFocused();
+  await expect(main.getByRole('article')).toHaveCount(1);
+  await expect(main.getByRole('article')).toHaveAccessibleName(/Container queries in practice/);
+
+  // Reload: Saved still has the item, and lists still render as a card grid
+  await page.reload();
+  await expect(main.getByRole('article')).toHaveCount(1);
+  await expect(nav.getByRole('link', { name: 'Saved, 1 article' })).toBeVisible();
+  await nav.getByRole('link', { name: /^All Items/ }).click();
+  await expect(main.getByRole('group', { name: 'Layout' }).getByRole('radio', { name: 'Cards' })).toBeChecked();
+  const grid = main.getByRole('list').first();
+  await expect(grid).toHaveCSS('display', 'grid');
+  await expect(grid.getByRole('article').first()).toBeVisible();
+});

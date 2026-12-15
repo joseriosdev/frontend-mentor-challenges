@@ -1,0 +1,1 @@
+import{H as e,V as t}from"./index-BmlwlLD3.js";var n=(0,e(t(),1).createContext)(null);export{n as t};

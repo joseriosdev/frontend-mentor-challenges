@@ -4,6 +4,13 @@
 .view {
   max-width: var(--feed-max-width);
   padding-bottom: var(--space-12);
+
+  // Cards widen the column at xl so three fit (rows keep the reading width)
+  &[data-layout='cards'] {
+    @include mq(xl) {
+      max-width: 80rem;
+    }
+  }
 }
 
 .toolButton {

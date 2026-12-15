@@ -1,0 +1,173 @@
+@use '@/styles/abstracts' as *;
+
+// Flex column; `order` puts the media first visually while the h3 stays
+// first in the DOM
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  transition:
+    box-shadow var(--duration-fast),
+    border-color var(--duration-fast);
+
+  @include hover {
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+// 16:9 reserved before the image arrives: no layout shift
+.media {
+  order: -2;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--color-bg-tertiary);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.sourceBlock {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-4);
+  color: #fff; // the source colors are picked for white text (≥ 4.5:1)
+  text-align: center;
+}
+
+.letter {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 0.18);
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+}
+
+.sourceName {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  order: -1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4) 0;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+
+  time {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
+.source {
+  min-width: 3ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.removed {
+  font-style: italic;
+}
+
+.title {
+  display: -webkit-box;
+  margin-top: var(--space-1);
+  padding-inline: var(--space-4);
+  overflow: hidden;
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  line-height: var(--leading-snug);
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+
+  .card[data-read='true'] & {
+    font-weight: var(--font-regular);
+  }
+}
+
+.titleLink {
+  color: var(--color-text-primary);
+  text-decoration: none;
+
+  .card[data-read='true'] & {
+    color: var(--color-text-secondary);
+  }
+
+  @include hover {
+    color: var(--color-text-primary);
+    text-decoration: underline;
+  }
+}
+
+.excerpt {
+  display: -webkit-box;
+  margin-top: var(--space-2);
+  padding-inline: var(--space-4);
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-loose);
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+// Pinned to the card's bottom, so cards in a row line up
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+}
+
+.action {
+  @include tap-target;
+
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+
+  @include hover {
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--color-accent);
+  }
+}

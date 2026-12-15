@@ -1,12 +1,14 @@
-import { Circle, CircleCheck, ExternalLink } from 'lucide-react';
-import { Link } from 'react-router';
 import { CategoryTag } from '@/components/CategoryTag/CategoryTag.tsx';
 import { FeedIcon } from '@/components/FeedIcon/FeedIcon.tsx';
+import { Highlight } from '@/components/Highlight/Highlight.tsx';
+import { ItemTitleLink, OpenOriginal, ReadToggle, SaveToggle } from '@/components/ItemParts/ItemParts.tsx';
 import { UnreadDot } from '@/components/UnreadDot/UnreadDot.tsx';
 import { formatFullDate, formatRelativeTime } from '@/lib/format.ts';
-import { feedTitle } from '@/lib/library.ts';
+import { itemDisplay, type SavedInfo } from '@/components/ItemParts/item-display.ts';
 import type { Category, Feed, Item } from '@/lib/types.ts';
 import styles from './ItemRow.module.scss';
+
+export type { SavedInfo };
 
 export interface ItemRowProps {
   item: Item;
@@ -14,81 +16,95 @@ export interface ItemRowProps {
   /** Shown as a tag in mixed lists (All Items); omitted when filtered by category */
   category?: Category;
   unread: boolean;
+  saved: boolean;
+  /** Rows of the Saved list: when it was saved, and whether only its snapshot is left */
+  savedInfo?: SavedInfo;
+  /** Search results: these terms are marked in the title and excerpt */
+  highlight?: string[];
   now: number;
   /** The item was opened (title or "Open original"): it becomes read */
   onOpen: (item: Item) => void;
   onToggleRead: (item: Item, unread: boolean) => void;
+  onToggleSaved: (item: Item) => void;
 }
 
 /**
- * One item in the Comfortable layout (the preview's). An <article> labelled by
- * its title. In the DOM the h3 comes first, so heading navigation lands on the
- * title; CSS grid areas put the meta line visually above it.
+ * One item as a list row: Comfortable (the preview's, with excerpt and tag)
+ * or Compact (one line). An <article> labelled by its title. In the DOM the
+ * h3 comes first, so heading navigation lands on the title; CSS grid areas
+ * put the meta line visually above it.
  */
-export function ItemRow({ item, feed, category, unread, now, onOpen, onToggleRead }: ItemRowProps) {
-  const titleId = `item-title-${item.id}`;
-  const source = feed ? feedTitle(feed) : 'Unknown source';
+export function ItemRow(props: ItemRowProps & { variant?: 'comfortable' | 'compact' }) {
+  const { item, feed, category, saved, savedInfo, highlight, now, onOpen, onToggleRead, onToggleSaved, variant = 'comfortable' } = props;
+  const { archived, unread, titleId, source } = itemDisplay(props);
+  const removed = savedInfo?.sourceRemoved && <span className={styles.removed}> (source removed)</span>;
+  const published = (
+    <time dateTime={item.sortDate} title={item.publishedAt ? formatFullDate(item.sortDate) : 'Date unknown'}>
+      {formatRelativeTime(item.sortDate, now)}
+    </time>
+  );
+
+  // Compact: dot · icon · title · source (from md) · time · Save (from md)
+  if (variant === 'compact') {
+    return (
+      <article className={styles.compact} aria-labelledby={titleId} data-read={!unread}>
+        <h3 id={titleId} className={styles.compactTitle}>
+          <ItemTitleLink item={item} unread={unread} highlight={highlight} className={styles.titleLink} onOpen={onOpen} />
+        </h3>
+        <span className={styles.dot}>
+          <UnreadDot unread={unread} />
+        </span>
+        <span className={styles.compactIcon}>
+          <FeedIcon title={source} iconUrl={feed?.iconUrl} size={0.875} />
+        </span>
+        <span className={styles.compactSource}>
+          {source}
+          {removed}
+        </span>
+        <span className={styles.compactTime}>{published}</span>
+        <div className={styles.compactActions}>
+          <SaveToggle item={item} saved={saved} className={styles.action} size={16} onToggle={onToggleSaved} />
+        </div>
+      </article>
+    );
+  }
 
   return (
     <article className={styles.row} aria-labelledby={titleId} data-read={!unread}>
       <h3 id={titleId} className={styles.title}>
-        {/* Full articles open in the reader; summaries open the original site */}
-        {item.hasFullContent ? (
-          <Link to={`/app/read/${encodeURIComponent(item.id)}`} className={styles.titleLink} onClick={() => onOpen(item)}>
-            {unread && <span className="visually-hidden">Unread, </span>}
-            {item.title || 'Untitled'}
-          </Link>
-        ) : (
-          <a
-            href={item.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.titleLink}
-            onClick={() => onOpen(item)}
-          >
-            {unread && <span className="visually-hidden">Unread, </span>}
-            {item.title || 'Untitled'}
-            <span className="visually-hidden"> (opens in new tab)</span>
-          </a>
-        )}
+        <ItemTitleLink item={item} unread={unread} highlight={highlight} className={styles.titleLink} onOpen={onOpen} />
       </h3>
       <p className={styles.meta}>
         <FeedIcon title={source} iconUrl={feed?.iconUrl} size={0.875} />
-        <span className={styles.source}>{source}</span>
+        <span className={styles.source}>
+          {source}
+          {removed}
+        </span>
         <span aria-hidden="true">·</span>
-        <time dateTime={item.sortDate} title={item.publishedAt ? formatFullDate(item.sortDate) : 'Date unknown'}>
-          {formatRelativeTime(item.sortDate, now)}
-        </time>
+        {published}
+        {savedInfo && (
+          <>
+            <span aria-hidden="true">·</span>
+            <time dateTime={savedInfo.savedAt} title={formatFullDate(savedInfo.savedAt)}>
+              Saved {formatRelativeTime(savedInfo.savedAt, now)}
+            </time>
+          </>
+        )}
       </p>
-      {item.excerpt && <p className={styles.excerpt}>{item.excerpt}</p>}
+      {item.excerpt && (
+        <p className={styles.excerpt}>
+          <Highlight text={item.excerpt} terms={highlight} />
+        </p>
+      )}
       {category && (
         <p className={styles.tag}>
           <CategoryTag category={category} />
         </p>
       )}
       <div className={styles.actions}>
-        {/* The name says what the button does next; it changes with the state,
-            so no aria-pressed (a pressed state plus a changing name confuses) */}
-        <button
-          type="button"
-          className={styles.action}
-          aria-label={unread ? 'Mark as read' : 'Mark as unread'}
-          title={unread ? 'Mark as read' : 'Mark as unread'}
-          onClick={() => onToggleRead(item, unread)}
-        >
-          {unread ? <CircleCheck size={18} aria-hidden="true" /> : <Circle size={18} aria-hidden="true" />}
-        </button>
-        <a
-          href={item.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.action}
-          aria-label="Open original (opens in new tab)"
-          title="Open original"
-          onClick={() => onOpen(item)}
-        >
-          <ExternalLink size={18} aria-hidden="true" />
-        </a>
+        {!archived && <ReadToggle item={item} unread={unread} className={styles.action} onToggle={onToggleRead} />}
+        <SaveToggle item={item} saved={saved} className={styles.action} onToggle={onToggleSaved} />
+        <OpenOriginal item={item} className={styles.action} onOpen={onOpen} />
       </div>
       <span className={styles.dot}>
         <UnreadDot unread={unread} />
