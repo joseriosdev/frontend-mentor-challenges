@@ -12,6 +12,18 @@ export interface Prefs {
   sidebarCollapsed: boolean;
   /** Category ids whose feed list is folded in the sidebar (new ones start open) */
   collapsedCategories: string[];
+  /** The last searches, newest first (at most MAX_RECENT_SEARCHES) */
+  recentSearches: string[];
+}
+
+export const MAX_RECENT_SEARCHES = 5;
+
+/** Puts a query on top of the recent list: a repeat moves up instead of appearing twice. */
+export function withRecentSearch(list: string[], query: string): string[] {
+  const q = query.trim();
+  if (!q) return list;
+  const rest = list.filter((s) => s.toLowerCase() !== q.toLowerCase());
+  return [q, ...rest].slice(0, MAX_RECENT_SEARCHES);
 }
 
 export const defaultPrefs: Prefs = {
@@ -19,6 +31,7 @@ export const defaultPrefs: Prefs = {
   savedSort: 'saved',
   sidebarCollapsed: false,
   collapsedCategories: [],
+  recentSearches: [],
 };
 
 export interface PrefsState {
@@ -55,6 +68,9 @@ export function parsePrefs(raw: unknown): Prefs {
     sidebarCollapsed: r.sidebarCollapsed === true,
     collapsedCategories: Array.isArray(r.collapsedCategories)
       ? r.collapsedCategories.filter((id): id is string => typeof id === 'string')
+      : [],
+    recentSearches: Array.isArray(r.recentSearches)
+      ? r.recentSearches.filter((q): q is string => typeof q === 'string' && q.trim() !== '').slice(0, MAX_RECENT_SEARCHES)
       : [],
   };
 }

@@ -1,6 +1,6 @@
 import { Bookmark as BookmarkIcon, Search, SearchX } from 'lucide-react';
 import { useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useLocation } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import { EmptyState } from '@/components/EmptyState/EmptyState.tsx';
 import { ItemList } from '@/components/ItemList/ItemList.tsx';
 import type { SavedInfo } from '@/components/ItemRow/ItemRow.tsx';
@@ -43,7 +43,9 @@ export function SavedView() {
 
   // The input updates at once; the filtering uses the deferred copy, so a
   // long list never makes typing lag
-  const [query, setQuery] = useState('');
+  // "Search Saved instead" (from a search with no results) passes its query
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState(() => searchParams.get('q') ?? '');
   const deferredQuery = useDeferredValue(query);
   const terms = useMemo(() => searchTerms(deferredQuery), [deferredQuery]);
 

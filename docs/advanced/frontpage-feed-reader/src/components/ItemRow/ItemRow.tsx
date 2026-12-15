@@ -2,6 +2,7 @@ import { Bookmark, BookmarkCheck, Circle, CircleCheck, ExternalLink } from 'luci
 import { Link } from 'react-router';
 import { CategoryTag } from '@/components/CategoryTag/CategoryTag.tsx';
 import { FeedIcon } from '@/components/FeedIcon/FeedIcon.tsx';
+import { Highlight } from '@/components/Highlight/Highlight.tsx';
 import { UnreadDot } from '@/components/UnreadDot/UnreadDot.tsx';
 import { formatFullDate, formatRelativeTime } from '@/lib/format.ts';
 import { feedTitle } from '@/lib/library.ts';
@@ -17,6 +18,8 @@ export interface ItemRowProps {
   saved: boolean;
   /** Rows of the Saved list: when it was saved, and whether only its snapshot is left */
   savedInfo?: SavedInfo;
+  /** Search results: these terms are marked in the title and excerpt */
+  highlight?: string[];
   now: number;
   /** The item was opened (title or "Open original"): it becomes read */
   onOpen: (item: Item) => void;
@@ -39,7 +42,8 @@ export interface SavedInfo {
  * title; CSS grid areas put the meta line visually above it.
  */
 export function ItemRow(props: ItemRowProps) {
-  const { item, feed, category, saved, savedInfo, now, onOpen, onToggleRead, onToggleSaved } = props;
+  const { item, feed, category, saved, savedInfo, highlight, now, onOpen, onToggleRead, onToggleSaved } = props;
+  const title = <Highlight text={item.title || 'Untitled'} terms={highlight} />;
   const archived = savedInfo?.archived ?? false;
   const unread = props.unread && !archived;
   const titleId = `item-title-${item.id}`;
@@ -52,7 +56,7 @@ export function ItemRow(props: ItemRowProps) {
         {item.hasFullContent ? (
           <Link to={`/app/read/${encodeURIComponent(item.id)}`} className={styles.titleLink} onClick={() => onOpen(item)}>
             {unread && <span className="visually-hidden">Unread, </span>}
-            {item.title || 'Untitled'}
+            {title}
           </Link>
         ) : (
           <a
@@ -63,7 +67,7 @@ export function ItemRow(props: ItemRowProps) {
             onClick={() => onOpen(item)}
           >
             {unread && <span className="visually-hidden">Unread, </span>}
-            {item.title || 'Untitled'}
+            {title}
             <span className="visually-hidden"> (opens in new tab)</span>
           </a>
         )}
@@ -87,7 +91,11 @@ export function ItemRow(props: ItemRowProps) {
           </>
         )}
       </p>
-      {item.excerpt && <p className={styles.excerpt}>{item.excerpt}</p>}
+      {item.excerpt && (
+        <p className={styles.excerpt}>
+          <Highlight text={item.excerpt} terms={highlight} />
+        </p>
+      )}
       {category && (
         <p className={styles.tag}>
           <CategoryTag category={category} />

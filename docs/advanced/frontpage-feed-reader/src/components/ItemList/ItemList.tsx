@@ -12,6 +12,8 @@ interface ItemListProps {
   bookmarks: Record<string, Bookmark>;
   /** Saved list only: per item id, when it was saved and what is left of it */
   savedInfo?: Record<string, SavedInfo>;
+  /** Search results: terms to mark */
+  highlight?: string[];
   /** Mixed lists show each item's category tag */
   showCategory: boolean;
   now: number;
@@ -22,7 +24,7 @@ interface ItemListProps {
 
 /** Day groups, each a <section> labelled by its h2, holding a list of items. */
 export function ItemList(props: ItemListProps) {
-  const { groups, feeds, categories, readIds, bookmarks, savedInfo, showCategory, now, onOpen, onToggleRead, onToggleSaved } = props;
+  const { groups, feeds, categories, readIds, bookmarks, savedInfo, highlight, showCategory, now, onOpen, onToggleRead, onToggleSaved } = props;
   const categoryById = new Map(categories.map((c) => [c.id, c]));
 
   function renderItems(items: Item[]) {
@@ -40,6 +42,7 @@ export function ItemList(props: ItemListProps) {
                 unread={!readIds.has(item.id)}
                 saved={item.id in bookmarks}
                 savedInfo={savedInfo?.[item.id]}
+                highlight={highlight}
                 now={now}
                 onOpen={onOpen}
                 onToggleRead={onToggleRead}

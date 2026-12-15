@@ -1,0 +1,5 @@
+.mark {
+  border-radius: 0.125rem;
+  background: var(--color-mark-bg);
+  color: inherit; // the row's own text color keeps its contrast
+}

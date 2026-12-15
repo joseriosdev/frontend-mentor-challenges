@@ -1,0 +1,117 @@
+@use '@/styles/abstracts' as *;
+
+// Mobile first: an icon button; expanded, the field fills the bar (the logo
+// hides, see TopBar). From md the field is always shown, up to 20rem.
+.searchBox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+
+  &[data-search-open='true'] {
+    flex: 1;
+  }
+
+  // Both states: the open rule above is more specific than a plain .searchBox
+  @include mq(md) {
+    &,
+    &[data-search-open='true'] {
+      flex: 0 1 20rem;
+    }
+  }
+}
+
+.toggle,
+.close {
+  @include tap-target;
+
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+
+  @include hover {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-primary);
+  }
+
+  @include mq(md) {
+    display: none;
+  }
+}
+
+.toggle {
+  .searchBox[data-search-open='true'] & {
+    display: none;
+  }
+}
+
+.form {
+  position: relative;
+  display: none;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+
+  .searchBox[data-search-open='true'] & {
+    display: flex;
+  }
+
+  @include mq(md) {
+    display: flex;
+  }
+}
+
+.icon {
+  position: absolute;
+  left: var(--space-3);
+  color: var(--color-text-tertiary);
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 var(--space-8) 0 calc(var(--space-3) + 16px + var(--space-2));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  font-size: var(--text-base); // 16px: iOS doesn't zoom into the field
+
+  &:focus {
+    background: var(--color-surface);
+  }
+
+  @include mq(lg) {
+    min-height: 2.25rem;
+    font-size: var(--text-sm);
+  }
+}
+
+// The "/" hint, from md, while the field is idle and empty
+.hint {
+  position: absolute;
+  right: var(--space-2);
+  display: none;
+  padding: 0 0.375rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  pointer-events: none;
+
+  @include mq(md) {
+    display: block;
+
+    .input:focus + &,
+    .input:not(:placeholder-shown) + & {
+      display: none;
+    }
+  }
+}
