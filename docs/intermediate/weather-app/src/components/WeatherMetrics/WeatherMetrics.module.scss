@@ -1,0 +1,31 @@
+@use '@/styles/abstracts' as *;
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+
+  @include mq(md) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+.card {
+  @include card;
+
+  display: grid;
+  gap: 1.5rem;
+  padding: clamp(0.75rem, 5.5vw, 1.25rem); // 1.25rem from ~365px; tighter at 320px so "Precipitation" fits
+}
+
+.label {
+  color: var(--neutral-200);
+}
+
+.value {
+  font-size: 2rem;
+  font-weight: 300;
+  line-height: 1;
+  overflow-wrap: anywhere; // "14 km/h" must not overflow a 320px screen
+}

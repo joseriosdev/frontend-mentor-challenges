@@ -1,0 +1,82 @@
+@use '@/styles/abstracts' as *;
+
+// Page container: 76rem content (1216px at the 1440px design), centered.
+.page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 76rem;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding-inline: 1rem;
+
+  @include mq(md) {
+    padding-inline: 1.5rem;
+  }
+
+  @include mq(lg) {
+    padding-inline: 2rem;
+  }
+}
+
+.main {
+  flex: 1;
+}
+
+.headline {
+  max-width: 12ch; // wraps like the mobile design: "How’s the / sky looking / today?"
+  margin: 3rem auto;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 14vw, 3.25rem); // 52px from 375px; smaller only on narrower screens
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+
+  @include mq(md) {
+    max-width: none;
+    margin-block: 4rem;
+  }
+}
+
+// Results: one column on mobile and tablet; from lg the hourly panel sits on the right,
+// stretched to the left column's height (grid items stretch by default).
+.results {
+  display: grid;
+  // minmax(0, 1fr), not the implicit auto track: an auto column grows to its content's
+  // min-content width (a long label), which ate the right padding at 320px.
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  margin-top: 2rem;
+
+  @include mq(md) {
+    margin-top: 3rem;
+  }
+
+  @include mq(lg) {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+  }
+}
+
+// Left column: today card, metrics, daily forecast
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); // same min-content trap as .results
+  align-content: start;
+  gap: 1.25rem;
+
+  @include mq(md) {
+    gap: 2rem;
+  }
+}
+
+.footer {
+  padding-block: 3rem 1.5rem;
+  color: var(--neutral-300);
+  font-size: 0.875rem;
+  text-align: center;
+
+  a {
+    border-radius: 2px;
+  }
+}

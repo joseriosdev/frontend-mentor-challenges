@@ -143,6 +143,13 @@
         "level": "intermediate",
         "projects": [
             {
+                "url": "./intermediate/weather-app/dist/",
+                "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/go73d9rjvzc8fsw13hy8.jpg",
+                "name": "Weather App",
+                "title": "REACT - TS - SASS",
+                "subtitle": ""
+            },
+            {
                 "url": "./intermediate/url-shortening-api/dist/",
                 "explanation": "./explanations/IN_url-shortening-api.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/erg4fyzl3bu0r4kwcvvq.jpg",
