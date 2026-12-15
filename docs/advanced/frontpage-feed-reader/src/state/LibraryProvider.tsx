@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useReducer, type Dispatch, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, type Dispatch, type ReactNode } from 'react';
 import sampleFeeds from '@/data/sample-feeds.json';
 import { useAnnounce } from '@/hooks/useAnnounce.ts';
 import * as db from '@/lib/db.ts';
-import { initialLibrary, libraryReducer, type LibraryAction } from '@/lib/library.ts';
+import { initialLibrary, libraryReducer, nextColorIndex, type LibraryAction, type LibraryState } from '@/lib/library.ts';
 import { subscribeToChanges, type StoreName } from '@/lib/sync.ts';
 import type { Announce } from './announcer-context.ts';
 import { LibraryContext, type LibraryActions } from './library-context.ts';
@@ -37,7 +37,11 @@ function loadOnce(): Promise<db.LibrarySnapshot> {
  * isn't saved. The undo is the inverse action, or, when that would be costly
  * to build (a removed feed and its 200 items), a reload of what is stored.
  */
-function createActions(dispatch: Dispatch<LibraryAction>, announce: Announce): LibraryActions {
+function createActions(
+  dispatch: Dispatch<LibraryAction>,
+  announce: Announce,
+  getState: () => LibraryState,
+): LibraryActions {
   function reloadFromStorage() {
     db.loadLibrary()
       .then((snapshot) => dispatch({ type: 'libraryLoaded', ...snapshot }))
@@ -69,6 +73,46 @@ function createActions(dispatch: Dispatch<LibraryAction>, announce: Announce): L
     removeFeed(id) {
       dispatch({ type: 'feedRemoved', id });
       persist(db.deleteFeed(id), reloadFromStorage);
+    },
+
+    // Categories. What to save is what the reducer makes of the action: the
+    // same function decides the next state for the screen and for storage.
+    addCategory(name) {
+      const { categories } = getState();
+      const category = { id: crypto.randomUUID(), name: name.trim(), order: categories.length, colorIndex: nextColorIndex(categories) };
+      dispatch({ type: 'categoryAdded', category });
+      persist(db.putCategories([category]), reloadFromStorage);
+      return category;
+    },
+    renameCategory(id, name) {
+      const before = getState().categories.find((c) => c.id === id);
+      if (!before) return;
+      const action: LibraryAction = { type: 'categoryRenamed', id, name: name.trim() };
+      const renamed = libraryReducer(getState(), action).categories.filter((c) => c.id === id);
+      dispatch(action);
+      persist(db.putCategories(renamed), { type: 'categoryRenamed', id, name: before.name });
+    },
+    moveCategory(id, direction) {
+      const action: LibraryAction = { type: 'categoryMoved', id, direction };
+      const next = libraryReducer(getState(), action);
+      if (next === getState()) return; // already first/last
+      dispatch(action);
+      const undo: LibraryAction = { type: 'categoryMoved', id, direction: direction === 'up' ? 'down' : 'up' };
+      persist(db.putCategories(next.categories), undo);
+    },
+    deleteCategory(id, moveFeedsTo) {
+      const action: LibraryAction = { type: 'categoryDeleted', id, moveFeedsTo };
+      const remaining = libraryReducer(getState(), action).categories; // renumbered
+      dispatch(action);
+      persist(db.deleteCategory(id, moveFeedsTo, remaining), reloadFromStorage);
+    },
+
+    // Not optimistic: it creates records we don't have yet. The new feeds
+    // arrive unfetched, and useFeedRefresh fetches feeds that were never fetched.
+    async restoreSampleFeeds() {
+      const added = await db.seedLibrary(sampleFeeds as db.SampleFeeds, new Date().toISOString());
+      dispatch({ type: 'libraryLoaded', ...(await db.loadLibrary()) });
+      return added;
     },
   };
 }
@@ -106,7 +150,20 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const actions = useMemo(() => createActions(dispatch, announce), [announce]);
+  // The latest state for the actions (they run in event handlers, after
+  // render). Synced after commit: writing a ref during render is unsafe, as
+  // a render React throws away would leave a wrong value behind.
+  const stateRef = useRef(state);
+  useLayoutEffect(() => {
+    stateRef.current = state;
+  });
+  const getState = useCallback(() => stateRef.current, []);
+  // createActions only stores getState; the actions call it from event
+  // handlers, never while rendering. (Saving categories from an effect on
+  // state.categories instead would also fire on reloads from other tabs, and
+  // each write would make the other tab reload: a loop between tabs.)
+  // oxlint-disable-next-line react/refs -- getState is read in handlers only
+  const actions = useMemo(() => createActions(dispatch, announce, getState), [announce, getState]);
   const value = useMemo(() => ({ state, dispatch, actions }), [state, actions]);
   return <LibraryContext value={value}>{children}</LibraryContext>;
 }

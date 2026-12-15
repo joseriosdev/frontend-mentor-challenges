@@ -1,9 +1,11 @@
 @use '@/styles/abstracts' as *;
 
-// Centered by the browser (margin: auto on a modal dialog). Fades in with
+// A modal dialog is centered by the browser's own `margin: auto`; our reset
+// (* { margin: 0 }) removes it, so it is set back here. Fades in with
 // @starting-style; display/overlay are allow-discrete so the fade-out plays.
 .dialog {
   width: min(100% - 2 * var(--space-4), 28rem);
+  margin: auto;
   padding: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);

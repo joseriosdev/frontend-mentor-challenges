@@ -1,0 +1,207 @@
+@use '@/styles/abstracts' as *;
+
+.manager {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+// Mobile: name, then the actions. From md: one line, actions at the end.
+.item {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--color-border-subtle);
+
+  @include mq(md) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+  }
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-weight: var(--font-medium);
+  overflow-wrap: anywhere;
+}
+
+.dot {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--radius-full);
+  background: var(--dot);
+}
+
+.count {
+  flex: none;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-regular);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.action,
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+
+  @include hover {
+    background: var(--color-bg-tertiary);
+  }
+
+  // At the top/bottom: still focusable (aria-disabled), visibly unavailable
+  &[aria-disabled='true'] {
+    background: var(--color-bg-primary);
+    color: var(--color-text-tertiary);
+    cursor: not-allowed;
+  }
+
+  @include mq(lg) {
+    min-width: 2rem;
+    min-height: 2rem;
+  }
+}
+
+// "Move up/down": arrows only on small screens (the name stays in the
+// hidden text), words from md
+.actionText {
+  @include visually-hidden;
+
+  @include mq(md) {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+}
+
+.danger {
+  color: var(--color-error);
+
+  @include hover {
+    color: var(--color-error);
+  }
+}
+
+.primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--font-semibold);
+
+  @include hover {
+    background: var(--color-accent-hover);
+  }
+}
+
+.rename,
+.add {
+  display: grid;
+  gap: var(--space-3);
+
+  @include mq(md) {
+    grid-template-columns: minmax(0, 20rem) auto;
+    align-items: start;
+    justify-content: start; // or the auto column absorbs the free space
+  }
+}
+
+.rename {
+  @include mq(md) {
+    grid-column: 1 / -1;
+  }
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+}
+
+.input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-size: var(--text-base);
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+
+  @include mq(lg) {
+    min-height: 2.5rem;
+    font-size: var(--text-sm);
+  }
+}
+
+.error {
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+
+  &::before {
+    content: '⚠ ';
+  }
+}
+
+// Form buttons match the inputs' height (2.5rem from lg), not the row actions'
+.formButtons > button,
+.add > .primary {
+  @include mq(lg) {
+    min-height: 2.5rem;
+  }
+}
+
+.formButtons,
+.add > .primary {
+  @include mq(md) {
+    // Lines up with the input, below its label
+    margin-top: calc(var(--text-sm) * var(--leading-normal) + var(--space-1));
+  }
+}
+
+.formButtons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.empty {
+  color: var(--color-text-secondary);
+}

@@ -2,6 +2,7 @@ import { RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useOutletContext } from 'react-router';
 import { AddFeedForm } from '@/components/AddFeedForm/AddFeedForm.tsx';
+import { CategoryManager } from '@/components/CategoryManager/CategoryManager.tsx';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog.tsx';
 import { FeedRow } from '@/components/FeedRow/FeedRow.tsx';
 import { useAnnounce } from '@/hooks/useAnnounce.ts';
@@ -60,6 +61,7 @@ export function ManageFeedsView() {
   const now = useNow();
   const urlInput = useRef<HTMLInputElement>(null);
   const feedsHeading = useRef<HTMLHeadingElement>(null);
+  const categoriesHeading = useRef<HTMLHeadingElement>(null);
   // The feed stays after closing, so the dialog keeps its text while it fades out
   const [removing, setRemoving] = useState<Feed | null>(null);
   const [removeOpen, setRemoveOpen] = useState(false);
@@ -178,6 +180,13 @@ export function ManageFeedsView() {
             </ul>
           </div>
         ))}
+      </section>
+
+      <section className={styles.section} aria-labelledby="categories-heading">
+        <h2 id="categories-heading" ref={categoriesHeading} tabIndex={-1} className={styles.heading}>
+          Categories
+        </h2>
+        <CategoryManager headingRef={categoriesHeading} />
       </section>
 
       <ConfirmDialog

@@ -10,7 +10,7 @@
 //   re-read from IndexedDB inside the lock, so two tabs never fetch the same
 //   feed and a tab skips a feed another tab has just refreshed.
 
-import { useCallback, useEffect, useEffectEvent, type Dispatch } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, type Dispatch } from 'react';
 import { fetchFeed } from '@/lib/api.ts';
 import { runWithConcurrency } from '@/lib/concurrency.ts';
 import { getFeed, saveFetchFailure, saveFetchedItems } from '@/lib/db.ts';
@@ -55,13 +55,36 @@ export function useFeedRefresh(): FeedRefresh {
   // Opening the dashboard: refresh what is due. useEffectEvent reads the latest
   // feeds without making them a dependency: this runs when the library becomes
   // ready, not on every change.
+  // Feed ids already handed to a 'due' run, so each one is queued once (see below)
+  const scheduled = useRef(new Set<string>());
   const refreshDue = useEffectEvent(() => {
     const now = Date.now();
-    void run(Object.values(state.feeds).filter((feed) => isDueForRefresh(feed, now)), 'due');
+    const due = Object.values(state.feeds).filter((feed) => isDueForRefresh(feed, now));
+    for (const feed of due) scheduled.current.add(feed.id);
+    void run(due, 'due');
   });
   useEffect(() => {
     if (state.status === 'ready') refreshDue();
   }, [state.status]);
+
+  // Feeds that show up never fetched (the restored sample feeds, or seeded in
+  // another tab) are fetched right away. Keyed on their ids, not on every
+  // change to the feeds, so this is no timed auto-refresh. Each id is queued
+  // once: running again for every change would stack runs of 4 workers each
+  // and break the concurrency limit. (A failed first fetch still sets
+  // lastFetchedAt, so a broken feed drops out of the key.)
+  const unfetched = Object.values(state.feeds)
+    .filter((feed) => !feed.lastFetchedAt)
+    .map((feed) => feed.id)
+    .join(' ');
+  const fetchUnfetched = useEffectEvent(() => {
+    const fresh = Object.values(state.feeds).filter((f) => !f.lastFetchedAt && !scheduled.current.has(f.id));
+    for (const feed of fresh) scheduled.current.add(feed.id);
+    if (fresh.length) void run(fresh, 'due');
+  });
+  useEffect(() => {
+    if (state.status === 'ready' && unfetched) fetchUnfetched();
+  }, [state.status, unfetched]);
 
   // Backoff timers: one per temporarily failing feed. Re-planned whenever the
   // feeds change; the cleanup cancels the old timers first.

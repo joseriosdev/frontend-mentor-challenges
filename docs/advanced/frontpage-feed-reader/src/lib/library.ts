@@ -226,6 +226,37 @@ export function withUserFields(fetched: Feed, latest: Feed): Feed {
   return { ...fetched, customTitle: latest.customTitle, categoryId: latest.categoryId };
 }
 
+export const CATEGORY_COLORS = 6; // --cat-0 … --cat-5
+const MAX_CATEGORY_NAME = 40;
+
+/**
+ * The color for a new category: the least used one, so colors stay as
+ * distinct as possible; on a tie, the one after the newest category's color
+ * (5 seeded categories use 0-4, so the next one gets 5).
+ */
+export function nextColorIndex(categories: Category[]): number {
+  const uses = Array.from({ length: CATEGORY_COLORS }, () => 0);
+  for (const c of categories) uses[c.colorIndex % CATEGORY_COLORS]++;
+  const newest = categories.reduce<Category | null>((a, c) => (!a || c.order > a.order ? c : a), null);
+  const start = newest ? (newest.colorIndex + 1) % CATEGORY_COLORS : 0;
+  const least = Math.min(...uses);
+  for (let i = 0; i < CATEGORY_COLORS; i++) {
+    const index = (start + i) % CATEGORY_COLORS;
+    if (uses[index] === least) return index;
+  }
+  return start;
+}
+
+/** null when the name is fine; otherwise the message to show next to the field. */
+export function categoryNameError(name: string, categories: Category[], exceptId?: string): string | null {
+  const trimmed = name.trim();
+  if (!trimmed) return 'Enter a name';
+  if (trimmed.length > MAX_CATEGORY_NAME) return `Keep it under ${MAX_CATEGORY_NAME} characters`;
+  if (trimmed.toLowerCase() === 'uncategorized') return '"Uncategorized" is reserved for feeds without a category';
+  const taken = categories.find((c) => c.id !== exceptId && c.name.toLowerCase() === trimmed.toLowerCase());
+  return taken ? `You already have a category called ${taken.name}` : null;
+}
+
 export function feedTitle(feed: Feed): string {
   return feed.customTitle || feed.title;
 }
