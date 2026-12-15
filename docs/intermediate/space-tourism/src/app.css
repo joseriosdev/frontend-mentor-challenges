@@ -13,6 +13,17 @@
 }
 
 @layer base {
+  /* Page container: one source of truth for the `page` utility and anything
+     that needs to reach the viewport edge (the technology image) */
+  :root {
+    --page-max: 69.375rem; /* 1110px content width from the 1440px design */
+    --page-gutter: 1.5rem;
+
+    @media (width >= 48rem) {
+      --page-gutter: 2.5rem;
+    }
+  }
+
   body {
     background-color: var(--color-blue-900);
     color: var(--color-white);
@@ -30,14 +41,10 @@
   }
 }
 
-/* Content container: 1110px wide at most, 24px / 40px side gaps below that */
+/* Content container: --page-max wide at most, a --page-gutter on each side below that */
 @utility page {
-  width: min(100% - 3rem, 69.375rem);
+  width: min(100% - 2 * var(--page-gutter), var(--page-max));
   margin-inline: auto;
-
-  @media (width >= 48rem) {
-    width: min(100% - 5rem, 69.375rem);
-  }
 }
 
 /* Type presets (mobile first; md = 48rem, lg = 64rem) */

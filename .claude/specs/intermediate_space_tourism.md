@@ -30,12 +30,13 @@ It is one Svelte app with its own small **hash router**. The page and the select
 - **Parse, don't validate:** `parseRoute()` turns any hash string, even garbage, into a valid `Route`. It falls back to Home or to the first tab, and the rest of the app never sees an invalid route.
 - **Discriminated union:** `Route = { page: 'home' } | { page: TabbedPage; tab: string }`. TypeScript forces Home to be handled as the one page without tabs.
 - **Shared reactive state in a `.svelte.ts` module:** `src/lib/router.svelte.ts` exports one `router` whose `route` field is `$state`, so every component that imports it sees the same route.
-- **Snippets for reusable markup:** one `TabList.svelte` handles the ARIA tabs behaviour (roving `tabindex`, arrow keys, `aria-selected`). Each page passes a `{#snippet}` that draws its own tab look (underlined words, dots, numbered circles).
+- **Snippets for reusable markup (headless component):** one generic `TabList.svelte` (`generics="T extends { slug: string; name: string }"`) handles the ARIA tabs behaviour (roving `tabindex`, arrow keys, `aria-selected`). Each page passes a `tabContent` snippet and a `tabClass` that draw its own tab look (underlined words, dots, numbered circles).
+- **Explicit contracts:** `findBySlug()` falls back to the first item, so pages never need a non-null assertion on a lookup that `parseRoute()` already guarantees.
 - **WAI-ARIA patterns:** tabs (automatic activation), a modal `<dialog>` for the mobile menu, `aria-current="page"` in the nav, a skip link, focus moved to the new page's heading.
-- **Design tokens:** colors and fonts are set once in Tailwind's `@theme`, and the type presets are set once as `@utility` rules (with their media queries inside).
+- **Design tokens:** colors and fonts are set once in Tailwind's `@theme`, the type presets once as `@utility` rules (with their media queries inside), and the page container once as `--page-max` / `--page-gutter` custom properties.
 
 ### Things to practise
-- No extra notes were given. Compared with the earlier Svelte project (`url-shortening-api`), this one adds client-side routing written from scratch, Svelte 5 snippets and dynamic components, transitions that respect `prefers-reduced-motion`, the ARIA tabs pattern, the native `<dialog>` element, and responsive images (`<picture>` with `srcset`, `media` and `type`).
+- No extra notes were given. Compared with the earlier Svelte project (`url-shortening-api`), this one adds client-side routing written from scratch, Svelte 5 snippets and generic components, transitions that respect `prefers-reduced-motion`, the ARIA tabs pattern, the native `<dialog>` element, and responsive images (`<picture>` with `srcset`, `media` and `type`).
 - **Reading a design without a style guide:** the starter has no `design/` images and no `style-guide.md` (the design ships as a Figma file). The tokens and layout below come from the challenge's published design system and `preview.jpg`, and the values marked "≈" are estimates. If you open the Figma file, check them against it and correct the spec values while building.
 
 ## 3. User stories
@@ -84,10 +85,11 @@ It is one Svelte app with its own small **hash router**. The page and the select
   │   │   └── data.json           # starter data, unchanged (un-ignored in .gitignore)
   │   ├── lib/
   │   │   ├── types.ts            # RawData, Destination, CrewMember, Technology, Content, PageId, TabbedPage, Route
-  │   │   ├── slug.ts             # PURE: slugify()
+  │   │   ├── slug.ts             # PURE: slugify(), findBySlug()
   │   │   ├── content.ts          # PURE: buildContent(raw); export const content = buildContent(raw)
-  │   │   ├── routes.ts           # PURE: parseRoute(), toHash(), PAGES (id, number, label)
+  │   │   ├── routes.ts           # PURE: parseRoute(), toHash(), routeTitle(), PAGES (id, number, label)
   │   │   ├── tabs.ts             # PURE: nextTabIndex()
+  │   │   ├── motion.ts           # motion(ms): transition params, 0 ms with prefers-reduced-motion
   │   │   ├── slug.test.ts        # unit test 1
   │   │   ├── content.test.ts     # unit test 2
   │   │   ├── routes.test.ts      # unit tests 3-6
@@ -97,7 +99,7 @@ It is one Svelte app with its own small **hash router**. The page and the select
   │   │   ├── Header.svelte       # logo, desktop/tablet nav, hamburger + <dialog> mobile menu
   │   │   ├── NavLinks.svelte     # the 4 links from PAGES; prop: variant ('bar' | 'menu'), onnavigate
   │   │   ├── PageTitle.svelte    # "01 Pick your destination" h1; props: number, text
-  │   │   └── TabList.svelte      # ARIA tablist; props: label, items, selected, idPrefix, orientation, onselect, tab (snippet)
+  │   │   └── TabList.svelte      # generic ARIA tablist; props: label, items, selected, idPrefix, orientation, onselect, class, tabClass, tabContent (snippet)
   │   ├── pages/
   │   │   ├── HomePage.svelte
   │   │   ├── DestinationPage.svelte   # prop: tab
@@ -230,7 +232,7 @@ Type presets, one `@utility` each in `app.css` (mobile first, media queries insi
 | `type-explore` | Explore button | Bellefair | 1.125rem (18px) | 2rem (32px) | 2rem | uppercase, blue-900 |
 
 ### Spacing & radius
-- Page container: `@utility page { width: 100%; max-width: 69.375rem; margin-inline: auto; padding-inline: 1.5rem; @media (width >= 48rem) { padding-inline: 2.5rem; } @media (width >= 69.375rem) { padding-inline: 0; } }` (1110px content width from the 1440px design).
+- Page container: two custom properties on `:root` (in `@layer base`): `--page-max: 69.375rem` (1110px content width from the 1440px design) and `--page-gutter: 1.5rem`, `2.5rem` from `md`. `@utility page { width: min(100% - 2 * var(--page-gutter), var(--page-max)); margin-inline: auto; }`. Anything that has to reach the viewport edge (the technology image) reads the same two variables, so the numbers live in one place.
 - Spacing scale (Tailwind's 0.25rem step): 0.5rem, 1rem, 1.5rem, 2rem, 2.5rem, 3rem, 4rem, 6rem, 8rem.
 - Radii: Explore button, crew dots and technology numbers are `rounded-full`. There are no other radii (the design is all straight lines).
 - Shadows: none, except the Explore hover ring (a `box-shadow` spread, see Home).
@@ -250,14 +252,14 @@ Details (≈ estimates; check them at 375 / 768 / 1024 / 1440px):
 - **Mobile menu:** `<dialog>` fixed at the right, `h-dvh w-64 max-h-none m-0 ml-auto bg-white/4 backdrop-blur-2xl backdrop:bg-transparent`. Close button top right (`p-8`), links in a column `pl-8 gap-8 mt-16`, each with a 4px right border (transparent → hover `white/50` → current `white`) and the bold number.
 - **Home:** mobile `pt-6 pb-12 gap-20`, text centered `max-w-[33.75rem] mx-auto`. Tablet `md:pt-32 md:gap-40`. Desktop `lg:grid lg:grid-cols-2 lg:items-end lg:pb-32`, text left-aligned, and Explore placed in its column with `lg:justify-self-end`. Explore circle `size-36` mobile / `md:size-68` (272px).
 - **Destination:** page title then `grid gap-8`. Mobile: image `size-[150px] mx-auto my-6`, text centered. Tablet: image `md:size-[300px] md:my-12`, text `md:max-w-[32rem] md:mx-auto`, and the stats in a two-column row. Desktop: `lg:grid-cols-2 lg:items-center`, image `lg:size-[30rem]` (480px, slightly larger than the 445px files, acceptable), text column `lg:max-w-[27.8rem] lg:justify-self-end lg:text-left`, tabs `gap-8` left-aligned, and a `border-t border-white/25 pt-6` above the stats.
-- **Crew:** mobile: text block, then the dots, then `<img class="mx-auto h-[21rem] w-auto">` whose bottom fades out (`mask-image: linear-gradient(black 80%, transparent)`) where it meets the page edge. Tablet: text `md:max-w-[32rem] md:mx-auto`, image `md:h-[35rem]`. Desktop: `lg:grid lg:grid-cols-2`, text column centered vertically with the dots at the bottom (`lg:pb-12`), image `lg:h-[42rem] lg:self-end lg:justify-self-end`, so it touches the bottom of the viewport.
-- **Technology:** mobile/tablet: the landscape image is full-bleed (`-mx-6 md:-mx-10`, `h-[16rem] md:h-[22rem] object-cover w-[calc(100%+3rem)]`), then the numbers row `justify-center gap-4`, then centered text. Desktop: `lg:grid lg:grid-cols-[auto_1fr_auto] lg:items-center lg:gap-16`, a vertical number column (`gap-8`, 80px circles), text `lg:max-w-[30rem] lg:text-left`, and the portrait image `lg:w-[38rem] lg:-mr-[calc((100vw-69.375rem)/2)]` reaching the right edge (at 1024-1110px, where the container has no side gap, use `lg:mr-0` and let the image shrink; settle on what looks right).
+- **Crew:** mobile: text block, then the dots, then `<img class="h-80 w-auto">` whose bottom fades out (`mask-image: linear-gradient(black 80%, transparent)`) where it meets the page edge. Tablet: text `md:max-w-[32rem] md:mx-auto`, image `md:h-[30rem]`. Desktop: `lg:grid lg:grid-cols-[1fr_auto] lg:grid-rows-[auto_1fr]`, text column centered vertically with the dots at the bottom (`lg:pb-12`). The `<picture>` is a box `lg:relative lg:h-full lg:max-h-[42rem] lg:w-[min(40vw,33rem)] lg:self-end` and the `<img>` is `lg:absolute lg:inset-0 lg:size-full lg:object-contain lg:object-bottom`: an image in normal flow would set the `1fr` row's minimum height and push the page past the viewport, so taking it out of flow lets the row take only the space left and the portrait scale into it, resting on the bottom edge (no scrollbar from 1024 to 1920 wide).
+- **Technology:** mobile/tablet: the landscape image is full-bleed (`mx-[calc(-1*var(--page-gutter))] w-[calc(100%+2*var(--page-gutter))]`, `h-64 md:h-[22rem] object-cover`), then the numbers row `justify-center gap-4`, then centered text. Desktop: `lg:grid lg:grid-cols-[auto_1fr_auto] lg:items-center lg:gap-10 xl:gap-16`, a vertical number column (`gap-8`, 80px circles), text `lg:max-w-[30rem] lg:text-left`, and the portrait image `lg:w-[min(40vw,38rem)] lg:mr-[calc(-1*max(var(--page-gutter),(100vw_-_var(--page-max))/2))]`: the larger of the gutter and the centered container's side space, so it reaches the right edge at every desktop width.
 - **Page title** (`01 Pick your destination`): `type-eyebrow`, centered on mobile, `md:text-left`, with the number in bold `white/25` and `mr-6`.
 
 ## 8. Components
 ### App (`App.svelte`)
 - **Purpose:** the page shell and route → page mapping.
-- **Structure:** `<a href="#main" class="sr-only focus:not-sr-only …">Skip to content</a>`, then `<div class="… {BG[router.route.page]}">` → `<Header />`, `<main id="main" tabindex="-1">` with `{#key router.route.page}<div in:fade={…}><Page tab={…} /></div>{/key}`, and `<footer>` with the attribution. `const PAGES_BY_ID = { home: HomePage, destination: DestinationPage, crew: CrewPage, technology: TechnologyPage }`, and `const Page = $derived(PAGES_BY_ID[router.route.page])` is rendered as a dynamic component (`<Page />`, Svelte 5 replaces `<svelte:component>`). `BG` is a literal map `{ home: 'bg-home', destination: 'bg-destination', … }`, so Tailwind sees the full class names.
+- **Structure:** `<a href="#main" class="sr-only focus:not-sr-only …">Skip to content</a>`, then `<div class="… {BG[router.route.page]}">` → `<Header />`, `<main id="main" tabindex="-1">` with `{#key page}<div in:fade={motion(300)}>…</div>{/key}`, and `<footer>` with the attribution. Inside the key block an `{#if route.page === 'home'}<HomePage />{:else if route.page === 'destination'}<DestinationPage tab={route.tab} />…{/if}` chain picks the page. A dynamic `<Page />` would need one prop type for all four pages, but Home has no `tab`; the `{#if}` lets TypeScript narrow the `Route` union so `route.tab` only exists in the tabbed branches. `BG` is a literal map `{ home: 'bg-home', destination: 'bg-destination', … }`, so Tailwind sees the full class names.
 - **Skip link:** `#main` would change the hash and the router would read it as a route, so the link calls `preventDefault()` and focuses `<main>` instead.
 - **Effects:** an `$effect` on `router.route` sets `document.title`. Another `$effect` on `router.route.page` (skipping the first run) waits for `tick()`, then focuses the new page's `<h1>` (`tabindex="-1"`) and scrolls to the top, so keyboard and screen-reader users land on the new page.
 - **Content:** attribution, worded as in `intermediate/to-do-app` ("Challenge by Frontend Mentor. Coded by joseriosdev | Thank you Jesus my LORD!"), `text-xs text-white/50 text-center py-2`.
@@ -280,17 +282,17 @@ Details (≈ estimates; check them at 375 / 768 / 1024 / 1440px):
 
 ### TabList (`TabList.svelte`)
 - **Purpose:** one accessible tablist for the three tabbed pages, with the look passed in.
-- **Props:** `label: string`, `items: { slug: string; name: string }[]`, `selected: string`, `idPrefix: string` (e.g. `destination`), `orientation?: 'horizontal' | 'vertical'` (pass a value that follows the layout, see Technology), `onselect: (slug: string) => void`, `tab: Snippet<[{ item, index, selected: boolean }]>`.
-- **Structure:** `<div role="tablist" aria-label={label} aria-orientation={orientation} onkeydown={handleKey}>` with one `<button type="button" role="tab" id="{idPrefix}-tab-{slug}" aria-selected={…} aria-controls="{idPrefix}-panel" tabindex={selected ? 0 : -1} onclick={() => onselect(slug)}>{@render tab({ item, index, selected })}</button>` per item. The page renders the panel: `<div role="tabpanel" id="{idPrefix}-panel" aria-labelledby="{idPrefix}-tab-{selected}" tabindex="0">`.
+- **Props:** `label: string`, `items: { slug: string; name: string }[]`, `selected: string`, `idPrefix: string` (e.g. `destination`), `orientation?: 'horizontal' | 'vertical'` (pass a value that follows the layout, see Technology), `onselect: (slug: string) => void`, `class` (list layout), `tabClass` (every button's look, with `aria-selected:` for the selected one), `tabContent: Snippet<[{ item: T, index, selected: boolean }]>`. The component is generic over `T extends { slug: string; name: string }`, so the snippet receives the page's own item type. The snippet prop is not called `tab`: inside a page, `{#snippet tab()}` would declare a local `tab` that shadows the page's `tab` prop.
+- **Structure:** `<div role="tablist" aria-label={label} aria-orientation={orientation} class={listClass}>` with one `<button type="button" role="tab" id="{idPrefix}-tab-{slug}" aria-selected={…} aria-controls="{idPrefix}-panel" tabindex={selected ? 0 : -1} class={tabClass} onclick={() => onselect(slug)} onkeydown={(e) => handleKey(e, index)}>{@render tabContent({ item, index, selected })}</button>` per item (the key handler sits on each button, not on the tablist, which would need its own `tabindex`). Button refs: `const buttons: HTMLButtonElement[] = $state([])` with `bind:this={buttons[index]}`. The page renders the panel: `<div role="tabpanel" id="{idPrefix}-panel" aria-labelledby="{idPrefix}-tab-{selected}" tabindex="0">`.
 - **Behavior** (`handleKey`): `const i = nextTabIndex(event.key, currentIndex, items.length)`. If it isn't `null`: `preventDefault()`, `onselect(items[i].slug)`, then focus that button (refs collected with `bind:this` into an array). Activation is automatic: the arrow key both moves focus and changes the tab. That's acceptable because the panels are static and switch instantly.
 
 ### HomePage (`HomePage.svelte`)
 - **Structure:** `<section aria-labelledby="home-title" class="page …">` → `<div>`: `<h1 id="home-title" tabindex="-1"><span class="block type-eyebrow text-blue-300">So, you want to travel to</span><span class="block type-hero text-white">Space</span></h1>`, `<p class="type-body">…</p>`; then `<a href="#/destination" class="type-explore grid place-items-center rounded-full bg-white …">Explore</a>`.
 - **Content:** "So, you want to travel to" / "Space" / "Let’s face it; if you want to go to space, you might as well genuinely go to outer space and not hover kind of on the edge of it. Well sit back, and relax because we’ll give you a truly out of this world experience!" / "Explore".
-- **States:** Explore hover/focus-visible shows a ring: `shadow-[0_0_0_0_hsl(0_0%_100%/0.1)] hover:shadow-[0_0_0_3rem_hsl(0_0%_100%/0.1)] lg:hover:shadow-[0_0_0_5.5rem_hsl(0_0%_100%/0.1)]` with `motion-safe:transition-shadow duration-500`.
+- **States:** Explore hover/focus-visible shows a ring: the color is set once with `shadow-white/10`, and the variants only change the size: `shadow-[0_0_0_0] hover:shadow-[0_0_0_3rem] md:hover:shadow-[0_0_0_5.5rem]` (same for `focus-visible:`), with `motion-safe:transition-shadow motion-safe:duration-500`.
 
 ### DestinationPage (`DestinationPage.svelte`)
-- **Prop:** `tab: string` (a valid slug, guaranteed by `parseRoute`). `const item = $derived(content.destinations.find((d) => d.slug === tab)!)`.
+- **Prop:** `tab: string` (a valid slug, guaranteed by `parseRoute`). `const item = $derived(findBySlug(content.destinations, tab))` (same pattern on Crew and Technology).
 - **Structure:** `<section aria-labelledby="destination-title">` → `<PageTitle number="01" text="Pick your destination" />`, `<picture><source srcset={item.images.webp} type="image/webp"><img src={item.images.png} alt="" width="445" height="445"></picture>` (decorative: the name is right next to it), `<TabList label="Destinations" idPrefix="destination" …>` with a snippet `{item.name}` styled `type-nav text-blue-300 pb-3 border-b-[3px] border-transparent hover:border-white/50 aria-selected:text-white aria-selected:border-white` (the classes go on the button via a `class` prop or a wrapper span), then the panel: `<h2 class="type-heading-1">{item.name}</h2>`, `<p class="type-body">{item.description}</p>`, `<dl class="… border-t border-white/25">` with two `<div><dt class="type-label">Avg. distance</dt><dd class="type-stat">{item.distance}</dd></div>` and "Est. travel time" / `{item.travel}`.
 - **Transitions:** the panel content and the image are wrapped in `{#key tab}` with `in:fade` (duration 0 when `prefersReducedMotion.current`).
 
@@ -321,6 +323,7 @@ export type Content = { destinations: Destination[]; crew: CrewMember[]; technol
 
 ### Slugs (`src/lib/slug.ts`)
 - `slugify(text: string): string`: trim, lowercase, replace every run of non-`[a-z0-9]` characters with `-`, and strip leading/trailing `-`. `'Launch vehicle'` → `launch-vehicle`, `'Mission Specialist'` → `mission-specialist`, `'  Europa! '` → `europa`.
+- `findBySlug<T extends { slug: string }>(items: readonly T[], slug: string): T`: the item with that slug, or `items[0]`. It makes the `parseRoute()` guarantee explicit at the lookup, so a page given a bad slug shows the first item instead of crashing. It lives here (no imports) so `routes.ts` can use it without loading `data.json`.
 
 ### Content (`src/lib/content.ts`)
 - `buildContent(raw: RawData): Content`: adds a `slug` to every item (destinations and technology from `name`, crew from **`role`**, matching the starter's page names `crew-commander`, `crew-pilot`…). It also returns `tabs = { destination: [...], crew: [...], technology: [...] }` in data order. It doesn't mutate `raw`.

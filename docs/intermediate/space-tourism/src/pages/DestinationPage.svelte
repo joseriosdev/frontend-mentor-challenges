@@ -3,14 +3,14 @@
   import PageTitle from '../components/PageTitle.svelte';
   import TabList from '../components/TabList.svelte';
   import { content } from '../lib/content';
+  import { findBySlug } from '../lib/slug';
   import { motion } from '../lib/motion';
   import { router } from '../lib/router.svelte';
 
   type Props = { tab: string };
   let { tab }: Props = $props();
 
-  // parseRoute guarantees a valid slug, so find() always succeeds
-  const item = $derived(content.destinations.find((entry) => entry.slug === tab)!);
+  const item = $derived(findBySlug(content.destinations, tab));
 </script>
 
 <section aria-labelledby="destination-title" class="page pt-6 pb-14 md:pt-10 lg:pt-12 lg:pb-12">

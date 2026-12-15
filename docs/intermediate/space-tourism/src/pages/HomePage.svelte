@@ -13,10 +13,11 @@
     </p>
   </div>
 
-  <!-- The ring is a spread-only box-shadow: no extra element, and it animates -->
+  <!-- The ring is a spread-only box-shadow: no extra element, and it animates.
+       Its color is set once (shadow-white/10); the variants only change its size. -->
   <a
     href="#/destination"
-    class="type-explore grid size-36 shrink-0 place-items-center rounded-full bg-white text-blue-900 shadow-[0_0_0_0_hsl(0_0%_100%/0.1)] hover:shadow-[0_0_0_3rem_hsl(0_0%_100%/0.1)] focus-visible:shadow-[0_0_0_3rem_hsl(0_0%_100%/0.1)] motion-safe:transition-shadow motion-safe:duration-500 md:size-68 md:hover:shadow-[0_0_0_5.5rem_hsl(0_0%_100%/0.1)] md:focus-visible:shadow-[0_0_0_5.5rem_hsl(0_0%_100%/0.1)] lg:justify-self-end"
+    class="type-explore grid size-36 shrink-0 place-items-center rounded-full bg-white text-blue-900 shadow-[0_0_0_0] shadow-white/10 hover:shadow-[0_0_0_3rem] focus-visible:shadow-[0_0_0_3rem] motion-safe:transition-shadow motion-safe:duration-500 md:size-68 md:hover:shadow-[0_0_0_5.5rem] md:focus-visible:shadow-[0_0_0_5.5rem] lg:justify-self-end"
   >
     Explore
   </a>

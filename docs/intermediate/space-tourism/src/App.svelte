@@ -1,9 +1,9 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import { prefersReducedMotion } from 'svelte/motion';
   import { fade } from 'svelte/transition';
   import Header from './components/Header.svelte';
   import { content } from './lib/content';
+  import { motion } from './lib/motion';
   import { router } from './lib/router.svelte';
   import { routeTitle } from './lib/routes';
   import type { PageId } from './lib/types';
@@ -67,7 +67,7 @@
 
   <main id="main" tabindex="-1" bind:this={main}>
     {#key page}
-      <div class="h-full" in:fade={{ duration: prefersReducedMotion.current ? 0 : 300 }}>
+      <div class="h-full" in:fade={motion(300)}>
         {#if route.page === 'home'}
           <HomePage />
         {:else if route.page === 'destination'}

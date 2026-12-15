@@ -3,14 +3,14 @@
   import PageTitle from '../components/PageTitle.svelte';
   import TabList from '../components/TabList.svelte';
   import { content } from '../lib/content';
+  import { findBySlug } from '../lib/slug';
   import { motion } from '../lib/motion';
   import { router } from '../lib/router.svelte';
 
   type Props = { tab: string };
   let { tab }: Props = $props();
 
-  // parseRoute guarantees a valid slug, so find() always succeeds
-  const member = $derived(content.crew.find((entry) => entry.slug === tab)!);
+  const member = $derived(findBySlug(content.crew, tab));
 </script>
 
 <section

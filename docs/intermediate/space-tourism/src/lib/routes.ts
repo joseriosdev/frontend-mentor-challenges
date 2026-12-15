@@ -1,3 +1,4 @@
+import { findBySlug } from './slug';
 import type { Content, PageId, Route, TabbedPage, Tabs } from './types';
 
 /** Navigation entries, in menu order. */
@@ -46,7 +47,6 @@ export function routeTitle(route: Route, content: Content): string {
     crew: content.crew,
     technology: content.technology,
   }[route.page];
-  const item = items.find((entry) => entry.slug === route.tab);
   const label = PAGES.find((page) => page.id === route.page)?.label;
-  return `${label}: ${item?.name} | Space tourism`;
+  return `${label}: ${findBySlug(items, route.tab).name} | Space tourism`;
 }

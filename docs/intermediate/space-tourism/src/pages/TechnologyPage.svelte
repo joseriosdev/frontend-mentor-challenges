@@ -4,14 +4,14 @@
   import PageTitle from '../components/PageTitle.svelte';
   import TabList from '../components/TabList.svelte';
   import { content } from '../lib/content';
+  import { findBySlug } from '../lib/slug';
   import { motion } from '../lib/motion';
   import { router } from '../lib/router.svelte';
 
   type Props = { tab: string };
   let { tab }: Props = $props();
 
-  // parseRoute guarantees a valid slug, so find() always succeeds
-  const item = $derived(content.technology.find((entry) => entry.slug === tab)!);
+  const item = $derived(findBySlug(content.technology, tab));
 
   // Only for aria-orientation: the layout itself switches in CSS
   const desktop = new MediaQuery('min-width: 64rem');
@@ -25,7 +25,7 @@
       <!-- Art direction: landscape crop below lg, portrait from lg. The browser downloads only one. -->
       <picture
         in:fade={motion(300)}
-        class="-mx-6 block w-[calc(100%+3rem)] md:-mx-10 md:w-[calc(100%+5rem)] lg:order-last lg:mx-0 lg:mr-[calc(-1*max(2.5rem,(100vw_-_69.375rem)/2))] lg:w-[min(40vw,38rem)]"
+        class="mx-[calc(-1*var(--page-gutter))] block w-[calc(100%+2*var(--page-gutter))] lg:order-last lg:mr-[calc(-1*max(var(--page-gutter),(100vw_-_var(--page-max))/2))] lg:ml-0 lg:w-[min(40vw,38rem)]"
       >
         <source media="(min-width: 64rem)" srcset={item.images.portrait} width="515" height="527" />
         <img
