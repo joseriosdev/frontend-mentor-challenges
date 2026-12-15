@@ -1,4 +1,4 @@
-import type { PageId, Route, TabbedPage, Tabs } from './types';
+import type { Content, PageId, Route, TabbedPage, Tabs } from './types';
 
 /** Navigation entries, in menu order. */
 export const PAGES: readonly { id: PageId; number: string; label: string }[] = [
@@ -35,4 +35,18 @@ export function parseRoute(hash: string, tabs: Tabs): Route {
 /** The canonical hash of a route: '#/' for home, '#/<page>/<tab>' otherwise. */
 export function toHash(route: Route): string {
   return route.page === 'home' ? '#/' : `#/${route.page}/${route.tab}`;
+}
+
+/** document.title for a route: "Crew: Douglas Hurley | Space tourism". */
+export function routeTitle(route: Route, content: Content): string {
+  if (route.page === 'home') return 'Space tourism';
+
+  const items: readonly { slug: string; name: string }[] = {
+    destination: content.destinations,
+    crew: content.crew,
+    technology: content.technology,
+  }[route.page];
+  const item = items.find((entry) => entry.slug === route.tab);
+  const label = PAGES.find((page) => page.id === route.page)?.label;
+  return `${label}: ${item?.name} | Space tourism`;
 }

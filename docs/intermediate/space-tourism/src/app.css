@@ -1,1 +1,205 @@
 @import "tailwindcss";
+
+/* Design tokens: only the design's three colors exist (Tailwind's palette is removed) */
+@theme {
+  --color-*: initial;
+  --color-blue-900: hsl(230 35% 7%); /* #0B0D17 */
+  --color-blue-300: hsl(231 77% 90%); /* #D0D6F9 */
+  --color-white: hsl(0 0% 100%); /* #FFFFFF */
+
+  --font-display: 'Bellefair', serif;
+  --font-condensed: 'Barlow Condensed', sans-serif;
+  --font-sans: 'Barlow', sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-blue-900);
+    color: var(--color-white);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-white);
+    outline-offset: 4px;
+  }
+
+  /* Headings and <main> get focus from code after a page change: no ring for that */
+  [tabindex='-1']:focus-visible {
+    outline: none;
+  }
+}
+
+/* Content container: 1110px wide at most, 24px / 40px side gaps below that */
+@utility page {
+  width: min(100% - 3rem, 69.375rem);
+  margin-inline: auto;
+
+  @media (width >= 48rem) {
+    width: min(100% - 5rem, 69.375rem);
+  }
+}
+
+/* Type presets (mobile first; md = 48rem, lg = 64rem) */
+@utility type-hero {
+  font-family: var(--font-display);
+  font-size: 5rem;
+  line-height: 1;
+  text-transform: uppercase;
+
+  @media (width >= 48rem) {
+    font-size: 9rem;
+  }
+}
+
+@utility type-heading-1 {
+  font-family: var(--font-display);
+  font-size: 3.5rem;
+  line-height: 1.15;
+  text-transform: uppercase;
+
+  @media (width >= 48rem) {
+    font-size: 5rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 6rem;
+  }
+}
+
+@utility type-heading-2 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.15;
+  text-transform: uppercase;
+
+  @media (width >= 48rem) {
+    font-size: 2.5rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 3.5rem;
+  }
+}
+
+@utility type-heading-3 {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.15;
+  text-transform: uppercase;
+
+  @media (width >= 48rem) {
+    font-size: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 2rem;
+  }
+}
+
+@utility type-eyebrow {
+  font-family: var(--font-condensed);
+  font-size: 1rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+
+  @media (width >= 48rem) {
+    font-size: 1.25rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 1.75rem;
+  }
+}
+
+@utility type-nav {
+  font-family: var(--font-condensed);
+  font-size: 1rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+
+  @media (width >= 48rem) {
+    font-size: 0.875rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 1rem;
+  }
+}
+
+@utility type-label {
+  font-family: var(--font-condensed);
+  font-size: 0.875rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+@utility type-stat {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  text-transform: uppercase;
+}
+
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.8;
+
+  @media (width >= 48rem) {
+    font-size: 1rem;
+  }
+  @media (width >= 64rem) {
+    font-size: 1.125rem;
+  }
+}
+
+@utility type-explore {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  text-transform: uppercase;
+
+  @media (width >= 48rem) {
+    font-size: 2rem;
+  }
+}
+
+/* Page backgrounds. url() is resolved by Vite relative to this file, so the
+   images are fingerprinted and work under the relative base. */
+@utility bg-home {
+  background-image: url('./assets/backgrounds/background-home-mobile.jpg');
+
+  @media (width >= 48rem) {
+    background-image: url('./assets/backgrounds/background-home-tablet.jpg');
+  }
+  @media (width >= 64rem) {
+    background-image: url('./assets/backgrounds/background-home-desktop.jpg');
+  }
+}
+
+@utility bg-destination {
+  background-image: url('./assets/backgrounds/background-destination-mobile.jpg');
+
+  @media (width >= 48rem) {
+    background-image: url('./assets/backgrounds/background-destination-tablet.jpg');
+  }
+  @media (width >= 64rem) {
+    background-image: url('./assets/backgrounds/background-destination-desktop.jpg');
+  }
+}
+
+@utility bg-crew {
+  background-image: url('./assets/backgrounds/background-crew-mobile.jpg');
+
+  @media (width >= 48rem) {
+    background-image: url('./assets/backgrounds/background-crew-tablet.jpg');
+  }
+  @media (width >= 64rem) {
+    background-image: url('./assets/backgrounds/background-crew-desktop.jpg');
+  }
+}
+
+@utility bg-technology {
+  background-image: url('./assets/backgrounds/background-technology-mobile.jpg');
+
+  @media (width >= 48rem) {
+    background-image: url('./assets/backgrounds/background-technology-tablet.jpg');
+  }
+  @media (width >= 64rem) {
+    background-image: url('./assets/backgrounds/background-technology-desktop.jpg');
+  }
+}
