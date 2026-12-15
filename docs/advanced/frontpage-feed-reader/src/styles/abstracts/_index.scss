@@ -1,0 +1,5 @@
+// Only Sass that outputs no CSS, so every *.module.scss can start with
+//   @use '@/styles/abstracts' as *;
+// without duplicating any styles.
+@forward 'breakpoints';
+@forward 'mixins';

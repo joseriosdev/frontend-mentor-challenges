@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+  <title>Example Platform Blog</title>
+  <subtitle>Building a better web, together.</subtitle>
+  <link href="https://platform.example/feed.xml" rel="self" />
+  <link href="https://platform.example/" rel="alternate" type="text/html" />
+  <id>tag:platform.example,2026:feed</id>
+  <updated>2026-03-10T08:00:00Z</updated>
+  <icon>/favicon.ico</icon>
+
+  <entry>
+    <title type="html">Baseline &lt;em&gt;newly available&lt;/em&gt; features</title>
+    <link href="https://platform.example/blog/baseline/" rel="alternate" type="text/html" />
+    <link href="https://platform.example/blog/baseline/comments" rel="replies" />
+    <id>tag:platform.example,2026:baseline</id>
+    <updated>2026-03-10T07:45:00+01:00</updated>
+    <author><name>Rachel Andrew</name></author>
+    <summary>What became Baseline this month.</summary>
+    <content type="html">&lt;p&gt;Here is everything that became &lt;code&gt;Baseline&lt;/code&gt; this month.&lt;/p&gt;</content>
+  </entry>
+
+  <entry>
+    <title>Second entry</title>
+    <link href="/blog/second/" />
+    <id>tag:platform.example,2026:second</id>
+    <published>2026-03-01T12:00:00Z</published>
+    <updated>2026-03-02T12:00:00Z</updated>
+    <summary type="text">Plain text summary.</summary>
+  </entry>
+</feed>

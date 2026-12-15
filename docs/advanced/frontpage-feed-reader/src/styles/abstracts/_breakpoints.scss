@@ -1,0 +1,9 @@
+// Content-driven breakpoints (spec §7):
+//   md  48rem  a full search field fits in the top bar; cards fit 2 columns
+//   lg  64rem  a persistent sidebar + a comfortable reading column fit
+//   xl  90rem  cards fit 3 columns
+$breakpoints: (
+  md: 48rem,
+  lg: 64rem,
+  xl: 90rem,
+);

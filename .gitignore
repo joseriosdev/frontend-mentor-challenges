@@ -56,3 +56,12 @@ blob-report/
 !docs/intermediate/weather-app/package-lock.json
 !docs/intermediate/weather-app/tsconfig*.json
 !docs/intermediate/weather-app/.oxlintrc.json
+
+# frontpage-feed-reader (React + TS + SASS + Netlify Function): keep config and seed data, build output in dist/ is committed
+!docs/advanced/frontpage-feed-reader/package.json
+!docs/advanced/frontpage-feed-reader/package-lock.json
+!docs/advanced/frontpage-feed-reader/tsconfig*.json
+!docs/advanced/frontpage-feed-reader/.oxlintrc.json
+!docs/advanced/frontpage-feed-reader/src/data/sample-feeds.json
+# local Netlify CLI state
+.netlify/

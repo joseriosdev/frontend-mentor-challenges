@@ -49,6 +49,7 @@ A collection of my solutions to [Frontend Mentor](https://www.frontendmentor.io/
 
 | Project | Stack | Links |
 | --- | --- | --- |
+| Frontpage Feed Reader | React · TypeScript · SASS · Netlify Functions | [Code](docs/advanced/frontpage-feed-reader/) · [Live](https://josechallenges.netlify.app/advanced/frontpage-feed-reader/dist/) |
 | Multi-step Form | Vue · TypeScript · SASS | [Code](docs/advanced/multi-step-form/) · [Live](https://josechallenges.netlify.app/advanced/multi-step-form/dist/) |
 
 > **Known deviation (Multi-step Form):** the design's grey text (`hsl(231, 11%, 63%)`, used for descriptions and "Go Back") has about 2.6:1 contrast on white, below the WCAG AA 4.5:1 for body text. It is kept to match the design.

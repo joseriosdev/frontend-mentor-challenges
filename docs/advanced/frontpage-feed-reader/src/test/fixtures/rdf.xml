@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF
+  xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  xmlns="http://purl.org/rss/1.0/"
+  xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel rdf:about="https://old.example/">
+    <title>Old School News</title>
+    <link>https://old.example/</link>
+    <description>An RSS 1.0 feed.</description>
+    <items>
+      <rdf:Seq>
+        <rdf:li rdf:resource="https://old.example/a" />
+        <rdf:li rdf:resource="https://old.example/b" />
+      </rdf:Seq>
+    </items>
+  </channel>
+
+  <item rdf:about="https://old.example/a">
+    <title>First RDF item</title>
+    <link>https://old.example/a</link>
+    <description>Item A.</description>
+    <dc:creator>Ada Lovelace</dc:creator>
+    <dc:date>2026-03-05T09:00:00+00:00</dc:date>
+  </item>
+
+  <item rdf:about="https://old.example/b">
+    <title>Second RDF item</title>
+    <link>https://old.example/b</link>
+    <description>Item B.</description>
+    <dc:creator>Grace Hopper</dc:creator>
+    <dc:date>2026-03-04T09:00:00-05:00</dc:date>
+  </item>
+</rdf:RDF>
