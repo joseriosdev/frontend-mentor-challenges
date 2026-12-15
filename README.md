@@ -43,7 +43,7 @@ A collection of my solutions to [Frontend Mentor](https://www.frontendmentor.io/
 | Weather App | React · TypeScript · SASS | [Code](docs/intermediate/weather-app/) · [Live](https://josechallenges.netlify.app/intermediate/weather-app/dist/) |
 | URL Shortening API | Svelte · TypeScript · Tailwind | [Code](docs/intermediate/url-shortening-api/) · [Live](https://josechallenges.netlify.app/intermediate/url-shortening-api/dist/) |
 | Calculator App | Angular · TypeScript | [Code](docs/intermediate/calculator-app/) · [Live](https://josechallenges.netlify.app/intermediate/calculator-app/dist/) |
-| Todo App | HTML · CSS · JS | [Code](docs/intermediate/to-do-app/) · [Live](https://josechallenges.netlify.app/intermediate/to-do-app/) |
+| Todo App | HTML · CSS · JS | [Code](docs/intermediate/to-do-app/) · [Live](https://josechallenges.netlify.app/intermediate/to-do-app/) *(collaborative)* |
 
 ### 🟧 Advanced
 
