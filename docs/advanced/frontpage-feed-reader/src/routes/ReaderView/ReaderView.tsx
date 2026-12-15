@@ -80,7 +80,10 @@ function Article({ item, state, markRead, markUnread }: ArticleProps) {
       active = false;
     };
   }, [item.id]);
-  const clean = useMemo(() => (html && item.hasFullContent ? cleanArticleHtml(html, item.link) : null), [html, item]);
+  // Depends on the values it reads, not on `item`: a feed refresh replaces the
+  // item object, and re-sanitizing unchanged HTML would be wasted work
+  const { link, hasFullContent } = item;
+  const clean = useMemo(() => (html && hasFullContent ? cleanArticleHtml(html, link) : null), [html, link, hasFullContent]);
 
   // Opening an article marks it read, once per article (not again after "Mark unread")
   const markOpened = useEffectEvent(() => {

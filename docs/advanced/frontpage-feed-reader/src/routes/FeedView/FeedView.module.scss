@@ -24,7 +24,10 @@
     background: var(--color-bg-tertiary);
   }
 
-  &:disabled {
+  // aria-disabled, not disabled: a disabled button drops the keyboard focus
+  // it holds, and these become unavailable right after being pressed
+  &[aria-disabled='true'] {
+    background: var(--color-bg-primary);
     color: var(--color-text-tertiary);
     cursor: not-allowed;
   }

@@ -87,10 +87,11 @@ function describeScope(state: LibraryState, filter: ListFilter): Scope {
 function ListView({ filter }: { filter: ListFilter }) {
   const { state, dispatch, actions } = useLibrary();
   const location = useLocation();
-  // Captured once, on mount: are we coming back from the reader?
-  const [restore] = useState(() =>
-    (location.state as RestoreState | null)?.restoreScroll ? listMemory.get(location.pathname) : undefined,
-  );
+  // Captured once, on mount: are we coming back from the reader? `restore` is
+  // undefined when there is nothing stored (after a reload, or a direct link
+  // to the article); the list still owns focus then, see the layout effect.
+  const [backFromReader] = useState(() => !!(location.state as RestoreState | null)?.restoreScroll);
+  const [restore] = useState(() => (backFromReader ? listMemory.get(location.pathname) : undefined));
   const { prefs, dispatch: prefsDispatch } = usePrefs();
   const announce = useAnnounce();
   const showUndo = useUndoToast();
@@ -148,9 +149,18 @@ function ListView({ filter }: { filter: ListFilter }) {
 
   // Back from the reader: same scroll position, focus on the article we opened.
   // A layout effect runs before paint, so the list never flashes at the top.
+  // useRouteFocus stepped aside for this navigation, so with nothing stored
+  // we do its job ourselves: top of the page, focus on the h1.
   const restored = useRef(false);
   useLayoutEffect(() => {
-    if (!restore || restored.current || loading) return;
+    if (!backFromReader || restored.current) return;
+    if (!restore) {
+      restored.current = true;
+      window.scrollTo(0, 0);
+      document.querySelector<HTMLElement>('#main h1')?.focus({ preventScroll: true });
+      return;
+    }
+    if (loading) return;
     restored.current = true;
     window.scrollTo(0, restore.scrollY);
     document.getElementById(`item-title-${restore.itemId}`)?.querySelector('a')?.focus({ preventScroll: true });
@@ -165,14 +175,19 @@ function ListView({ filter }: { filter: ListFilter }) {
           type="button"
           className={styles.toolButton}
           aria-busy={refreshing}
-          disabled={refreshing}
-          onClick={() => void refreshAll()}
+          aria-disabled={refreshing}
+          onClick={() => {
+            if (!refreshing) void refreshAll();
+          }}
         >
           <RefreshCw size={16} aria-hidden="true" className={refreshing ? styles.spin : undefined} />
           <span className={styles.toolText}>Refresh</span>
           <span className="visually-hidden"> feeds</span>
         </button>
-        <button type="button" className={styles.toolButton} disabled={scope.unread === 0} onClick={markAllRead}>
+        {/* aria-disabled keeps focus here after the click empties the count
+            (a disabled button would send it to <body>); markAllRead
+            ignores the click when there is nothing unread */}
+        <button type="button" className={styles.toolButton} aria-disabled={scope.unread === 0} onClick={markAllRead}>
           <CheckCheck size={16} aria-hidden="true" />
           {/* Name: "Mark all read in Frontend": it starts with the visible
               words, so voice users can say what they see (WCAG 2.5.3) */}

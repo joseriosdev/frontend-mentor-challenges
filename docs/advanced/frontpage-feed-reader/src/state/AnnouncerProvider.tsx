@@ -12,16 +12,25 @@ import { AnnouncerContext, type Announce } from './announcer-context.ts';
 export function AnnouncerProvider({ children }: { children: ReactNode }) {
   const [polite, setPolite] = useState('');
   const [assertive, setAssertive] = useState('');
-  const timer = useRef<number | undefined>(undefined);
+  // One timer per region: a polite message must never cancel a pending
+  // assertive one ("Couldn't save…" is the message that must not get lost)
+  const timers = useRef<{ polite?: number; assertive?: number }>({});
 
   const announce = useCallback<Announce>((message, options) => {
-    const set = options?.assertive ? setAssertive : setPolite;
+    const region = options?.assertive ? 'assertive' : 'polite';
+    const set = region === 'assertive' ? setAssertive : setPolite;
     set('');
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => set(message), 100);
+    window.clearTimeout(timers.current[region]);
+    timers.current[region] = window.setTimeout(() => set(message), 100);
   }, []);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(timers.current.polite);
+      window.clearTimeout(timers.current.assertive);
+    },
+    [],
+  );
 
   return (
     <AnnouncerContext value={announce}>
