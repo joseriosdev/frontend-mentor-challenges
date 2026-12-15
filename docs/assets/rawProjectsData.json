@@ -181,6 +181,13 @@
         "level": "advanced",
         "projects": [
             {
+                "url": "./advanced/frontpage-feed-reader/dist/",
+                "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/i7jadhxqxallmkdkm4yc.jpg",
+                "name": "Frontpage Feed Reader",
+                "title": "REACT - TS - SASS",
+                "subtitle": "Product Challenge"
+            },
+            {
                 "url": "./advanced/multi-step-form/dist/",
                 "explanation": "./explanations/AD_multi-step-form.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/v1676299213/Challenges/tn6hip0khjvu4qrhww7r.jpg",
