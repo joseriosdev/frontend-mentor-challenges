@@ -65,3 +65,10 @@ blob-report/
 !docs/advanced/frontpage-feed-reader/src/data/sample-feeds.json
 # local Netlify CLI state
 .netlify/
+
+# space-tourism (Svelte + TS + Tailwind): keep config and content data, build output in dist/ is committed
+!docs/intermediate/space-tourism/package.json
+!docs/intermediate/space-tourism/package-lock.json
+!docs/intermediate/space-tourism/tsconfig*.json
+!docs/intermediate/space-tourism/.oxlintrc.json
+!docs/intermediate/space-tourism/src/data/data.json
