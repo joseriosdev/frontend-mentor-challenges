@@ -3,6 +3,7 @@ import { DailyForecast } from '@/components/DailyForecast/DailyForecast'
 import { ErrorState } from '@/components/ErrorState/ErrorState'
 import { Header } from '@/components/Header/Header'
 import { HourlyForecast } from '@/components/HourlyForecast/HourlyForecast'
+import { SearchBar } from '@/components/SearchBar/SearchBar'
 import { WeatherMetrics } from '@/components/WeatherMetrics/WeatherMetrics'
 import { useWeather } from '@/hooks/useWeather'
 import { placeLabel } from '@/lib/geocoding'
@@ -24,7 +25,7 @@ function announcement(state: WeatherState): string {
 }
 
 export default function App() {
-  const { state, retry } = useWeather()
+  const { state, loadPlace, retry } = useWeather()
 
   // Components only read the status; they never set loading flags by hand.
   const loading = state.status === 'loading'
@@ -39,7 +40,10 @@ export default function App() {
           // The design hides the headline (and search) on an API error
           <ErrorState onRetry={retry} />
         ) : (
-          <h1 className={styles.headline}>How’s the sky looking today?</h1>
+          <>
+            <h1 className={styles.headline}>How’s the sky looking today?</h1>
+            <SearchBar onSelect={loadPlace} />
+          </>
         )}
 
         {(state.status === 'loading' || state.status === 'success') && (
