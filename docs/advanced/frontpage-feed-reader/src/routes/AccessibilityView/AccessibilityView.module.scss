@@ -1,0 +1,68 @@
+@use '@/styles/abstracts' as *;
+
+// Same column and header rhythm as Settings and Manage feeds; prose is capped
+// at a readable measure
+.page {
+  max-width: var(--feed-max-width);
+  padding-bottom: var(--space-16);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+
+  @include mq(md) {
+    padding-inline: var(--space-6);
+  }
+}
+
+.title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+}
+
+.intro {
+  max-width: 40rem;
+  color: var(--color-text-secondary);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-8);
+  max-width: 40rem;
+  padding: var(--space-6) var(--space-4);
+  color: var(--color-text-secondary);
+
+  @include mq(md) {
+    padding-inline: var(--space-6);
+  }
+
+  h2 {
+    margin-bottom: var(--space-3);
+    color: var(--color-text-primary);
+    font-size: var(--text-base);
+    font-weight: var(--font-semibold);
+  }
+
+  strong {
+    color: var(--color-text-primary);
+    font-weight: var(--font-semibold);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-3);
+    padding-inline-start: var(--space-5);
+  }
+
+  p + p {
+    margin-top: var(--space-3);
+  }
+}
+
+.updated {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+}

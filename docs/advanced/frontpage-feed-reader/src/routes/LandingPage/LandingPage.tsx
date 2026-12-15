@@ -110,6 +110,9 @@ export function LandingPage() {
           </a>
           . Coded by joseriosdev | Thank you Jesus my LORD!
         </p>
+        <p>
+          <Link to="/app/accessibility">Accessibility statement</Link>
+        </p>
       </footer>
     </div>
   );
