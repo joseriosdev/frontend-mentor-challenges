@@ -6,13 +6,13 @@ import { placeLabel } from '@/lib/geocoding'
 import type { Place } from '@/lib/types'
 import styles from './SearchBar.module.scss'
 
-type Props = { onSelect: (place: Place) => void }
+type Props = { onSelect: (place: Place) => void; onSearch: (query: string) => void }
 
 /**
  * Combobox with list autocomplete (WAI-ARIA APG). Like the day selector, focus never leaves the
  * input: aria-activedescendant tells assistive tech which suggestion the arrows are on.
  */
-export function SearchBar({ onSelect }: Props) {
+export function SearchBar({ onSelect, onSearch }: Props) {
   const id = useId()
   const inputId = `${id}-input`
   const listId = `${id}-list`
@@ -76,9 +76,13 @@ export function SearchBar({ onSelect }: Props) {
     }
   }
 
-  // T2.3 turns a submit into a search; until then a submit only closes the list.
+  // The Search button, or Enter with no highlighted option (Enter on an option is handled in
+  // onKeyDown and never reaches the form). Empty text does nothing: focus stays where it is.
   function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+    event.preventDefault() // a JS app: no page reload
+    const text = query.trim()
+    if (!text) return
+    onSearch(text)
     close()
   }
 

@@ -3,6 +3,7 @@ import { DailyForecast } from '@/components/DailyForecast/DailyForecast'
 import { ErrorState } from '@/components/ErrorState/ErrorState'
 import { Header } from '@/components/Header/Header'
 import { HourlyForecast } from '@/components/HourlyForecast/HourlyForecast'
+import { NoResults } from '@/components/NoResults/NoResults'
 import { SearchBar } from '@/components/SearchBar/SearchBar'
 import { WeatherMetrics } from '@/components/WeatherMetrics/WeatherMetrics'
 import { useWeather } from '@/hooks/useWeather'
@@ -25,7 +26,7 @@ function announcement(state: WeatherState): string {
 }
 
 export default function App() {
-  const { state, loadPlace, retry } = useWeather()
+  const { state, loadPlace, searchCity, retry } = useWeather()
 
   // Components only read the status; they never set loading flags by hand.
   const loading = state.status === 'loading'
@@ -42,7 +43,7 @@ export default function App() {
         ) : (
           <>
             <h1 className={styles.headline}>How’s the sky looking today?</h1>
-            <SearchBar onSelect={loadPlace} />
+            <SearchBar onSelect={loadPlace} onSearch={searchCity} />
           </>
         )}
 
@@ -57,6 +58,8 @@ export default function App() {
             <HourlyForecast key={place?.id ?? 'start'} forecast={forecast} loading={loading} />
           </div>
         )}
+
+        {state.status === 'no-results' && <NoResults />}
 
         {/* Always in the DOM: a live region must exist before its text changes to be announced */}
         <p role="status" aria-live="polite" className="visually-hidden">

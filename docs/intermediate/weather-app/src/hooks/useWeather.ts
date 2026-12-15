@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react'
-import { fetchForecast, isAbortError } from '@/lib/api'
+import { fetchForecast, isAbortError, searchPlaces } from '@/lib/api'
 import { getStartPlace } from '@/lib/start-place'
 import type { Place } from '@/lib/types'
 import { initialWeatherState, weatherReducer } from '@/lib/weather-state'
@@ -48,11 +48,31 @@ export function useWeather() {
     }
   }, [nextSignal, loadPlace])
 
+  /**
+   * The Search button: the first geocoding match, then an ordinary place request.
+   * searchPlaces has three outcomes, one action each: null → fail, [] → notFound, places → load.
+   */
+  const searchCity = useCallback(
+    async (query: string) => {
+      const signal = nextSignal()
+      dispatch({ type: 'start', request: { type: 'search', query } })
+      try {
+        const places = await searchPlaces(query, fetch, signal)
+        if (places === null) dispatch({ type: 'fail' })
+        else if (places.length === 0) dispatch({ type: 'notFound' })
+        else await loadPlace(places[0])
+      } catch (error) {
+        if (!isAbortError(error)) dispatch({ type: 'fail' })
+      }
+    },
+    [nextSignal, loadPlace],
+  )
+
   /** Runs the last request again: the reason every state keeps `request`. */
   const retry = useCallback(() => {
     const { request } = state
-    // A switch over every request type, not an if/else: when T2 adds searches, TypeScript
-    // flags the missing case here instead of a failed search silently re-running the first load.
+    // A switch over every request type, not an if/else: if a new type is added, TypeScript
+    // flags the missing case here instead of it silently running the wrong request.
     switch (request.type) {
       case 'place':
         void loadPlace(request.place)
@@ -61,14 +81,14 @@ export function useWeather() {
         void loadStartPlace()
         return
       case 'search':
-        // T2: searchCity(request.query). No search can fail yet, so nothing to retry.
+        void searchCity(request.query)
         return
       default: {
         const unhandled: never = request
         throw new Error(`Unknown request: ${JSON.stringify(unhandled)}`)
       }
     }
-  }, [state, loadPlace, loadStartPlace])
+  }, [state, loadPlace, loadStartPlace, searchCity])
 
   useEffect(() => {
     void loadStartPlace()
@@ -76,5 +96,5 @@ export function useWeather() {
     return () => controllerRef.current?.abort()
   }, [loadStartPlace])
 
-  return { state, loadPlace, retry }
+  return { state, loadPlace, searchCity, retry }
 }
