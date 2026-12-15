@@ -6,7 +6,7 @@
 //   ignored instead of being shown as an API error.
 
 import { buildForecastUrl, parseForecast } from './forecast'
-import { buildReverseUrl, parseReverseGeocode } from './geocoding'
+import { buildReverseUrl, buildSearchUrl, parsePlaces, parseReverseGeocode } from './geocoding'
 import type { Forecast, Place } from './types'
 
 type FetchFn = typeof fetch
@@ -32,6 +32,15 @@ async function getJson(url: string, fetchFn: FetchFn, signal?: AbortSignal): Pro
 
 export async function fetchForecast(place: Place, fetchFn: FetchFn = fetch, signal?: AbortSignal): Promise<Forecast | null> {
   return parseForecast(await getJson(buildForecastUrl(place), fetchFn, signal))
+}
+
+/**
+ * Places matching the query. Two different "nothing"s, kept apart on purpose:
+ * null = the request failed (error page after a submit), [] = no place matches (no-results message).
+ */
+export async function searchPlaces(query: string, fetchFn: FetchFn = fetch, signal?: AbortSignal): Promise<Place[] | null> {
+  const json = await getJson(buildSearchUrl(query), fetchFn, signal)
+  return json === null ? null : parsePlaces(json)
 }
 
 export async function reverseGeocode(
