@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* dist/ is committed, so it isn't git-ignored: without this, Tailwind scans the previous build and keeps its classes */
+@source not "../dist";
 
 /* Design tokens: only the design's three colors exist (Tailwind's palette is removed) */
 @theme {
