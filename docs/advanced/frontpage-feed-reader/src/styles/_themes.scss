@@ -1,0 +1,84 @@
+@use 'abstracts' as *;
+
+// Themes switch token values only; components never test the theme.
+// "System" follows the OS; data-* attributes on <html> (set from Settings in
+// T5) win over it.
+
+// Dark: OS preference, unless the user picked light
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-tokens;
+  }
+}
+
+// Dark: explicit choice
+:root[data-theme='dark'] {
+  @include dark-tokens;
+}
+
+// High contrast: secondary text becomes primary, stronger borders and focus
+@mixin high-contrast {
+  --color-text-secondary: var(--color-text-primary);
+  --color-text-tertiary: var(--color-text-primary);
+  --color-border: #57606a;
+  --color-border-subtle: #8b949e;
+  --color-accent: #1e40af;
+  --focus-width: 3px;
+}
+
+@mixin high-contrast-dark {
+  --color-border: #8b949e;
+  --color-border-subtle: #6e7681;
+  --color-accent: #a5d6ff;
+}
+
+@media (prefers-contrast: more) {
+  :root:not([data-contrast='standard']) {
+    @include high-contrast;
+  }
+}
+
+:root[data-contrast='more'] {
+  @include high-contrast;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-contrast='more']:not([data-theme='light']) {
+    @include high-contrast-dark;
+  }
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-contrast='standard']):not([data-theme='light']) {
+    @include high-contrast-dark;
+  }
+}
+
+:root[data-contrast='more'][data-theme='dark'] {
+  @include high-contrast-dark;
+}
+
+// Reduced motion: OS preference or explicit choice
+@mixin no-motion {
+  --duration-fast: 0ms;
+  --duration-medium: 0ms;
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) {
+    @include no-motion;
+  }
+}
+
+:root[data-motion='reduce'] {
+  @include no-motion;
+}

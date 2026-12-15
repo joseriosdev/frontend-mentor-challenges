@@ -1,0 +1,16 @@
+.view {
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+  padding: var(--space-16) var(--space-4);
+  text-align: center;
+}
+
+.title {
+  font-size: var(--text-xl);
+  font-weight: var(--font-semibold);
+}
+
+.text {
+  margin-top: var(--space-3);
+  color: var(--color-text-secondary);
+}

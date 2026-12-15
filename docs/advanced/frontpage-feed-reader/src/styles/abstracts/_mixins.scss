@@ -1,0 +1,90 @@
+@use 'sass:map';
+@use 'breakpoints' as *;
+
+// Mobile first: styles outside mq() are the small-screen base.
+@mixin mq($bp) {
+  @media (min-width: map.get($breakpoints, $bp)) {
+    @content;
+  }
+}
+
+@mixin focus-ring($offset: 2px) {
+  outline: var(--focus-width) solid var(--color-accent);
+  outline-offset: $offset;
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Minimum touch target (44px) below lg, where pointers are usually fingers.
+@mixin tap-target {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+
+  @include mq(lg) {
+    min-width: 2rem;
+    min-height: 2rem;
+  }
+}
+
+// Hover styles only where hover exists (no sticky hover on touch screens).
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+// Dark values of the brand kit (guidance/brand-kit.md), used twice in
+// _themes.scss: for the OS preference and for an explicit data-theme="dark".
+@mixin dark-tokens {
+  color-scheme: dark;
+
+  --color-bg-primary: #0d1117;
+  --color-bg-secondary: #161b22;
+  --color-bg-tertiary: #21262d;
+  --color-surface: #161b22;
+  --color-border: #30363d;
+  --color-border-subtle: #21262d;
+
+  --color-text-primary: #e6edf3;
+  --color-text-secondary: #8b949e;
+  --color-text-tertiary: #7d8590; // kit: #6e7681 (4.1:1); adjusted for AA
+
+  --color-accent: #58a6ff;
+  --color-accent-hover: #79c0ff;
+  --color-accent-subtle: #1a2332;
+  --color-on-accent: #0d1117;
+
+  --color-success: #3fb950;
+  --color-warning: #d29922;
+  --color-error: #f85149;
+  --color-unread-indicator: #58a6ff;
+
+  --cat-0: #79c0ff;
+  --cat-0-bg: #1a2332;
+  --cat-1: #f778ba;
+  --cat-1-bg: #2d1726;
+  --cat-2: #e3b341;
+  --cat-2-bg: #2b2111;
+  --cat-3: #a5b4fc;
+  --cat-3-bg: #1e1b3a;
+  --cat-4: #c4b5fd;
+  --cat-4-bg: #251a3a;
+  --cat-5: #5eead4;
+  --cat-5-bg: #0f2a28;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.3);
+}
