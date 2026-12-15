@@ -33,7 +33,8 @@
     tabContent,
   }: Props = $props();
 
-  const buttons: HTMLButtonElement[] = [];
+  // $state so bind:this into the array is tracked (Svelte warns on a plain array)
+  const buttons: HTMLButtonElement[] = $state([]);
 
   // Automatic activation: arrow keys move focus AND select (the panels switch instantly)
   function handleKey(event: KeyboardEvent, index: number) {
