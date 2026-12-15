@@ -143,6 +143,14 @@
         "level": "intermediate",
         "projects": [
             {
+                "url": "./intermediate/space-tourism/dist/",
+                "explanation": "./explanations/IN_space-tourism.md",
+                "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/x8skdsukkmwiwxejthio.jpg",
+                "name": "Space Tourism Website",
+                "title": "SVELTE - TS - TAILWIND",
+                "subtitle": ""
+            },
+            {
                 "url": "./intermediate/weather-app/dist/",
                 "explanation": "./explanations/IN_weather-app.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/go73d9rjvzc8fsw13hy8.jpg",
