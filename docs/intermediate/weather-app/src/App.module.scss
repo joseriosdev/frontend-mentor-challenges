@@ -39,7 +39,8 @@
   }
 }
 
-// Results: one column on mobile and tablet; the hourly panel moves to the right from lg (T1.5).
+// Results: one column on mobile and tablet; from lg the hourly panel sits on the right,
+// stretched to the left column's height (grid items stretch by default).
 .results {
   display: grid;
   gap: 2rem;
@@ -47,6 +48,10 @@
 
   @include mq(md) {
     margin-top: 3rem;
+  }
+
+  @include mq(lg) {
+    grid-template-columns: minmax(0, 1fr) 24rem;
   }
 }
 

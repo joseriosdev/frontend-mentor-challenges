@@ -1,0 +1,66 @@
+@use '@/styles/abstracts' as *;
+
+.root {
+  position: relative;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--neutral-600);
+  font-size: 1rem;
+  transition: background-color 150ms;
+
+  &:hover:not(:disabled) {
+    background-color: var(--neutral-700);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.chevron {
+  width: 0.75rem;
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 0.625rem);
+  right: 0;
+  z-index: 10;
+  display: grid;
+  gap: 0.25rem;
+  width: 13.375rem;
+  padding: 0.5rem;
+  border: 1px solid var(--neutral-600);
+  border-radius: var(--radius-md);
+  background-color: var(--neutral-800);
+  box-shadow: var(--shadow-popup);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  cursor: pointer;
+
+  // Selected = the day shown; active = the one the arrows / pointer are on
+  &[aria-selected='true'],
+  &.active {
+    background-color: var(--neutral-700);
+  }
+
+}
+
+// Focus stays on the button, so for keyboard users the active option shows the ring
+// (offset 0, inside the panel). :has() limits it to keyboard focus, not mouse hover.
+.root:has(.trigger:focus-visible) .active {
+  @include focus-ring(0);
+}

@@ -1,6 +1,7 @@
 import { CurrentWeather } from '@/components/CurrentWeather/CurrentWeather'
 import { DailyForecast } from '@/components/DailyForecast/DailyForecast'
 import { Header } from '@/components/Header/Header'
+import { HourlyForecast } from '@/components/HourlyForecast/HourlyForecast'
 import { WeatherMetrics } from '@/components/WeatherMetrics/WeatherMetrics'
 import { useWeather } from '@/hooks/useWeather'
 import styles from './App.module.scss'
@@ -26,6 +27,8 @@ export default function App() {
               <WeatherMetrics current={forecast?.current ?? null} loading={loading} />
               <DailyForecast days={forecast?.days ?? null} loading={loading} />
             </div>
+            {/* A new key remounts the panel, so a new place starts on today again */}
+            <HourlyForecast key={place?.id ?? 'start'} forecast={forecast} loading={loading} />
           </div>
         )}
       </main>
