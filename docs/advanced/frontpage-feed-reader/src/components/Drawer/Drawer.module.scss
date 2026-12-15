@@ -1,0 +1,46 @@
+// Slides in from the left. @starting-style gives the "before" state when the
+// dialog opens, and `allow-discrete` lets display/overlay wait for the slide
+// out before the dialog disappears.
+.drawer {
+  width: min(85vw, 20rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  translate: -100% 0;
+  transition:
+    translate var(--duration-medium) ease-out,
+    display var(--duration-medium) allow-discrete,
+    overlay var(--duration-medium) allow-discrete;
+
+  &[open] {
+    translate: 0 0;
+
+    @starting-style {
+      translate: -100% 0;
+    }
+  }
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  :root[data-motion='reduce'] & {
+    transition: none;
+  }
+}
+
+.panel {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

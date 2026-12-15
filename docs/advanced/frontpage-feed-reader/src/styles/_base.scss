@@ -62,6 +62,12 @@ p {
   text-wrap: pretty;
 }
 
+// The hidden attribute is only a low-priority display: none in the browser's
+// stylesheet: any class setting display (grid, flex) would beat it
+[hidden] {
+  display: none !important;
+}
+
 ul[role='list'],
 ol[role='list'] {
   list-style: none;
@@ -80,6 +86,12 @@ a {
 // One focus style for everything, keyboard only
 :focus-visible {
   @include focus-ring;
+}
+
+// Headings and <main> receive focus from script (route change, skip link):
+// they are not controls, so no ring there
+[tabindex='-1']:focus {
+  outline: none;
 }
 
 #root {

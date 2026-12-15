@@ -1,0 +1,47 @@
+import { Inbox } from 'lucide-react';
+import { useMemo } from 'react';
+import { NavLink } from 'react-router';
+import { CategoryNav } from '@/components/CategoryNav/CategoryNav.tsx';
+import { CountBadge, UnreadText } from '@/components/CountBadge/CountBadge.tsx';
+import { HealthSummary } from '@/components/HealthSummary/HealthSummary.tsx';
+import { useLibrary } from '@/hooks/useLibrary.ts';
+import { useNow } from '@/hooks/useNow.ts';
+import { healthSummary, unreadCounts } from '@/lib/library.ts';
+import styles from './Sidebar.module.scss';
+
+interface SidebarProps {
+  id: string;
+  /** Called when a link is followed: the drawer closes */
+  onNavigate?: () => void;
+}
+
+/** The feeds navigation. The same component in the persistent sidebar and the drawer. */
+export function Sidebar({ id, onNavigate }: SidebarProps) {
+  const { state } = useLibrary();
+  const now = useNow();
+  const counts = useMemo(() => unreadCounts(state), [state]);
+  const health = useMemo(() => healthSummary(state, now), [state, now]);
+  const feeds = useMemo(() => Object.values(state.feeds), [state.feeds]);
+
+  return (
+    <nav id={id} aria-label="Feeds" className={styles.sidebar}>
+      <ul role="list" className={styles.main}>
+        <li>
+          <NavLink to="/app" end className={styles.link} onClick={onNavigate}>
+            <Inbox size={18} aria-hidden="true" />
+            <span>All Items</span>
+            <UnreadText count={counts.total} />
+            <CountBadge count={counts.total} />
+          </NavLink>
+        </li>
+      </ul>
+
+      <h2 className={styles.label}>Categories</h2>
+      <CategoryNav categories={state.categories} feeds={feeds} counts={counts} onNavigate={onNavigate} />
+
+      <div className={styles.footer}>
+        <HealthSummary summary={health} fetching={Object.keys(state.fetching).length} />
+      </div>
+    </nav>
+  );
+}
