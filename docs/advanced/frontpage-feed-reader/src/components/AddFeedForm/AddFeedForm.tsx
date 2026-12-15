@@ -6,7 +6,7 @@ import { useAnnounce } from '@/hooks/useAnnounce.ts';
 import { useLibrary } from '@/hooks/useLibrary.ts';
 import { addFeedErrorMessage, checkFeed } from '@/lib/add-feed.ts';
 import { addFeed } from '@/lib/db.ts';
-import { feedTitle } from '@/lib/library.ts';
+import { existingCategoryId, feedTitle } from '@/lib/library.ts';
 import type { Feed } from '@/lib/types.ts';
 import styles from './AddFeedForm.module.scss';
 
@@ -38,6 +38,8 @@ export function AddFeedForm({ inputRef }: AddFeedFormProps) {
   const [categoryId, setCategoryId] = useState('');
   const [form, setForm] = useState<FormState>({ status: 'idle' });
   const checking = form.status === 'checking';
+  // Derived, not stored: a category deleted while it is selected reads as Uncategorized
+  const selectedCategory = existingCategoryId(state.categories, categoryId) ?? '';
 
   // Leaving the page mid-check cancels the request
   const controller = useRef<AbortController | null>(null);
@@ -57,7 +59,7 @@ export function AddFeedForm({ inputRef }: AddFeedFormProps) {
     let checked;
     try {
       checked = await checkFeed(url, {
-        categoryId: categoryId || null,
+        categoryId: selectedCategory || null,
         existing: Object.values(state.feeds),
         now: new Date().toISOString(),
         signal: controller.current.signal,
@@ -119,7 +121,7 @@ export function AddFeedForm({ inputRef }: AddFeedFormProps) {
           <select
             id="feed-category"
             className={styles.select}
-            value={categoryId}
+            value={selectedCategory}
             onChange={(event) => setCategoryId(event.target.value)}
           >
             <option value="">Uncategorized</option>

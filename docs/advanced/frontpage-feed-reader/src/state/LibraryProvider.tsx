@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, t
 import sampleFeeds from '@/data/sample-feeds.json';
 import { useAnnounce } from '@/hooks/useAnnounce.ts';
 import * as db from '@/lib/db.ts';
-import { initialLibrary, libraryReducer, nextColorIndex, type LibraryAction, type LibraryState } from '@/lib/library.ts';
+import { existingCategoryId, initialLibrary, libraryReducer, nextColorIndex, type LibraryAction, type LibraryState } from '@/lib/library.ts';
 import { subscribeToChanges, type StoreName } from '@/lib/sync.ts';
 import type { Announce } from './announcer-context.ts';
 import { LibraryContext, type LibraryActions } from './library-context.ts';
@@ -65,7 +65,9 @@ function createActions(
       dispatch({ type: 'itemsMarkedUnread', ids });
       persist(db.markUnread(ids), { type: 'itemsMarkedRead', ids });
     },
-    editFeed(feed, patch) {
+    editFeed(feed, edit) {
+      // Checked against the latest state: the category may be gone by now
+      const patch = { ...edit, categoryId: existingCategoryId(getState().categories, edit.categoryId) };
       dispatch({ type: 'feedUpdated', id: feed.id, patch });
       const before = { customTitle: feed.customTitle, categoryId: feed.categoryId };
       persist(db.patchFeed(feed.id, patch), { type: 'feedUpdated', id: feed.id, patch: before });

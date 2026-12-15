@@ -247,6 +247,16 @@ export function nextColorIndex(categories: Category[]): number {
   return start;
 }
 
+/**
+ * The id if that category still exists, otherwise null (Uncategorized). A form
+ * keeps the id it was given, but the category can be deleted while it is open
+ * (on the same page or in another tab); a feed saved with a missing id would
+ * belong to no group and vanish from the sidebar and the feeds list.
+ */
+export function existingCategoryId(categories: Category[], id: string | null | undefined): string | null {
+  return id && categories.some((c) => c.id === id) ? id : null;
+}
+
 /** null when the name is fine; otherwise the message to show next to the field. */
 export function categoryNameError(name: string, categories: Category[], exceptId?: string): string | null {
   const trimmed = name.trim();

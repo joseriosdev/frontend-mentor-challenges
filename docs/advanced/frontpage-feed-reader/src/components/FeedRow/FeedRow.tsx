@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { FeedIcon } from '@/components/FeedIcon/FeedIcon.tsx';
 import { HealthBadge } from '@/components/HealthBadge/HealthBadge.tsx';
 import { formatRelativeTime } from '@/lib/format.ts';
-import { feedTitle, type FeedEdit } from '@/lib/library.ts';
+import { existingCategoryId, feedTitle, type FeedEdit } from '@/lib/library.ts';
 import type { Category, Feed, FeedHealth } from '@/lib/types.ts';
 import styles from './FeedRow.module.scss';
 
@@ -131,6 +131,8 @@ interface EditFeedFormProps {
 function EditFeedForm({ feed, categories, onSave, onCancel }: EditFeedFormProps) {
   const [title, setTitle] = useState(feedTitle(feed));
   const [categoryId, setCategoryId] = useState(feed.categoryId ?? '');
+  // Derived, not stored: a category deleted while the form is open reads as Uncategorized
+  const selectedCategory = existingCategoryId(categories, categoryId) ?? '';
   const titleInput = useRef<HTMLInputElement>(null);
   const ids = `edit-${feed.id}`;
 
@@ -144,7 +146,7 @@ function EditFeedForm({ feed, categories, onSave, onCancel }: EditFeedFormProps)
     const trimmed = title.trim();
     onSave({
       customTitle: trimmed && trimmed !== feed.title ? trimmed : undefined,
-      categoryId: categoryId || null,
+      categoryId: selectedCategory || null,
     });
   }
 
@@ -181,7 +183,7 @@ function EditFeedForm({ feed, categories, onSave, onCancel }: EditFeedFormProps)
         <select
           id={`${ids}-category`}
           className={styles.input}
-          value={categoryId}
+          value={selectedCategory}
           onChange={(event) => setCategoryId(event.target.value)}
         >
           <option value="">Uncategorized</option>
