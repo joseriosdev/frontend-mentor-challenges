@@ -16,7 +16,7 @@
 
   display: grid;
   gap: 1.5rem;
-  padding: 1.25rem;
+  padding: clamp(0.75rem, 5.5vw, 1.25rem); // 1.25rem from ~365px; tighter at 320px so "Precipitation" fits
 }
 
 .label {

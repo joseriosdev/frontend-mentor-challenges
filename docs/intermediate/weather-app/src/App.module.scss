@@ -28,7 +28,7 @@
   max-width: 12ch; // wraps like the mobile design: "How’s the / sky looking / today?"
   margin: 3rem auto;
   font-family: var(--font-display);
-  font-size: 3.25rem;
+  font-size: clamp(2.5rem, 14vw, 3.25rem); // 52px from 375px; smaller only on narrower screens
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
@@ -43,6 +43,9 @@
 // stretched to the left column's height (grid items stretch by default).
 .results {
   display: grid;
+  // minmax(0, 1fr), not the implicit auto track: an auto column grows to its content's
+  // min-content width (a long label), which ate the right padding at 320px.
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
   margin-top: 2rem;
 
@@ -58,6 +61,7 @@
 // Left column: today card, metrics, daily forecast
 .overview {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); // same min-content trap as .results
   align-content: start;
   gap: 1.25rem;
 
