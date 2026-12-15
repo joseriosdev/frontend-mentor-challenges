@@ -144,6 +144,7 @@
         "projects": [
             {
                 "url": "./intermediate/space-tourism/dist/",
+                "explanation": "./explanations/IN_space-tourism.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/x8skdsukkmwiwxejthio.jpg",
                 "name": "Space Tourism Website",
                 "title": "SVELTE - TS - TAILWIND",
