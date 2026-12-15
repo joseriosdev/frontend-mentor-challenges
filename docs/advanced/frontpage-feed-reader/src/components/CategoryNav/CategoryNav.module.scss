@@ -2,6 +2,9 @@
 
 .categories {
   display: grid;
+  // minmax(0, 1fr), not the implicit auto column: auto grows to the longest
+  // nowrap name and pushes past the sidebar, so the ellipsis never shows
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
 }
 
@@ -85,6 +88,7 @@
 
 .feeds {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin-inline-start: 1.75rem; // under the category name, past the chevron
 
   .link {

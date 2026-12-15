@@ -213,7 +213,11 @@ function ListView({ filter }: { filter: ListFilter }) {
             It may have been removed.
           </EmptyState>
         ) : scope.feeds.length === 0 ? (
-          <EmptyState icon={FolderOpen} title={`No feeds in ${scope.title} yet`}>
+          <EmptyState
+            icon={FolderOpen}
+            title={`No feeds in ${scope.title} yet`}
+            action={<Link to="/app/feeds#add">Add a feed in Manage feeds</Link>}
+          >
             Feeds you add to this category will show up here.
           </EmptyState>
         ) : items.length === 0 ? (

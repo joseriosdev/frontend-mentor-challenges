@@ -191,6 +191,36 @@ export async function saveFetchedItems(
   return { items, added };
 }
 
+/**
+ * Saves a feed the user just added, with its first items (the newest 200) and
+ * their HTML, in one transaction. The unique `url` index is the last word on
+ * duplicates: if another tab added the same address a moment ago, this
+ * returns 'duplicate' instead of failing halfway.
+ */
+export async function addFeed(
+  feed: Feed,
+  incoming: Item[],
+  contents: ItemContent[],
+): Promise<{ ok: true; items: Item[] } | { ok: false; reason: 'duplicate' }> {
+  const db = await openFrontpageDb();
+  const tx = db.transaction(['feeds', 'items', 'contents'], 'readwrite');
+  if (await tx.objectStore('feeds').index('url').getKey(feed.url)) {
+    tx.abort();
+    await tx.done.catch(() => {}); // the abort rejects `done`: expected here
+    return { ok: false, reason: 'duplicate' };
+  }
+  const { items } = mergeItems([], incoming);
+  const kept = new Set(items.map((i) => i.id));
+  await tx.objectStore('feeds').add(feed);
+  for (const item of items) await tx.objectStore('items').put(item);
+  for (const content of contents) {
+    if (kept.has(content.itemId)) await tx.objectStore('contents').put(content);
+  }
+  await tx.done;
+  postChange(['feeds', 'items']);
+  return { ok: true, items };
+}
+
 /** Removes a feed with its items, contents and read rows. Bookmarks stay. */
 export async function deleteFeed(feedId: string): Promise<void> {
   const db = await openFrontpageDb();

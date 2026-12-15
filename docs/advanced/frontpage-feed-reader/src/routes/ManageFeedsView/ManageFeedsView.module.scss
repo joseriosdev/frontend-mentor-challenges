@@ -1,0 +1,43 @@
+@use '@/styles/abstracts' as *;
+
+.page {
+  max-width: var(--feed-max-width);
+  padding-bottom: var(--space-16);
+}
+
+// Same rhythm as the list toolbar, so moving between views doesn't jump
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+
+  @include mq(md) {
+    padding-inline: var(--space-6);
+  }
+}
+
+.title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  scroll-margin-top: var(--topbar-height); // #add lands below the sticky bar
+
+  @include mq(md) {
+    padding-inline: var(--space-6);
+  }
+}
+
+.heading {
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+}
