@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Browser test 2: a feed the seed doesn't have, added by URL in Manage feeds.
+     No <image>, so the preview shows the letter tile. -->
+<rss version="2.0">
+  <channel>
+    <title>Example Weekly</title>
+    <link>https://example.org/</link>
+    <description>Notes on building for the web, every week.</description>
+    <language>en</language>
+    <item>
+      <title>Designing calm interfaces</title>
+      <link>https://example.org/posts/calm-interfaces</link>
+      <guid>https://example.org/posts/calm-interfaces</guid>
+      <pubDate>Tue, 10 Mar 2026 08:00:00 GMT</pubDate>
+      <description>Fewer badges, quieter colors, and why it helps.</description>
+    </item>
+    <item>
+      <title>Forms that forgive</title>
+      <link>https://example.org/posts/forgiving-forms</link>
+      <guid>https://example.org/posts/forgiving-forms</guid>
+      <pubDate>Mon, 09 Mar 2026 15:30:00 GMT</pubDate>
+      <description>Keep what people typed, and say what to fix.</description>
+    </item>
+  </channel>
+</rss>

@@ -13,10 +13,14 @@ export const NOW = '2026-03-10T12:00:00Z';
 
 export const DEAD_URL = 'https://example.com/this-feed-does-not-exist.xml';
 
+/** Not in the seed: browser test 2 adds it by URL */
+export const NEW_FEED_URL = 'https://example.org/feed.xml';
+
 const FIXTURES: Record<string, string> = {
   'https://css-tricks.com/feed/': fixture('rss2.xml'),
   'https://web.dev/feed.xml': fixture('atom.xml'),
   'https://blog.cloudflare.com/rss/': fixture('cloudflare.xml'),
+  [NEW_FEED_URL]: fixture('example-org.xml'),
 };
 
 /** A one-item RSS feed for every other seeded URL, dated this morning. */

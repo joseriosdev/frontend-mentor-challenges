@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mockFeedProxy, NOW } from './mock-proxy.ts';
+import { DEAD_URL, mockFeedProxy, NEW_FEED_URL, NOW } from './mock-proxy.ts';
 
 // UTC: day groups ("Today", "Yesterday") don't depend on the machine's timezone
 test.use({ timezoneId: 'UTC' });
@@ -73,4 +73,71 @@ test('first visit → browse a category → read an article and the next one', a
   for (const title of ['How we made edge caching twice as fast', nextTitle!]) {
     await expect(main.getByRole('article', { name: title })).toHaveAttribute('data-read', 'true');
   }
+});
+
+test('manage feeds: add (errors, then success), edit and remove a feed', async ({ page }) => {
+  await page.goto('./#/app');
+  const nav = page.getByRole('navigation', { name: 'Feeds' });
+  const main = page.getByRole('main');
+  await expect(main.getByRole('article').first()).toBeVisible();
+  await nav.getByRole('link', { name: 'Manage feeds' }).click();
+  await expect(main.getByRole('heading', { level: 1, name: 'Manage feeds' })).toBeFocused();
+
+  const url = main.getByLabel('Feed URL');
+  const add = main.getByRole('button', { name: 'Add feed' });
+
+  // Errors: specific, linked to the field (its accessible description), the
+  // typed text kept, focus back in the field
+  await url.fill('not a url');
+  await add.click();
+  await expect(url).toHaveAccessibleDescription(/This doesn't look like a web address/);
+  await expect(url).toHaveAttribute('aria-invalid', 'true');
+  await expect(url).toBeFocused();
+
+  await url.fill(DEAD_URL);
+  await add.click();
+  await expect(url).toHaveAccessibleDescription(/We couldn't find a feed at this address \(404\)/);
+  await expect(url).toHaveValue(DEAD_URL);
+
+  await url.fill('https://css-tricks.com/feed/');
+  await add.click();
+  await expect(url).toHaveAccessibleDescription(/You already follow CSS-Tricks/);
+
+  // Success, into Design: the preview shows what was found, the sidebar has it
+  await url.fill(NEW_FEED_URL);
+  await main.getByRole('combobox', { name: 'Category' }).selectOption({ label: 'Design' });
+  await add.click();
+  const preview = main.getByRole('region', { name: 'Example Weekly' });
+  await expect(preview).toContainText('Notes on building for the web, every week.');
+  await expect(preview).toContainText('2 items · Design');
+  await expect(preview.locator('span[aria-hidden="true"]').first()).toHaveText('E'); // letter tile (no icon)
+  await expect(url).toHaveValue('');
+  await expect(url).not.toHaveAttribute('aria-invalid');
+  const design = nav.getByRole('listitem').filter({ has: page.getByRole('link', { name: /^Design, / }) });
+  await expect(design.getByRole('link', { name: 'Example Weekly, 2 unread' })).toBeVisible();
+
+  // Its articles are in its own list
+  await design.getByRole('link', { name: 'Example Weekly, 2 unread' }).click();
+  await expect(main.getByRole('article', { name: 'Designing calm interfaces' })).toBeVisible();
+  await nav.getByRole('link', { name: 'Manage feeds' }).click();
+
+  // Edit the title inline: the sidebar follows, focus returns to Edit
+  await main.getByRole('button', { name: /^Edit Example Weekly$/ }).click();
+  await main.getByLabel('Title').fill('Example');
+  await main.getByRole('button', { name: 'Save' }).click();
+  await expect(design.getByRole('link', { name: 'Example, 2 unread' })).toBeVisible();
+  await expect(main.getByRole('button', { name: /^Edit Example$/ })).toBeFocused();
+
+  // Remove after confirming: gone from the sidebar, its articles gone
+  await main.getByRole('button', { name: /^Remove Example$/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Remove Example?' });
+  await expect(dialog).toContainText('Its 2 items and read history will be deleted');
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await dialog.getByRole('button', { name: 'Remove feed' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(nav.getByRole('link', { name: /^Example/ })).toHaveCount(0);
+  await expect(main.getByRole('heading', { level: 4, name: 'Example' })).toHaveCount(0);
+  await nav.getByRole('link', { name: /^All Items/ }).click();
+  await expect(main.getByRole('article').first()).toBeVisible();
+  await expect(main.getByRole('article', { name: /Designing calm interfaces|Forms that forgive/ })).toHaveCount(0);
 });
