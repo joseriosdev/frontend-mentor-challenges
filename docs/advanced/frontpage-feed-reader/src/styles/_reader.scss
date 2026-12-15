@@ -1,0 +1,138 @@
+// Typography for sanitized feed HTML in the reader view. Global on purpose:
+// the markup comes from the feeds, so it can't carry CSS Module class names.
+// Only fluid rules here, no media queries. The --reader-* settings are the
+// reading preferences (Settings, T5); these are their defaults.
+
+:root {
+  --reader-size: 1.125rem;
+  --reader-leading: 1.7;
+  --reader-measure: 42rem;
+  --reader-font: var(--font-serif);
+}
+
+.readerContent {
+  font-family: var(--reader-font);
+  font-size: var(--reader-size);
+  line-height: var(--reader-leading);
+  overflow-wrap: break-word; // long URLs and words wrap instead of widening the page
+
+  > * + * {
+    margin-top: 1.1em;
+  }
+
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin-top: 1.6em;
+    font-family: var(--font-sans);
+    font-weight: var(--font-semibold);
+    line-height: var(--leading-snug);
+  }
+
+  h2 {
+    font-size: 1.35em;
+  }
+
+  h3 {
+    font-size: 1.15em;
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-size: 1em;
+  }
+
+  a {
+    text-decoration: underline;
+  }
+
+  ul,
+  ol {
+    padding-inline-start: 1.5em;
+  }
+
+  li + li {
+    margin-top: 0.35em;
+  }
+
+  img,
+  video,
+  picture {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+  }
+
+  figure {
+    margin-inline: 0;
+  }
+
+  figcaption {
+    margin-top: var(--space-2);
+    color: var(--color-text-secondary);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+  }
+
+  blockquote {
+    padding-inline-start: 1em;
+    border-inline-start: 3px solid var(--color-border);
+    color: var(--color-text-secondary);
+  }
+
+  code,
+  kbd,
+  samp {
+    padding: 0.1em 0.3em;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-tertiary);
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+
+  // Code blocks scroll inside themselves, never the page
+  pre {
+    max-width: 100%;
+    padding: var(--space-4);
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-secondary);
+    font-size: 0.8em;
+    line-height: var(--leading-relaxed);
+
+    code {
+      padding: 0;
+      background: none;
+      font-size: inherit;
+      white-space: pre;
+    }
+  }
+
+  .tableScroll {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    border-collapse: collapse;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+  }
+
+  th,
+  td {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--color-border);
+  }
+}

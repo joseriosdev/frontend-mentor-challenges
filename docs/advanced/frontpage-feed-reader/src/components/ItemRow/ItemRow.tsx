@@ -1,4 +1,5 @@
 import { Circle, CircleCheck, ExternalLink } from 'lucide-react';
+import { Link } from 'react-router';
 import { CategoryTag } from '@/components/CategoryTag/CategoryTag.tsx';
 import { FeedIcon } from '@/components/FeedIcon/FeedIcon.tsx';
 import { UnreadDot } from '@/components/UnreadDot/UnreadDot.tsx';
@@ -31,17 +32,25 @@ export function ItemRow({ item, feed, category, unread, now, onOpen, onToggleRea
   return (
     <article className={styles.row} aria-labelledby={titleId} data-read={!unread}>
       <h3 id={titleId} className={styles.title}>
-        <a
-          href={item.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.titleLink}
-          onClick={() => onOpen(item)}
-        >
-          {unread && <span className="visually-hidden">Unread, </span>}
-          {item.title || 'Untitled'}
-          <span className="visually-hidden"> (opens in new tab)</span>
-        </a>
+        {/* Full articles open in the reader; summaries open the original site */}
+        {item.hasFullContent ? (
+          <Link to={`/app/read/${encodeURIComponent(item.id)}`} className={styles.titleLink} onClick={() => onOpen(item)}>
+            {unread && <span className="visually-hidden">Unread, </span>}
+            {item.title || 'Untitled'}
+          </Link>
+        ) : (
+          <a
+            href={item.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.titleLink}
+            onClick={() => onOpen(item)}
+          >
+            {unread && <span className="visually-hidden">Unread, </span>}
+            {item.title || 'Untitled'}
+            <span className="visually-hidden"> (opens in new tab)</span>
+          </a>
+        )}
       </h3>
       <p className={styles.meta}>
         <FeedIcon title={source} iconUrl={feed?.iconUrl} size={0.875} />

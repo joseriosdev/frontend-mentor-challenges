@@ -1,6 +1,6 @@
 import { CheckCheck, FolderOpen, Inbox, SearchX } from 'lucide-react';
-import { useMemo } from 'react';
-import { Link, useParams } from 'react-router';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router';
 import { EmptyState } from '@/components/EmptyState/EmptyState.tsx';
 import { ItemList } from '@/components/ItemList/ItemList.tsx';
 import { ListToolbar } from '@/components/ListToolbar/ListToolbar.tsx';
@@ -12,6 +12,7 @@ import { useLibrary } from '@/hooks/useLibrary.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useUndoToast } from '@/hooks/useUndoToast.ts';
 import { usePrefs } from '@/hooks/usePrefs.ts';
+import type { RestoreState } from '@/hooks/useRouteFocus.ts';
 import { PAGE_SIZE, useVisibleItems } from '@/hooks/useVisibleItems.ts';
 import { feedTitle, groupByDay, UNCATEGORIZED, unreadCounts, unreadIdsIn, type LibraryState } from '@/lib/library.ts';
 import type { Feed, Item, ListFilter } from '@/lib/types.ts';
@@ -31,6 +32,13 @@ export function FeedView() {
   );
   return <ListView key={`${filter.kind}:${'id' in filter ? filter.id : ''}`} filter={filter} />;
 }
+
+/**
+ * Where each list was left when an article was opened: scroll position, how
+ * many pages were shown, which item. Module level: it outlives the unmounted
+ * list (the reader replaces it) and resets on reload, which is what we want.
+ */
+const listMemory = new Map<string, { scrollY: number; pages: number; itemId: string }>();
 
 interface Scope {
   title: string;
@@ -74,14 +82,19 @@ function describeScope(state: LibraryState, filter: ListFilter): Scope {
 }
 
 function ListView({ filter }: { filter: ListFilter }) {
-  const { state, actions } = useLibrary();
+  const { state, dispatch, actions } = useLibrary();
+  const location = useLocation();
+  // Captured once, on mount: are we coming back from the reader?
+  const [restore] = useState(() =>
+    (location.state as RestoreState | null)?.restoreScroll ? listMemory.get(location.pathname) : undefined,
+  );
   const { prefs, dispatch: prefsDispatch } = usePrefs();
   const announce = useAnnounce();
   const showUndo = useUndoToast();
   const now = useNow();
 
   const scope = useMemo(() => describeScope(state, filter), [state, filter]);
-  const { items, shown, hasMore, loadMore } = useVisibleItems(state, filter, prefs.sort);
+  const { items, shown, hasMore, loadMore, pages } = useVisibleItems(state, filter, prefs.sort, restore?.pages);
   const groups = useMemo(() => groupByDay(shown, new Date(now)), [shown, now]);
 
   function showMore() {
@@ -90,6 +103,10 @@ function ListView({ filter }: { filter: ListFilter }) {
   }
   function openItem(item: Item) {
     if (!state.readIds.has(item.id)) actions.markRead([item.id]);
+    if (!item.hasFullContent) return; // the original opens in a new tab; we stay here
+    // The reader walks this list (prev/next) and links back to it
+    dispatch({ type: 'listViewed', list: { ids: items.map((i) => i.id), path: location.pathname, title: scope.title } });
+    listMemory.set(location.pathname, { scrollY: window.scrollY, pages, itemId: item.id });
   }
 
   function toggleRead(item: Item, unread: boolean) {
@@ -118,6 +135,16 @@ function ListView({ filter }: { filter: ListFilter }) {
   // shift score of 3 instead of 0. Later visits render from IndexedDB at once.
   const pending = scope.feeds.filter((f) => !f.lastFetchedAt).length;
   const loading = state.status !== 'ready' || pending > 0;
+
+  // Back from the reader: same scroll position, focus on the article we opened.
+  // A layout effect runs before paint, so the list never flashes at the top.
+  const restored = useRef(false);
+  useLayoutEffect(() => {
+    if (!restore || restored.current || loading) return;
+    restored.current = true;
+    window.scrollTo(0, restore.scrollY);
+    document.getElementById(`item-title-${restore.itemId}`)?.querySelector('a')?.focus({ preventScroll: true });
+  });
 
   return (
     <div className={styles.view}>

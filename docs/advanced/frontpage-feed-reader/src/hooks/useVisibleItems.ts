@@ -11,6 +11,8 @@ interface VisibleItems {
   shown: Item[];
   hasMore: boolean;
   loadMore: () => void;
+  /** Pages shown, to come back to the same depth later */
+  pages: number;
 }
 
 /**
@@ -24,5 +26,5 @@ export function useVisibleItems(state: LibraryState, filter: ListFilter, sort: S
   const items = useMemo(() => visibleItems(state, filter, sort), [state, filter, sort]);
   const shown = useMemo(() => items.slice(0, pages * PAGE_SIZE), [items, pages]);
   const loadMore = useCallback(() => setPages((p) => p + 1), []);
-  return { items, shown, hasMore: shown.length < items.length, loadMore };
+  return { items, shown, hasMore: shown.length < items.length, loadMore, pages };
 }
