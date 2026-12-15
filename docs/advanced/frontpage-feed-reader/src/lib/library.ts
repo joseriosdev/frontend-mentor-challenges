@@ -1,0 +1,332 @@
+// The library state: feeds, categories, items, read state, bookmarks and which
+// feeds are fetching. libraryReducer is the only place it changes; selectors
+// derive everything the UI shows (counts, lists, day groups, health), so no
+// value is stored twice. Pure: no React, no IndexedDB, no clock.
+
+import { feedHealth } from './fetch-status.ts';
+import type { Bookmark, BookmarkSnapshot, Category, Feed, FeedHealth, Item, ListFilter, SortOrder } from './types.ts';
+
+export const UNCATEGORIZED = 'uncategorized';
+export const MAX_ITEMS_PER_FEED = 200;
+
+export interface LibraryState {
+  status: 'loading' | 'ready';
+  feeds: Record<string, Feed>;
+  /** Sorted by `order` */
+  categories: Category[];
+  items: Record<string, Item>;
+  readIds: ReadonlySet<string>;
+  bookmarks: Record<string, Bookmark>;
+  /** Feeds with a fetch in flight */
+  fetching: Record<string, true>;
+  /** Ids of the last list shown, so the reader can go to previous/next */
+  lastListIds: string[];
+}
+
+export const initialLibrary: LibraryState = {
+  status: 'loading',
+  feeds: {},
+  categories: [],
+  items: {},
+  readIds: new Set(),
+  bookmarks: {},
+  fetching: {},
+  lastListIds: [],
+};
+
+export type LibraryAction =
+  | {
+      type: 'libraryLoaded';
+      feeds: Feed[];
+      categories: Category[];
+      items: Item[];
+      readIds: string[];
+      bookmarks: Bookmark[];
+    }
+  | { type: 'feedAdded'; feed: Feed; items: Item[] }
+  | { type: 'feedUpdated'; feed: Feed }
+  | { type: 'feedRemoved'; id: string }
+  | { type: 'categoryAdded'; category: Category }
+  | { type: 'categoryRenamed'; id: string; name: string }
+  | { type: 'categoryMoved'; id: string; direction: 'up' | 'down' }
+  | { type: 'categoryDeleted'; id: string; moveFeedsTo: string | null }
+  | { type: 'fetchStarted'; feedId: string }
+  /** `items`: the feed's complete item list after merging and pruning */
+  | { type: 'feedFetched'; feed: Feed; items: Item[] }
+  | { type: 'feedFailed'; feed: Feed }
+  | { type: 'itemsMarkedRead'; ids: string[] }
+  | { type: 'itemsMarkedUnread'; ids: string[] }
+  | { type: 'bookmarkToggled'; itemId: string; snapshot: BookmarkSnapshot; at: string }
+  | { type: 'listViewed'; ids: string[] };
+
+export function libraryReducer(state: LibraryState, action: LibraryAction): LibraryState {
+  switch (action.type) {
+    case 'libraryLoaded':
+      return {
+        ...state,
+        status: 'ready',
+        feeds: byId(action.feeds),
+        categories: sortCategories(action.categories),
+        items: byId(action.items),
+        readIds: new Set(action.readIds),
+        bookmarks: Object.fromEntries(action.bookmarks.map((b) => [b.itemId, b])),
+      };
+
+    case 'feedAdded':
+      return {
+        ...state,
+        feeds: { ...state.feeds, [action.feed.id]: action.feed },
+        items: { ...state.items, ...byId(action.items) },
+      };
+
+    case 'feedUpdated':
+      return { ...state, feeds: { ...state.feeds, [action.feed.id]: action.feed } };
+
+    case 'feedRemoved': {
+      const { [action.id]: _removed, ...feeds } = state.feeds;
+      const items = withoutFeedItems(state.items, action.id);
+      return {
+        ...state,
+        feeds,
+        items,
+        readIds: keepExisting(state.readIds, items),
+        fetching: omit(state.fetching, action.id),
+        // bookmarks stay: they hold a snapshot of the item
+      };
+    }
+
+    case 'categoryAdded':
+      return { ...state, categories: sortCategories([...state.categories, action.category]) };
+
+    case 'categoryRenamed':
+      return {
+        ...state,
+        categories: state.categories.map((c) => (c.id === action.id ? { ...c, name: action.name } : c)),
+      };
+
+    case 'categoryMoved': {
+      const list = [...state.categories];
+      const from = list.findIndex((c) => c.id === action.id);
+      const to = action.direction === 'up' ? from - 1 : from + 1;
+      if (from < 0 || to < 0 || to >= list.length) return state;
+      [list[from], list[to]] = [list[to], list[from]];
+      return { ...state, categories: list.map((c, order) => ({ ...c, order })) };
+    }
+
+    case 'categoryDeleted': {
+      const feeds = Object.fromEntries(
+        Object.values(state.feeds).map((f) => [
+          f.id,
+          f.categoryId === action.id ? { ...f, categoryId: action.moveFeedsTo } : f,
+        ]),
+      );
+      const categories = state.categories.filter((c) => c.id !== action.id).map((c, order) => ({ ...c, order }));
+      return { ...state, feeds, categories };
+    }
+
+    case 'fetchStarted':
+      return { ...state, fetching: { ...state.fetching, [action.feedId]: true } };
+
+    case 'feedFetched': {
+      const items = { ...withoutFeedItems(state.items, action.feed.id), ...byId(action.items) };
+      return {
+        ...state,
+        feeds: { ...state.feeds, [action.feed.id]: action.feed },
+        items,
+        readIds: keepExisting(state.readIds, items),
+        fetching: omit(state.fetching, action.feed.id),
+      };
+    }
+
+    case 'feedFailed':
+      return {
+        ...state,
+        feeds: { ...state.feeds, [action.feed.id]: action.feed },
+        fetching: omit(state.fetching, action.feed.id),
+      };
+
+    case 'itemsMarkedRead': {
+      const readIds = new Set(state.readIds);
+      for (const id of action.ids) readIds.add(id);
+      return { ...state, readIds };
+    }
+
+    case 'itemsMarkedUnread': {
+      const readIds = new Set(state.readIds);
+      for (const id of action.ids) readIds.delete(id);
+      return { ...state, readIds };
+    }
+
+    case 'bookmarkToggled': {
+      if (state.bookmarks[action.itemId]) {
+        return { ...state, bookmarks: omit(state.bookmarks, action.itemId) };
+      }
+      const bookmark: Bookmark = { itemId: action.itemId, savedAt: action.at, snapshot: action.snapshot };
+      return { ...state, bookmarks: { ...state.bookmarks, [action.itemId]: bookmark } };
+    }
+
+    case 'listViewed':
+      return { ...state, lastListIds: action.ids };
+  }
+}
+
+// ── Pure helpers used by the reducer and by db.ts ──────────────────────────
+
+/**
+ * Merges a fresh fetch into a feed's stored items. Same id = same item: it is
+ * updated, but keeps the time it was first seen. Keeps the `keep` newest.
+ */
+export function mergeItems(
+  existing: Item[],
+  incoming: Item[],
+  keep = MAX_ITEMS_PER_FEED,
+): { items: Item[]; removedIds: string[] } {
+  const merged = new Map(existing.map((i) => [i.id, i]));
+  for (const item of incoming) {
+    const old = merged.get(item.id);
+    merged.set(
+      item.id,
+      old
+        ? { ...item, fetchedAt: old.fetchedAt, sortDate: item.publishedAt ?? old.fetchedAt }
+        : item,
+    );
+  }
+  const sorted = [...merged.values()].sort(compareNewest);
+  return { items: sorted.slice(0, keep), removedIds: sorted.slice(keep).map((i) => i.id) };
+}
+
+export function feedTitle(feed: Feed): string {
+  return feed.customTitle || feed.title;
+}
+
+export function snapshotOf(item: Item, feed: Feed | undefined): BookmarkSnapshot {
+  return {
+    title: item.title,
+    link: item.link,
+    feedTitle: feed ? feedTitle(feed) : '',
+    excerpt: item.excerpt,
+    publishedAt: item.publishedAt,
+    hasFullContent: item.hasFullContent,
+  };
+}
+
+// ── Selectors ──────────────────────────────────────────────────────────────
+
+function inFilter(state: LibraryState, item: Item, filter: ListFilter): boolean {
+  if (filter.kind === 'all') return true;
+  if (filter.kind === 'feed') return item.feedId === filter.id;
+  const categoryId = state.feeds[item.feedId]?.categoryId ?? null;
+  return filter.id === UNCATEGORIZED ? categoryId === null : categoryId === filter.id;
+}
+
+export function visibleItems(state: LibraryState, filter: ListFilter, sort: SortOrder = 'newest'): Item[] {
+  const list = Object.values(state.items).filter((item) => inFilter(state, item, filter));
+  list.sort(compareNewest);
+  return sort === 'oldest' ? list.reverse() : list;
+}
+
+/** Unread ids in a list: what "Mark all as read" marks (and Undo restores). */
+export function unreadIdsIn(state: LibraryState, filter: ListFilter): string[] {
+  return Object.values(state.items)
+    .filter((item) => !state.readIds.has(item.id) && inFilter(state, item, filter))
+    .map((item) => item.id);
+}
+
+export interface UnreadCounts {
+  total: number;
+  byFeed: Record<string, number>;
+  byCategory: Record<string, number>;
+  uncategorized: number;
+}
+
+export function unreadCounts(state: LibraryState): UnreadCounts {
+  const counts: UnreadCounts = { total: 0, byFeed: {}, byCategory: {}, uncategorized: 0 };
+  for (const item of Object.values(state.items)) {
+    if (state.readIds.has(item.id)) continue;
+    const feed = state.feeds[item.feedId];
+    if (!feed) continue;
+    counts.total++;
+    counts.byFeed[feed.id] = (counts.byFeed[feed.id] ?? 0) + 1;
+    if (feed.categoryId === null) counts.uncategorized++;
+    else counts.byCategory[feed.categoryId] = (counts.byCategory[feed.categoryId] ?? 0) + 1;
+  }
+  return counts;
+}
+
+/** Newest item date per feed (for the "stale" rule). */
+export function newestItemDates(state: LibraryState): Record<string, string> {
+  const newest: Record<string, string> = {};
+  for (const item of Object.values(state.items)) {
+    if (!newest[item.feedId] || item.sortDate > newest[item.feedId]) newest[item.feedId] = item.sortDate;
+  }
+  return newest;
+}
+
+export function healthSummary(state: LibraryState, now: number): Record<FeedHealth, number> {
+  const newest = newestItemDates(state);
+  const summary: Record<FeedHealth, number> = { active: 0, stale: 0, error: 0 };
+  for (const feed of Object.values(state.feeds)) summary[feedHealth(feed, newest[feed.id] ?? null, now)]++;
+  return summary;
+}
+
+export interface DayGroup {
+  key: string;
+  label: string;
+  items: Item[];
+}
+
+/** Groups a sorted list by local calendar day: Today, Yesterday, weekday, date. */
+export function groupByDay(items: Item[], now: Date, locale = 'en-GB'): DayGroup[] {
+  const groups: DayGroup[] = [];
+  const today = startOfDay(now);
+  for (const item of items) {
+    const date = new Date(item.sortDate);
+    const day = startOfDay(date);
+    const key = String(day);
+    let group = groups[groups.length - 1];
+    if (!group || group.key !== key) {
+      group = { key, label: dayLabel(date, Math.round((today - day) / 86_400_000), locale), items: [] };
+      groups.push(group);
+    }
+    group.items.push(item);
+  }
+  return groups;
+}
+
+function dayLabel(date: Date, daysAgo: number, locale: string): string {
+  if (daysAgo <= 0) return 'Today';
+  if (daysAgo === 1) return 'Yesterday';
+  if (daysAgo < 7) return date.toLocaleDateString(locale, { weekday: 'long' });
+  return date.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function startOfDay(date: Date): number {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+}
+
+// ── Small utilities ────────────────────────────────────────────────────────
+
+function compareNewest(a: Item, b: Item): number {
+  return a.sortDate < b.sortDate ? 1 : a.sortDate > b.sortDate ? -1 : a.id.localeCompare(b.id);
+}
+
+function byId<T extends { id: string }>(list: T[]): Record<string, T> {
+  return Object.fromEntries(list.map((x) => [x.id, x]));
+}
+
+function sortCategories(list: Category[]): Category[] {
+  return [...list].sort((a, b) => a.order - b.order);
+}
+
+function withoutFeedItems(items: Record<string, Item>, feedId: string): Record<string, Item> {
+  return Object.fromEntries(Object.entries(items).filter(([, item]) => item.feedId !== feedId));
+}
+
+function keepExisting(readIds: ReadonlySet<string>, items: Record<string, Item>): ReadonlySet<string> {
+  return new Set([...readIds].filter((id) => id in items));
+}
+
+function omit<T>(record: Record<string, T>, key: string): Record<string, T> {
+  const { [key]: _omitted, ...rest } = record;
+  return rest;
+}

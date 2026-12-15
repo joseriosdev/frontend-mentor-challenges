@@ -1,6 +1,6 @@
 // Shared types. The parser produces Parsed*; normalizeItems() turns those into
-// the stored Item / ItemContent records. Library-level types (Feed, Category,
-// bookmarks, fetch status) are added in T1.4.
+// the stored Item / ItemContent records. Feed, Category, Bookmark… are the
+// library records kept in IndexedDB (see db.ts) and in LibraryState.
 
 export type FeedFormat = 'rss2' | 'atom' | 'rss1';
 
@@ -52,3 +52,86 @@ export interface ItemContent {
   itemId: string;
   html: string;
 }
+
+// ── Library ────────────────────────────────────────────────────────────────
+
+/** Why a fetch failed: the proxy's error kinds, plus parser and client ones. */
+export type FetchErrorKind =
+  | 'invalid-url'
+  | 'blocked'
+  | 'rate-limited'
+  | 'timeout'
+  | 'network'
+  | 'http'
+  | 'not-xml'
+  | 'too-large'
+  | 'proxy-unavailable'
+  | 'not-a-feed'
+  | 'unparseable';
+
+/** Result of fetchFeed(): never thrown, always returned. */
+export type FetchResult =
+  | { ok: true; xml: string; finalUrl: string; permanentRedirect: boolean; fetchedAt: string }
+  | { ok: false; kind: FetchErrorKind; status?: number };
+
+export interface FeedError {
+  kind: FetchErrorKind;
+  status?: number;
+  temporary: boolean;
+  message: string;
+  at: string;
+}
+
+export interface Feed {
+  id: string;
+  url: string;
+  siteUrl?: string;
+  title: string;
+  /** The user's own title; shown instead of `title` when set */
+  customTitle?: string;
+  description?: string;
+  iconUrl?: string;
+  language?: string;
+  categoryId: string | null;
+  addedAt: string;
+  lastFetchedAt?: string;
+  lastSuccessAt?: string;
+  lastError?: FeedError;
+  /** Failed fetches in a row (resets on success); drives the backoff */
+  errorCount: number;
+  nextRetryAt?: string;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  order: number;
+  /** Index into the --cat-0…5 colors, fixed at creation */
+  colorIndex: number;
+}
+
+export interface BookmarkSnapshot {
+  title: string;
+  link: string;
+  feedTitle: string;
+  excerpt: string;
+  publishedAt: string | null;
+  hasFullContent: boolean;
+}
+
+/** A saved item. The snapshot keeps it readable after its feed is removed. */
+export interface Bookmark {
+  itemId: string;
+  savedAt: string;
+  snapshot: BookmarkSnapshot;
+}
+
+export type FeedHealth = 'active' | 'stale' | 'error';
+
+/** Which items a list shows. Category id 'uncategorized' = feeds with no category. */
+export type ListFilter =
+  | { kind: 'all' }
+  | { kind: 'category'; id: string }
+  | { kind: 'feed'; id: string };
+
+export type SortOrder = 'newest' | 'oldest';
