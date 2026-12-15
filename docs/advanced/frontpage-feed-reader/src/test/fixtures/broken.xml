@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Broken But Readable</title>
+    <link>https://broken.example/</link>
+    <item>
+      <title>Tom & Jerry return</title>
+      <link>https://broken.example/1</link>
+      <pubDate>Tue, 10 Mar 2026 09:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Second item survives</title>
+      <link>https://broken.example/2</link>
+    </item>
+    <item><ti
