@@ -60,7 +60,7 @@ Execute the requested action: $ARGUMENTS
 | `start` | Create the current ticket's branch and run all its steps, one commit per step, explaining as you go; ends by running `build` |
 | `build` | Build/compile the deployable version into `docs/<level>/<project-name>/`, add or update its showcase card (`rawProjectsData.json`, placed first in its level) and README row, and check it loads from its sub-path |
 | `review` | Check goals met, code quality, scope creep, repo conventions |
-| `explain` | Educational walkthrough: what changed, how the code works, concepts, patterns and principles, and why |
+| `explain` | Educational walkthrough: what changed, how the code works, concepts, patterns and principles, and why. With several tickets, a ticket in progress is explained in the chat only; the last ticket writes one file for the whole project, a page per ticket |
 | `complete` | Merge the ticket's branch into main, move to the next ticket or reset the working file, push |
 
 See [actions/](actions/) for detailed instructions. Read only the file for the requested action.

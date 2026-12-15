@@ -16,5 +16,5 @@
 7. Commit the reset: `chore: reset current-feature.md after completing <project>`
 8. Push `main` to origin ONCE (single push with all changes).
 9. If the branch was previously pushed, delete it from origin.
-10. If there is a next ticket, tell the user to run `/feature start` for it.
+10. If there is a next ticket, tell the user to run `/feature start` for it. After the last ticket of a plan with several tickets, if `docs/explanations/` has no up-to-date file for the project, suggest `/feature explain <project>`: only then is the whole-project explanation (a page per ticket) written.
 11. Remind the user that the live site deploys `docs/` from `main` as-is, with no build step: for build-step projects, the committed build output is what goes live, so after every later source change run `/feature build` (or the build command) and commit the output.
