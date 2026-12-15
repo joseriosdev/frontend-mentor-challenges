@@ -30,6 +30,21 @@
       } catch (e) {
         // no storage or a broken value: the OS preferences apply
       }
+      // The landing page's hero screenshot is its largest paint, but React
+      // creates the <img>: preload it now, in the theme the page will show
+      // (same srcset/sizes as LandingPage.tsx, so the browser reuses it)
+      if (location.hash === '' || location.hash === '#/') {
+        var forced = document.documentElement.getAttribute('data-theme');
+        var dark = forced ? forced === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        var shot = './images/app-screenshot-' + (dark ? 'dark' : 'light') + '-';
+        var preload = document.createElement('link');
+        preload.rel = 'preload';
+        preload.as = 'image';
+        preload.setAttribute('imagesrcset', shot + '640.webp 640w, ' + shot + '1280.webp 1280w');
+        preload.setAttribute('imagesizes', '(min-width: 64rem) min(40rem, 50vw), 100vw');
+        preload.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(preload);
+      }
     </script>
   </head>
   <body>

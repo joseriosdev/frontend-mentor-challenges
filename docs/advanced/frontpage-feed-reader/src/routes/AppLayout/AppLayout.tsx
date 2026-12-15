@@ -9,17 +9,31 @@ import { DESKTOP_QUERY, useMediaQuery } from '@/hooks/useMediaQuery.ts';
 import { usePrefs } from '@/hooks/usePrefs.ts';
 import { useRouteFocus } from '@/hooks/useRouteFocus.ts';
 import { setMeta } from '@/lib/db.ts';
+import { LibraryProvider } from '@/state/LibraryProvider.tsx';
 import { ToastProvider } from '@/state/ToastProvider.tsx';
 import styles from './AppLayout.module.scss';
 
 const NAV_ID = 'feeds-nav';
 
 /**
+ * The dashboard route. It brings the library with it: LibraryProvider (and so
+ * IndexedDB, the reducer and the sample feeds) lives in this lazy chunk, not
+ * in the bundle the landing page loads.
+ */
+export function AppLayout() {
+  return (
+    <LibraryProvider>
+      <AppShell />
+    </LibraryProvider>
+  );
+}
+
+/**
  * The dashboard shell: skip link → top bar → sidebar (persistent from lg, a
  * modal drawer below) → main. The sidebar is rendered once, in one place or
  * the other, so its ids and links never exist twice.
  */
-export function AppLayout() {
+function AppShell() {
   const feedRefresh = useFeedRefresh();
   useRouteFocus();
   const { prefs, dispatch } = usePrefs();

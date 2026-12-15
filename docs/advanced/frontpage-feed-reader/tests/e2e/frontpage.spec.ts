@@ -142,8 +142,7 @@ test('manage feeds: add (errors, then success), edit and remove a feed', async (
   await expect(main.getByRole('article', { name: /Designing calm interfaces|Forms that forgive/ })).toHaveCount(0);
 });
 
-// Test 3 without its settings part (theme and text size arrive in T5)
-test('search, bookmark and layout persist', async ({ page }) => {
+test('search, bookmark, layout and settings persist', async ({ page }) => {
   await page.goto('./#/app');
   const nav = page.getByRole('navigation', { name: 'Feeds' });
   const main = page.getByRole('main');
@@ -181,8 +180,29 @@ test('search, bookmark and layout persist', async ({ page }) => {
   await expect(main.getByRole('article')).toHaveCount(1);
   await expect(main.getByRole('article')).toHaveAccessibleName(/Container queries in practice/);
 
-  // Reload: Saved still has the item, and lists still render as a card grid
+  // Open Settings and choose Dark theme and text size L: each applies at once
+  // and is announced. Segments are clicked by their label, like a user does
+  await page.getByRole('banner').getByRole('link', { name: 'Settings' }).click();
+  await expect(main.getByRole('heading', { level: 1, name: 'Settings' })).toBeFocused();
+  const html = page.locator('html');
+  const announcer = page.locator('[role=status][aria-live=polite]').first();
+  const theme = main.getByRole('group', { name: 'Theme' });
+  await theme.locator('label', { has: page.getByRole('radio', { name: 'Dark' }) }).click();
+  await expect(theme.getByRole('radio', { name: 'Dark' })).toBeChecked();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(announcer).toHaveText('Dark theme on');
+  const size = main.getByRole('group', { name: 'Text size' });
+  await size.locator('label', { has: page.getByRole('radio', { name: 'L (large)' }) }).click();
+  await expect(announcer).toHaveText('Text size large');
+  await expect(html).toHaveCSS('--reader-size', '1.25rem');
+
+  // Reload: theme and text size come back (the no-flash script, then the
+  // prefs), Saved still has the item, and lists still render as a card grid
   await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(html).toHaveCSS('--reader-size', '1.25rem');
+  await expect(main.getByRole('group', { name: 'Text size' }).getByRole('radio', { name: 'L (large)' })).toBeChecked();
+  await nav.getByRole('link', { name: /^Saved/ }).click();
   await expect(main.getByRole('article')).toHaveCount(1);
   await expect(nav.getByRole('link', { name: 'Saved, 1 article' })).toBeVisible();
   await nav.getByRole('link', { name: /^All Items/ }).click();
