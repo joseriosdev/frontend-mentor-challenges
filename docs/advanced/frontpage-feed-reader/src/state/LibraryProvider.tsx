@@ -33,13 +33,20 @@ function loadOnce(): Promise<db.LibrarySnapshot> {
 
 /**
  * Optimistic actions: dispatch first (the UI answers instantly), then write.
- * If the write fails, dispatch the inverse action and say so: the screen never
- * shows a state that isn't saved.
+ * If the write fails, undo it and say so: the screen never shows a state that
+ * isn't saved. The undo is the inverse action, or, when that would be costly
+ * to build (a removed feed and its 200 items), a reload of what is stored.
  */
 function createActions(dispatch: Dispatch<LibraryAction>, announce: Announce): LibraryActions {
-  function persist(write: Promise<void>, undo: LibraryAction) {
+  function reloadFromStorage() {
+    db.loadLibrary()
+      .then((snapshot) => dispatch({ type: 'libraryLoaded', ...snapshot }))
+      .catch(() => {});
+  }
+  function persist(write: Promise<void>, undo: LibraryAction | (() => void)) {
     write.catch(() => {
-      dispatch(undo);
+      if (typeof undo === 'function') undo();
+      else dispatch(undo);
       announce("Couldn't save. Your change was undone.", { assertive: true });
     });
   }
@@ -53,6 +60,15 @@ function createActions(dispatch: Dispatch<LibraryAction>, announce: Announce): L
       if (ids.length === 0) return;
       dispatch({ type: 'itemsMarkedUnread', ids });
       persist(db.markUnread(ids), { type: 'itemsMarkedRead', ids });
+    },
+    editFeed(feed, patch) {
+      dispatch({ type: 'feedUpdated', id: feed.id, patch });
+      const before = { customTitle: feed.customTitle, categoryId: feed.categoryId };
+      persist(db.patchFeed(feed.id, patch), { type: 'feedUpdated', id: feed.id, patch: before });
+    },
+    removeFeed(id) {
+      dispatch({ type: 'feedRemoved', id });
+      persist(db.deleteFeed(id), reloadFromStorage);
     },
   };
 }

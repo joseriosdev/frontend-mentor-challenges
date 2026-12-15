@@ -1,10 +1,15 @@
 import { createContext, type Dispatch } from 'react';
-import type { LibraryAction, LibraryState } from '@/lib/library.ts';
+import type { FeedEdit, LibraryAction, LibraryState } from '@/lib/library.ts';
+import type { Feed } from '@/lib/types.ts';
 
 /** Changes that are saved: the state updates at once, then IndexedDB follows. */
 export interface LibraryActions {
   markRead: (ids: string[]) => void;
   markUnread: (ids: string[]) => void;
+  /** Title and category; `feed` is the copy before the edit (for the rollback) */
+  editFeed: (feed: Feed, patch: FeedEdit) => void;
+  /** Deletes the feed with its items and read history; bookmarks stay */
+  removeFeed: (id: string) => void;
 }
 
 export interface LibraryContextValue {

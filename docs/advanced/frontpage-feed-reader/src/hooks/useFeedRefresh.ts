@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useEffectEvent, type Dispatch } from 'react';
 import { fetchFeed } from '@/lib/api.ts';
 import { runWithConcurrency } from '@/lib/concurrency.ts';
-import { getFeed, putFeed, saveFetchedItems } from '@/lib/db.ts';
+import { getFeed, saveFetchFailure, saveFetchedItems } from '@/lib/db.ts';
 import { normalizeItems } from '@/lib/feed/normalize.ts';
 import { parseFeed } from '@/lib/feed/parse-feed.ts';
 import { applyFetchFailure, applyFetchSuccess, isDueForRefresh } from '@/lib/fetch-status.ts';
@@ -145,8 +145,10 @@ async function fetchAndStore(feed: Feed, dispatch: Dispatch<LibraryAction>): Pro
     const updated = applyFetchSuccess(feed, parsed.feed, result);
     const { items, contents } = normalizeItems(parsed.feed, feed.id, result.fetchedAt);
     const saved = await saveFetchedItems(updated, items, contents);
-    dispatch({ type: 'feedFetched', feed: updated, items: saved.items });
-    return { status: 'ok', added: saved.added };
+    // null: the feed was removed while it was fetching. The reducer ignores a
+    // result for a missing feed, so this only clears its spinner.
+    dispatch({ type: 'feedFetched', feed: saved?.feed ?? updated, items: saved?.items ?? [] });
+    return saved ? { status: 'ok', added: saved.added } : { status: 'skipped' };
   } catch (error) {
     console.error(`Frontpage: refreshing ${feed.url} failed`, error);
     return fail(feed, 'network', undefined, dispatch);
@@ -161,6 +163,7 @@ async function fail(
 ): Promise<Outcome> {
   const updated = applyFetchFailure(feed, { kind, status }, Date.now());
   dispatch({ type: 'feedFailed', feed: updated });
-  await putFeed(updated).catch(() => {}); // the state already has it; storage is best effort
-  return { status: 'failed', feed: updated };
+  // Storage is best effort here: the state already has the error
+  const saved = await saveFetchFailure(updated).catch(() => updated);
+  return saved ? { status: 'failed', feed: saved } : { status: 'skipped' };
 }

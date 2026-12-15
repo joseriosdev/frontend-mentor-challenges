@@ -48,7 +48,7 @@ export function Sidebar({ id, onNavigate }: SidebarProps) {
       <CategoryNav categories={state.categories} feeds={feeds} counts={counts} health={health} now={now} onNavigate={onNavigate} />
 
       <div className={styles.footer}>
-        <HealthSummary summary={summary} fetching={Object.keys(state.fetching).length} />
+        <HealthSummary summary={summary} fetching={Object.keys(state.fetching).length} onNavigate={onNavigate} />
         <ul role="list" className={styles.footerLinks}>
           <li>
             <NavLink to="/app/feeds" className={styles.link} onClick={onNavigate}>

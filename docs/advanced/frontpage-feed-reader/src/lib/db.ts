@@ -13,7 +13,7 @@
 //   meta        key → value (seededAt, lastVisitAt)
 
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import { mergeItems } from './library.ts';
+import { mergeItems, withUserFields, type FeedEdit } from './library.ts';
 import { postChange } from './sync.ts';
 import type { Bookmark, Category, Feed, Item, ItemContent } from './types.ts';
 
@@ -145,27 +145,59 @@ export async function getFeed(id: string): Promise<Feed | undefined> {
   return db.get('feeds', id);
 }
 
-export async function putFeed(feed: Feed): Promise<void> {
+/**
+ * The user's edit (title, category), applied to the stored copy inside one
+ * transaction: a patch, not a whole feed, so it can't overwrite fetch status
+ * written in the meantime.
+ */
+export async function patchFeed(id: string, patch: FeedEdit): Promise<void> {
   const db = await openFrontpageDb();
-  await db.put('feeds', feed);
+  const tx = db.transaction('feeds', 'readwrite');
+  const stored = await tx.store.get(id);
+  if (stored) await tx.store.put({ ...stored, ...patch });
+  await tx.done;
   postChange(['feeds']);
+}
+
+/**
+ * Saves a failed fetch (error, next retry). Skipped if the feed was removed
+ * while it was fetching; the user's fields come from the stored copy.
+ */
+export async function saveFetchFailure(feed: Feed): Promise<Feed | null> {
+  const db = await openFrontpageDb();
+  const tx = db.transaction('feeds', 'readwrite');
+  const stored = await tx.store.get(feed.id);
+  const next = stored ? withUserFields(feed, stored) : null;
+  if (next) await tx.store.put(next);
+  await tx.done;
+  if (next) postChange(['feeds']);
+  return next;
 }
 
 /**
  * Saves a fetch result in one transaction: the updated feed, its merged items
  * (deduplicated by id, pruned to the newest 200) and their HTML. Contents and
  * read rows of pruned items are deleted too, so storage can't grow forever.
- * Returns the feed's complete item list (for the `feedFetched` action) and how
- * many of the incoming items are new (for "Feeds updated, 6 new items").
+ * Returns the feed as saved, its complete item list (for the `feedFetched`
+ * action) and how many items are new (for "Feeds updated, 6 new items"), or
+ * null if the feed was removed while it was fetching (nothing is written).
  */
 export async function saveFetchedItems(
-  feed: Feed,
+  fetched: Feed,
   incoming: Item[],
   contents: ItemContent[],
-): Promise<{ items: Item[]; added: number }> {
+): Promise<{ feed: Feed; items: Item[]; added: number } | null> {
   const db = await openFrontpageDb();
   const tx = db.transaction(['feeds', 'items', 'contents', 'readItems'], 'readwrite');
   const itemStore = tx.objectStore('items');
+
+  const stored = await tx.objectStore('feeds').get(fetched.id);
+  if (!stored) {
+    tx.abort();
+    await tx.done.catch(() => {}); // the abort rejects `done`: expected here
+    return null;
+  }
+  const feed = withUserFields(fetched, stored);
 
   const existing = await itemStore.index('feedId').getAll(feed.id);
   const { items, removedIds } = mergeItems(existing, incoming);
@@ -188,7 +220,7 @@ export async function saveFetchedItems(
   }
   await tx.done;
   postChange(['feeds', 'items']);
-  return { items, added };
+  return { feed, items, added };
 }
 
 /**

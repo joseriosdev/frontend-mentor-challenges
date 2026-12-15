@@ -51,7 +51,8 @@ export type LibraryAction =
       bookmarks: Bookmark[];
     }
   | { type: 'feedAdded'; feed: Feed; items: Item[] }
-  | { type: 'feedUpdated'; feed: Feed }
+  /** The user edited a feed (title, category) */
+  | { type: 'feedUpdated'; id: string; patch: FeedEdit }
   | { type: 'feedRemoved'; id: string }
   | { type: 'categoryAdded'; category: Category }
   | { type: 'categoryRenamed'; id: string; name: string }
@@ -86,8 +87,11 @@ export function libraryReducer(state: LibraryState, action: LibraryAction): Libr
         items: { ...state.items, ...byId(action.items) },
       };
 
-    case 'feedUpdated':
-      return { ...state, feeds: { ...state.feeds, [action.feed.id]: action.feed } };
+    case 'feedUpdated': {
+      const feed = state.feeds[action.id];
+      if (!feed) return state;
+      return { ...state, feeds: { ...state.feeds, [action.id]: { ...feed, ...action.patch } } };
+    }
 
     case 'feedRemoved': {
       const { [action.id]: _removed, ...feeds } = state.feeds;
@@ -134,23 +138,31 @@ export function libraryReducer(state: LibraryState, action: LibraryAction): Libr
     case 'fetchStarted':
       return { ...state, fetching: { ...state.fetching, [action.feedId]: true } };
 
+    // A fetch result may arrive after the user removed or edited the feed: a
+    // removed feed stays removed, and the user's own fields win (see
+    // withUserFields)
     case 'feedFetched': {
+      const current = state.feeds[action.feed.id];
+      if (!current) return { ...state, fetching: omit(state.fetching, action.feed.id) };
       const items = { ...withoutFeedItems(state.items, action.feed.id), ...byId(action.items) };
       return {
         ...state,
-        feeds: { ...state.feeds, [action.feed.id]: action.feed },
+        feeds: { ...state.feeds, [action.feed.id]: withUserFields(action.feed, current) },
         items,
         readIds: keepExisting(state.readIds, items),
         fetching: omit(state.fetching, action.feed.id),
       };
     }
 
-    case 'feedFailed':
+    case 'feedFailed': {
+      const current = state.feeds[action.feed.id];
+      if (!current) return { ...state, fetching: omit(state.fetching, action.feed.id) };
       return {
         ...state,
-        feeds: { ...state.feeds, [action.feed.id]: action.feed },
+        feeds: { ...state.feeds, [action.feed.id]: withUserFields(action.feed, current) },
         fetching: omit(state.fetching, action.feed.id),
       };
+    }
 
     case 'itemsMarkedRead': {
       const readIds = new Set(state.readIds);
@@ -200,6 +212,18 @@ export function mergeItems(
   }
   const sorted = [...merged.values()].sort(compareNewest);
   return { items: sorted.slice(0, keep), removedIds: sorted.slice(keep).map((i) => i.id) };
+}
+
+/** What the user can change on a feed. Everything else belongs to fetching. */
+export type FeedEdit = Pick<Feed, 'customTitle' | 'categoryId'>;
+
+/**
+ * Two writers touch a feed: the user (title, category) and fetching (status,
+ * metadata). A fetch that started before an edit carries the old values, so
+ * when its result lands, the user's fields are taken from the latest copy.
+ */
+export function withUserFields(fetched: Feed, latest: Feed): Feed {
+  return { ...fetched, customTitle: latest.customTitle, categoryId: latest.categoryId };
 }
 
 export function feedTitle(feed: Feed): string {
