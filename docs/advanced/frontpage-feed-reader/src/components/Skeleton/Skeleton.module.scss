@@ -1,0 +1,64 @@
+@use '@/styles/abstracts' as *;
+
+.row {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-2) + var(--space-4) + var(--space-2));
+  border-bottom: 1px solid var(--color-border-subtle);
+
+  @include mq(md) {
+    padding: var(--space-4) var(--space-6) var(--space-4) calc(var(--space-4) + var(--space-4) + var(--space-2));
+  }
+}
+
+// Each block is one text line tall: font-size × line-height of the real text
+%block {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--color-bg-primary) 60%, transparent) 50%,
+      transparent 100%
+    )
+    0 0 / 200% 100% no-repeat,
+    var(--color-bg-tertiary);
+  animation: shimmer 1.4s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+
+  :root[data-motion='reduce'] & {
+    animation: none;
+  }
+}
+
+.meta {
+  @extend %block;
+
+  width: 9rem;
+  height: calc(var(--text-sm) * var(--leading-loose));
+}
+
+.title {
+  @extend %block;
+
+  height: calc(var(--text-base) * var(--leading-snug));
+}
+
+.line {
+  @extend %block;
+
+  height: calc(var(--text-sm) * var(--leading-loose));
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 150% 0, 0 0;
+  }
+
+  to {
+    background-position: -50% 0, 0 0;
+  }
+}

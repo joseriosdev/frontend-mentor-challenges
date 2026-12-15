@@ -1,0 +1,20 @@
+.icon,
+.tile {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  border-radius: calc(var(--icon-size) / 4);
+}
+
+.icon {
+  object-fit: cover;
+}
+
+.tile {
+  display: inline-grid;
+  place-items: center;
+  color: #fff; // the tile colors are picked for white text (≥ 4.5:1)
+  font-size: calc(var(--icon-size) * 0.6);
+  font-weight: var(--font-bold);
+  line-height: 1;
+}

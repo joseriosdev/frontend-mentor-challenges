@@ -6,12 +6,18 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import './styles/main.scss';
 import { router } from './router.tsx';
+import { AnnouncerProvider } from './state/AnnouncerProvider.tsx';
 import { LibraryProvider } from './state/LibraryProvider.tsx';
+import { PrefsProvider } from './state/PrefsProvider.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <LibraryProvider>
-      <RouterProvider router={router} />
-    </LibraryProvider>
+    <AnnouncerProvider>
+      <PrefsProvider>
+        <LibraryProvider>
+          <RouterProvider router={router} />
+        </LibraryProvider>
+      </PrefsProvider>
+    </AnnouncerProvider>
   </StrictMode>,
 );

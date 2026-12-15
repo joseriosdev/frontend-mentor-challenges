@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-Dl_DZoUm.js";import{p as t,t as n}from"./index-B3rnBnEZ.js";var r=e(t(),1);function i(){let e=(0,r.use)(n);if(!e)throw Error(`useLibrary must be used inside <LibraryProvider>`);return e}export{i as t};

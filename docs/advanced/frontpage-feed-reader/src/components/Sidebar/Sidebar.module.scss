@@ -1,0 +1,68 @@
+@use '@/styles/abstracts' as *;
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 100%;
+  padding: var(--space-4) var(--space-3);
+}
+
+.main {
+  display: grid;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  text-decoration: none;
+
+  svg {
+    flex: none;
+    color: var(--color-text-secondary);
+  }
+
+  @include hover {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-primary);
+  }
+
+  &[aria-current='page'] {
+    background: var(--color-accent-subtle);
+    color: var(--color-accent);
+    font-weight: var(--font-medium);
+
+    svg {
+      color: currentColor;
+    }
+  }
+
+  @include mq(lg) {
+    min-height: 2.125rem;
+  }
+}
+
+.label {
+  margin-top: var(--space-3);
+  padding-inline: var(--space-3);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.footer {
+  margin-top: auto; // pinned to the bottom when the list is short
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}

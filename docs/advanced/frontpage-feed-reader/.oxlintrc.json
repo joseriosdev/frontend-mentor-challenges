@@ -5,7 +5,9 @@
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
     "react/only-export-components": ["warn", { "allowConstantExport": true }],
-    "react/no-danger": "warn"
+    "react/no-danger": "warn",
+    "jsx-a11y/no-redundant-roles": "off",
+    "jsx-a11y/prefer-tag-over-role": "off"
   },
   "ignorePatterns": ["dist/**", "test-results/**", "playwright-report/**"]
 }

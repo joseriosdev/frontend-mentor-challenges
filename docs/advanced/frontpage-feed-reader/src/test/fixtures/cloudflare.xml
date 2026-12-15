@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Browser test fixture: one full-content article (reader view), with the
+     things the sanitizer must remove: a script, an inline handler, a tracking
+     pixel, an iframe. Dated "today" for the fixed test clock (2026-03-10). -->
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>The Cloudflare Blog</title>
+    <link>https://blog.cloudflare.com/</link>
+    <description>Cloudflare news and engineering</description>
+    <item>
+      <title>How we made edge caching twice as fast</title>
+      <link>https://blog.cloudflare.com/edge-caching-twice-as-fast/</link>
+      <guid isPermaLink="false">cf-edge-caching</guid>
+      <dc:creator>Ada Engineer</dc:creator>
+      <pubDate>Tue, 10 Mar 2026 10:00:00 GMT</pubDate>
+      <description>A summary of how tiered caching cut our tail latency in half.</description>
+      <content:encoded><![CDATA[
+        <h1>Why latency matters</h1>
+        <p>Every millisecond between a visitor and the content they asked for is a millisecond they wait. Over the last quarter our team rethought how the edge decides what to keep, what to fetch and what to throw away, and the result is a cache that answers twice as fast for the slowest one percent of requests.</p>
+        <script>window.__pwned = true;</script>
+        <p onclick="window.__pwned = true">The first change was simple: keep a small, hot tier in memory on every server, and move the long tail of rarely requested objects to a shared tier one hop away. That alone removed most of the slow disk reads that dominated our p99 latency.</p>
+        <h2>The code</h2>
+        <pre><code>const tier = request.hot ? memoryTier : sharedTier;
+const response = await tier.match(request) ?? await fetchFromOrigin(request, { timeout: 10_000, retries: 2 });</code></pre>
+        <p>We measured the change for six weeks across every data center before turning it on for everyone, and published the dashboards so you can check the numbers yourself.</p>
+        <img src="/images/latency-chart.png" alt="p99 latency before and after" width="800" height="400">
+        <img src="https://pixel.example.com/open?id=123" width="1" height="1" alt="">
+        <iframe src="https://ads.example.com/frame"></iframe>
+      ]]></content:encoded>
+    </item>
+  </channel>
+</rss>

@@ -4,30 +4,30 @@
   min-height: 100dvh;
 }
 
-.topBar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  height: var(--topbar-height);
-  padding-inline: var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-bg-primary);
-
+// Mobile first: one column (the drawer floats above it). From lg, a grid with
+// the sidebar column, unless the user collapsed it.
+.body {
   @include mq(lg) {
-    padding-inline: var(--space-6);
+    .shell[data-sidebar='shown'] & {
+      display: grid;
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    }
   }
 }
 
-.homeLink {
-  display: inline-flex;
-  border-radius: var(--radius-md);
-  text-decoration: none;
+.sidebar {
+  position: sticky;
+  top: var(--topbar-height);
+  height: calc(100dvh - var(--topbar-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-bg-secondary);
 }
 
 .main {
+  min-width: 0;
+
   &:focus {
     outline: none; // focused by the skip link and on route change
   }

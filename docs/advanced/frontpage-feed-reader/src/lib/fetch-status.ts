@@ -124,3 +124,16 @@ export function applyFetchFailure(
     nextRetryAt: retries ? new Date(now + retryDelay(errorCount - 1, random)).toISOString() : undefined,
   };
 }
+
+/** "Active", "Stale: no new items in 45 days", "Error: Feed not found (404)…" */
+export function healthLabel(feed: Feed, health: FeedHealth, newestItemDate: string | null, now: number): string {
+  if (health === 'error') {
+    const message = looksDead(feed) ? 'Feed looks dead. Check the address or remove it.' : (feed.lastError?.message ?? 'The last fetch failed.');
+    return `Error: ${message}`;
+  }
+  if (health === 'stale' && newestItemDate) {
+    const days = Math.floor((now - Date.parse(newestItemDate)) / 86_400_000);
+    return `Stale: no new items in ${days} days`;
+  }
+  return 'Active';
+}

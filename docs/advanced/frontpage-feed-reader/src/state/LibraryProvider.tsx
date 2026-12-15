@@ -1,22 +1,28 @@
-import { useEffect, useMemo, useReducer, type ReactNode } from 'react';
+import { useEffect, useMemo, useReducer, type Dispatch, type ReactNode } from 'react';
 import sampleFeeds from '@/data/sample-feeds.json';
-import { isSeeded, loadLibrary, seedLibrary, type LibrarySnapshot, type SampleFeeds } from '@/lib/db.ts';
-import { initialLibrary, libraryReducer } from '@/lib/library.ts';
-import { LibraryContext } from './library-context.ts';
+import { useAnnounce } from '@/hooks/useAnnounce.ts';
+import * as db from '@/lib/db.ts';
+import { initialLibrary, libraryReducer, type LibraryAction } from '@/lib/library.ts';
+import { subscribeToChanges, type StoreName } from '@/lib/sync.ts';
+import type { Announce } from './announcer-context.ts';
+import { LibraryContext, type LibraryActions } from './library-context.ts';
 
-const EMPTY: LibrarySnapshot = { feeds: [], categories: [], items: [], readIds: [], bookmarks: [] };
+const EMPTY: db.LibrarySnapshot = { feeds: [], categories: [], items: [], readIds: [], bookmarks: [] };
+
+// The stores whose changes in another tab mean "reload the library here"
+const LIBRARY_STORES = new Set<StoreName>(['feeds', 'categories', 'items', 'readItems', 'bookmarks']);
 
 // Module-level promise: the first load (and seed) happens once per page, even
 // though StrictMode runs effects twice in development. Two seeds racing would
 // break the unique "url" index on feeds.
-let firstLoad: Promise<LibrarySnapshot> | null = null;
+let firstLoad: Promise<db.LibrarySnapshot> | null = null;
 
-function loadOnce(): Promise<LibrarySnapshot> {
+function loadOnce(): Promise<db.LibrarySnapshot> {
   firstLoad ??= (async () => {
-    if (!(await isSeeded())) {
-      await seedLibrary(sampleFeeds as SampleFeeds, new Date().toISOString());
+    if (!(await db.isSeeded())) {
+      await db.seedLibrary(sampleFeeds as db.SampleFeeds, new Date().toISOString());
     }
-    return loadLibrary();
+    return db.loadLibrary();
   })().catch((error: unknown) => {
     // IndexedDB can be unavailable (some private modes): run with an empty library
     console.error('Frontpage: could not open the library', error);
@@ -25,8 +31,35 @@ function loadOnce(): Promise<LibrarySnapshot> {
   return firstLoad;
 }
 
+/**
+ * Optimistic actions: dispatch first (the UI answers instantly), then write.
+ * If the write fails, dispatch the inverse action and say so: the screen never
+ * shows a state that isn't saved.
+ */
+function createActions(dispatch: Dispatch<LibraryAction>, announce: Announce): LibraryActions {
+  function persist(write: Promise<void>, undo: LibraryAction) {
+    write.catch(() => {
+      dispatch(undo);
+      announce("Couldn't save. Your change was undone.", { assertive: true });
+    });
+  }
+  return {
+    markRead(ids) {
+      if (ids.length === 0) return;
+      dispatch({ type: 'itemsMarkedRead', ids });
+      persist(db.markRead(ids, new Date().toISOString()), { type: 'itemsMarkedUnread', ids });
+    },
+    markUnread(ids) {
+      if (ids.length === 0) return;
+      dispatch({ type: 'itemsMarkedUnread', ids });
+      persist(db.markUnread(ids), { type: 'itemsMarkedRead', ids });
+    },
+  };
+}
+
 export function LibraryProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(libraryReducer, initialLibrary);
+  const announce = useAnnounce();
 
   useEffect(() => {
     let active = true;
@@ -38,6 +71,26 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const value = useMemo(() => ({ state, dispatch }), [state]);
+  // Another tab wrote to IndexedDB: reload. A refresh there writes once per
+  // feed, so bursts are coalesced into one reload 150 ms after the last message.
+  useEffect(() => {
+    let timer: number | undefined;
+    const unsubscribe = subscribeToChanges((stores) => {
+      if (!stores.some((store) => LIBRARY_STORES.has(store))) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        db.loadLibrary()
+          .then((snapshot) => dispatch({ type: 'libraryLoaded', ...snapshot }))
+          .catch(() => {});
+      }, 150);
+    });
+    return () => {
+      window.clearTimeout(timer);
+      unsubscribe();
+    };
+  }, []);
+
+  const actions = useMemo(() => createActions(dispatch, announce), [announce]);
+  const value = useMemo(() => ({ state, dispatch, actions }), [state, actions]);
   return <LibraryContext value={value}>{children}</LibraryContext>;
 }

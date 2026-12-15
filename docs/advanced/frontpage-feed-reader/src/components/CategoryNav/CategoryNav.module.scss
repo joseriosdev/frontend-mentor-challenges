@@ -1,0 +1,97 @@
+@use '@/styles/abstracts' as *;
+
+.categories {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.toggle {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-tertiary);
+
+  svg {
+    transition: rotate var(--duration-fast);
+  }
+
+  &[aria-expanded='true'] svg {
+    rotate: 90deg;
+  }
+
+  @include hover {
+    color: var(--color-text-primary);
+  }
+
+  @include mq(lg) {
+    height: 2.125rem;
+  }
+}
+
+// Shared by category and feed links
+.link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 2.75rem; // 44px touch target in the drawer
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  text-decoration: none;
+
+  @include hover {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-primary);
+  }
+
+  &[aria-current='page'] {
+    background: var(--color-accent-subtle);
+    color: var(--color-accent);
+    font-weight: var(--font-medium);
+  }
+
+  @include mq(lg) {
+    min-height: 2.125rem;
+  }
+}
+
+.dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--dot);
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feeds {
+  display: grid;
+  margin-inline-start: 1.75rem; // under the category name, past the chevron
+
+  .link {
+    color: var(--color-text-secondary);
+
+    &[aria-current='page'] {
+      color: var(--color-accent);
+    }
+  }
+}

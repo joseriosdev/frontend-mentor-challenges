@@ -19,8 +19,15 @@ export interface LibraryState {
   bookmarks: Record<string, Bookmark>;
   /** Feeds with a fetch in flight */
   fetching: Record<string, true>;
-  /** Ids of the last list shown, so the reader can go to previous/next */
-  lastListIds: string[];
+  /** The list an item was opened from: the reader walks it (prev/next) and links back to it */
+  lastList: LastList | null;
+}
+
+export interface LastList {
+  ids: string[];
+  /** Route path, e.g. /app/category/<id> */
+  path: string;
+  title: string;
 }
 
 export const initialLibrary: LibraryState = {
@@ -31,7 +38,7 @@ export const initialLibrary: LibraryState = {
   readIds: new Set(),
   bookmarks: {},
   fetching: {},
-  lastListIds: [],
+  lastList: null,
 };
 
 export type LibraryAction =
@@ -57,7 +64,7 @@ export type LibraryAction =
   | { type: 'itemsMarkedRead'; ids: string[] }
   | { type: 'itemsMarkedUnread'; ids: string[] }
   | { type: 'bookmarkToggled'; itemId: string; snapshot: BookmarkSnapshot; at: string }
-  | { type: 'listViewed'; ids: string[] };
+  | { type: 'listViewed'; list: LastList };
 
 export function libraryReducer(state: LibraryState, action: LibraryAction): LibraryState {
   switch (action.type) {
@@ -166,7 +173,7 @@ export function libraryReducer(state: LibraryState, action: LibraryAction): Libr
     }
 
     case 'listViewed':
-      return { ...state, lastListIds: action.ids };
+      return { ...state, lastList: action.list };
   }
 }
 

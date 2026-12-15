@@ -1,0 +1,11 @@
+.dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: var(--radius-full);
+  background: var(--color-unread-indicator);
+  transition: opacity var(--duration-fast);
+
+  &[data-unread='false'] {
+    opacity: 0;
+  }
+}

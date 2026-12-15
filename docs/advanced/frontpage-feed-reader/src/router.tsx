@@ -8,15 +8,24 @@ import { NotFoundView } from './routes/NotFoundView/NotFoundView.tsx';
 //
 // The landing page is in the main bundle (first impression, fast). Every
 // /app route is lazy: its code downloads only when the dashboard opens.
+// The same list screen serves All Items, one category and one feed
+const feedView = async () => ({ Component: (await import('./routes/FeedView/FeedView.tsx')).FeedView });
+
 export const router = createHashRouter([
   { path: '/', Component: LandingPage },
   {
     path: '/app',
     lazy: async () => ({ Component: (await import('./routes/AppLayout/AppLayout.tsx')).AppLayout }),
+    // Rendered while the lazy dashboard code downloads on a first load of #/app
+    // (a few ms from cache); without it React Router warns on every cold start
+    HydrateFallback: () => null,
     children: [
+      { index: true, lazy: feedView },
+      { path: 'category/:categoryId', lazy: feedView },
+      { path: 'feed/:feedId', lazy: feedView },
       {
-        index: true,
-        lazy: async () => ({ Component: (await import('./routes/FeedView/FeedView.tsx')).FeedView }),
+        path: 'read/:itemId',
+        lazy: async () => ({ Component: (await import('./routes/ReaderView/ReaderView.tsx')).ReaderView }),
       },
     ],
   },
