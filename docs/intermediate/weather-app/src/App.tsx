@@ -1,12 +1,33 @@
+import { CurrentWeather } from '@/components/CurrentWeather/CurrentWeather'
+import { DailyForecast } from '@/components/DailyForecast/DailyForecast'
 import { Header } from '@/components/Header/Header'
+import { WeatherMetrics } from '@/components/WeatherMetrics/WeatherMetrics'
+import { useWeather } from '@/hooks/useWeather'
 import styles from './App.module.scss'
 
 export default function App() {
+  const { state } = useWeather()
+
+  // Components only read the status; they never set loading flags by hand.
+  const loading = state.status === 'loading'
+  const forecast = state.status === 'success' ? state.forecast : null
+  const place = state.status === 'success' || state.status === 'loading' ? state.place : null
+
   return (
     <div className={styles.page}>
       <Header />
       <main className={styles.main}>
         <h1 className={styles.headline}>How’s the sky looking today?</h1>
+
+        {(state.status === 'loading' || state.status === 'success') && (
+          <div className={styles.results}>
+            <div className={styles.overview}>
+              <CurrentWeather place={place} current={forecast?.current ?? null} loading={loading} />
+              <WeatherMetrics current={forecast?.current ?? null} loading={loading} />
+              <DailyForecast days={forecast?.days ?? null} loading={loading} />
+            </div>
+          </div>
+        )}
       </main>
       <footer className={styles.footer}>
         Challenge by{' '}

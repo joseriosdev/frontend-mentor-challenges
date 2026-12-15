@@ -39,6 +39,28 @@
   }
 }
 
+// Results: one column on mobile and tablet; the hourly panel moves to the right from lg (T1.5).
+.results {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2rem;
+
+  @include mq(md) {
+    margin-top: 3rem;
+  }
+}
+
+// Left column: today card, metrics, daily forecast
+.overview {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+
+  @include mq(md) {
+    gap: 2rem;
+  }
+}
+
 .footer {
   padding-block: 3rem 1.5rem;
   color: var(--neutral-300);

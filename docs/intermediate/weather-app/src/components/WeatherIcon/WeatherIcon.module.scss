@@ -1,0 +1,21 @@
+.sm,
+.md,
+.lg {
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.sm {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.md {
+  width: 3.75rem;
+  height: 3.75rem;
+}
+
+.lg {
+  width: 7.5rem;
+  height: 7.5rem;
+}

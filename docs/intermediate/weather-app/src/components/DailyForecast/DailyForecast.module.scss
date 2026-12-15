@@ -1,0 +1,50 @@
+@use '@/styles/abstracts' as *;
+
+.daily {
+  margin-top: 1.25rem; // plus the column gap: 2.5rem on mobile, 3rem from md (design)
+
+  @include mq(md) {
+    margin-top: 1rem;
+  }
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.grid {
+  display: grid;
+  // minmax(0, 1fr): a plain 1fr won't shrink below its content's min width (the temps row)
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+
+  @include mq(md) {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+.card {
+  @include card;
+
+  display: grid;
+  justify-items: center;
+  align-content: space-between;
+  gap: 1rem;
+  min-height: 10.3125rem; // the loading placeholders keep the same size
+  // 0.5rem at 320px, 0.625rem from ~400px: fluid instead of a max-width query (mobile first)
+  padding: 1rem clamp(0.5rem, 2.5vw, 0.625rem);
+}
+
+.day {
+  text-decoration: none; // <abbr> gets a dotted underline by default
+}
+
+.temps {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  width: 100%;
+  font-size: 1rem;
+}
