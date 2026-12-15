@@ -20,7 +20,7 @@ const fillGridContentObj = (projectsTypeArray) => {
 
     projectType.projects.forEach(proj => {
       const explainBtn = proj.explanation
-        ? `<button type="button" class="explain-btn" data-explanation="${proj.explanation}" data-name="${proj.name}" aria-label="How ${proj.name} works" title="How it works">?</button>`
+        ? `<button type="button" class="explain-btn" data-explanation="${proj.explanation}" data-name="${proj.name}" data-level="${projectType.level}" aria-label="How ${proj.name} works" title="How it works">?</button>`
         : '';
 
       htmlText +=  `
@@ -73,7 +73,7 @@ function switchBetweenTabs(projectType) {
 // One listener on the grid (event delegation): the cards are re-rendered on every tab change.
 grid.addEventListener('click', (event) => {
   const btn = event.target.closest('.explain-btn');
-  if (btn) openExplanation(btn.dataset.explanation, btn.dataset.name);
+  if (btn) openExplanation(btn.dataset.explanation, btn.dataset.name, btn.dataset.level);
 });
 
 // Clicking the backdrop (the <dialog> itself, outside its content box) closes it.
@@ -93,22 +93,25 @@ function loadMarkdownLibs() {
   return markdownLibs;
 }
 
-async function openExplanation(path, name) {
+async function openExplanation(path, name, level) {
   explainTitle.textContent = name;
+  explainModal.dataset.level = level;
+  explainModal.classList.remove('is-paged');
   explainBody.innerHTML = '<p class="explain-modal-status">Loading...</p>';
   explainModal.showModal();
   explainBody.scrollTop = 0;
 
   try {
-    explanationCache[path] ??= await renderExplanation(path);
-    explainBody.innerHTML = explanationCache[path];
+    explanationCache[path] ??= await renderExplanation(path, name);
+    explainBody.innerHTML = explanationCache[path].html;
+    explainModal.classList.toggle('is-paged', explanationCache[path].paged);
   } catch (error) {
     console.error('Error loading explanation:', error);
     explainBody.innerHTML = '<p class="explain-modal-status">Sorry, the explanation could not be loaded.</p>';
   }
 }
 
-async function renderExplanation(path) {
+async function renderExplanation(path, name) {
   const [{ marked, DOMPurify }, response] = await Promise.all([loadMarkdownLibs(), fetch(path)]);
   if (!response.ok) {
     throw new Error(`Error getting explanation. Status: ${response.status}`);
@@ -118,7 +121,11 @@ async function renderExplanation(path) {
   const container = document.createElement('div');
   container.innerHTML = DOMPurify.sanitize(marked.parse(markdown));
   fixLinks(container);
-  return container.innerHTML;
+
+  // A project built in several tickets has one H1 per page (Overview, T1 · ..., Wrap-up).
+  const paged = container.querySelectorAll(':scope > h1').length > 1;
+  if (paged) buildPages(container, name);
+  return { html: container.innerHTML, paged };
 }
 
 // The explanations link files relative to the repo root (e.g. docs/newbie/x/main.css#L12),
@@ -135,6 +142,178 @@ function fixLinks(container) {
     link.rel = 'noopener noreferrer';
   });
 }
+
+/* ---------- Paged explanations (one page per H1) ---------- */
+
+const TICKET_TITLE = /^T(\d+)\s*·\s*/;
+
+// "T2 · Reading dashboard: list, filters" -> "2 · Reading dashboard"; "Tooling & Commands" stays.
+function pageLabel(title) {
+  const ticket = title.match(TICKET_TITLE);
+  const text = title.replace(TICKET_TITLE, '').split(':')[0].trim();
+  return ticket ? `${ticket[1]} · ${text}` : text;
+}
+
+// Splits the rendered markdown at each H1 into tab panels with a pill navigation (ARIA tabs).
+function buildPages(container, name) {
+  const pages = [];
+  [...container.children].forEach(node => {
+    if (node.tagName === 'H1' || !pages.length) {
+      const title = node.tagName === 'H1' ? node.textContent.trim() : '';
+      pages.push({ title, ticket: title.match(TICKET_TITLE)?.[1], nodes: [] });
+    }
+    pages.at(-1).nodes.push(node);
+  });
+
+  const tickets = pages.filter(page => page.ticket);
+  const tabs = el('div', 'explain-tabs');
+  tabs.setAttribute('role', 'tablist');
+  tabs.setAttribute('aria-label', 'Explanation pages');
+
+  const panels = pages.map((page, index) => {
+    const tab = el('button', 'explain-tab', pageLabel(page.title) || 'Overview');
+    tab.type = 'button';
+    tab.id = `explain-tab-${index}`;
+    tab.dataset.goto = index;
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', `explain-page-${index}`);
+    tab.setAttribute('aria-selected', index === 0);
+    tab.tabIndex = index === 0 ? 0 : -1;
+    tabs.append(tab);
+
+    const panel = el('section', 'explain-page');
+    panel.id = `explain-page-${index}`;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', tab.id);
+    panel.hidden = index !== 0;
+
+    if (index === 0 && !page.ticket) {
+      panel.classList.add('explain-page--overview');
+      panel.append(...buildOverview(page.nodes, name, pages, tickets.length));
+    } else {
+      panel.append(...page.nodes);
+    }
+    panel.append(buildPager(pages, index));
+    return panel;
+  });
+
+  container.replaceChildren(tabs, ...panels);
+}
+
+// Overview: a hero (eyebrow, project name, lead), the ticket chain as cards, then every other
+// "## Heading + list" as a card in a grid.
+function buildOverview(nodes, name, pages, ticketCount) {
+  const [heading, ...rest] = nodes[0]?.tagName === 'H1' ? nodes : [null, ...nodes];
+  const hero = el('header', 'explain-hero');
+  const title = el('h1', 'explain-hero-title', name);
+  hero.append(el('p', 'explain-eyebrow', `Overview · ${ticketCount} ticket${ticketCount === 1 ? '' : 's'}`), title);
+  heading?.remove();
+
+  const sections = [];
+  rest.forEach(node => {
+    if (node.tagName === 'H2') sections.push([node]);
+    else if (sections.length) sections.at(-1).push(node);
+    else hero.append(node);
+  });
+
+  const output = [hero];
+  let cards = null;
+  sections.forEach(([h2, ...content]) => {
+    const list = content.find(node => node.tagName === 'OL');
+    if (list) {
+      list.classList.add('explain-flow');
+      list.querySelectorAll(':scope > li').forEach(li => buildFlowCard(li, pages));
+      const flow = el('div', 'explain-flow-section');
+      flow.append(h2, ...content);
+      output.push(flow);
+      cards = null;
+      return;
+    }
+    if (!cards) {
+      cards = el('div', 'explain-cards');
+      output.push(cards);
+    }
+    const card = el('section', 'explain-card');
+    card.append(h2, ...content);
+    cards.append(card);
+  });
+  return output;
+}
+
+// "**T1 · Foundation**: one line" -> a card button that opens the T1 page.
+function buildFlowCard(li, pages) {
+  li.querySelectorAll('p').forEach(p => p.replaceWith(...p.childNodes));
+  const strong = li.querySelector('strong');
+  const ticket = strong?.textContent.match(/^T(\d+)/)?.[1];
+  const target = pages.findIndex(page => page.ticket === ticket);
+
+  const card = el(target >= 0 ? 'button' : 'div', 'explain-flow-card');
+  if (target >= 0) {
+    card.type = 'button';
+    card.dataset.goto = target;
+  }
+  const title = el('span', 'explain-flow-title');
+  if (strong) {
+    title.append(...strong.childNodes);
+    strong.remove();
+  }
+  const desc = el('span', 'explain-flow-desc');
+  desc.append(...li.childNodes);
+  const first = desc.firstChild;
+  if (first?.nodeType === Node.TEXT_NODE) first.textContent = first.textContent.replace(/^\s*[:—–-]\s*/, '');
+
+  card.append(title, desc);
+  li.append(card);
+}
+
+function buildPager(pages, index) {
+  const pager = el('div', 'explain-pager');
+  [[index - 1, '← '], [index + 1, '']].forEach(([target, arrow]) => {
+    if (!pages[target]) return;
+    const label = pageLabel(pages[target].title) || 'Overview';
+    const btn = el('button', `explain-pager-btn${arrow ? '' : ' is-next'}`, arrow ? arrow + label : label + ' →');
+    btn.type = 'button';
+    btn.dataset.goto = target;
+    pager.append(btn);
+  });
+  return pager;
+}
+
+function showPage(index) {
+  const tabs = explainBody.querySelectorAll('[role="tab"]');
+  if (!tabs[index]) return;
+  tabs.forEach((tab, i) => {
+    tab.setAttribute('aria-selected', i === index);
+    tab.tabIndex = i === index ? 0 : -1;
+  });
+  explainBody.querySelectorAll('[role="tabpanel"]').forEach((panel, i) => { panel.hidden = i !== index; });
+  tabs[index].focus({ preventScroll: true });
+  tabs[index].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  explainBody.scrollTop = 0;
+}
+
+// The pages are re-rendered from the cache on every open, so listen on the body (event delegation).
+explainBody.addEventListener('click', (event) => {
+  const target = event.target.closest('[data-goto]');
+  if (target) showPage(Number(target.dataset.goto));
+});
+
+// Tabs pattern: arrows move between tabs, Home/End jump to the first/last one.
+explainBody.addEventListener('keydown', (event) => {
+  const tab = event.target.closest('[role="tab"]');
+  if (!tab) return;
+  const count = explainBody.querySelectorAll('[role="tab"]').length;
+  const current = Number(tab.dataset.goto);
+  const next = {
+    ArrowRight: (current + 1) % count,
+    ArrowLeft: (current - 1 + count) % count,
+    Home: 0,
+    End: count - 1,
+  }[event.key];
+  if (next === undefined) return;
+  event.preventDefault();
+  showPage(next);
+});
 
 /* ---------- Projects report modal ---------- */
 
