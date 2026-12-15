@@ -144,9 +144,10 @@
         "projects": [
             {
                 "url": "./intermediate/weather-app/dist/",
+                "explanation": "./explanations/IN_weather-app.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/go73d9rjvzc8fsw13hy8.jpg",
                 "name": "Weather App",
-                "title": "REACT - TS - SASS",
+                "title": "REACT - TS - SASS - API",
                 "subtitle": ""
             },
             {
