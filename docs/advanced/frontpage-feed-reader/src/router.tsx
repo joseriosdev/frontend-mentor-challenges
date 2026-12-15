@@ -27,6 +27,10 @@ export const router = createHashRouter([
         path: 'read/:itemId',
         lazy: async () => ({ Component: (await import('./routes/ReaderView/ReaderView.tsx')).ReaderView }),
       },
+      {
+        path: 'feeds',
+        lazy: async () => ({ Component: (await import('./routes/ManageFeedsView/ManageFeedsView.tsx')).ManageFeedsView }),
+      },
     ],
   },
   { path: '*', Component: NotFoundView },

@@ -33,3 +33,14 @@
     rotate: 1turn;
   }
 }
+
+.link {
+  color: inherit;
+  text-underline-offset: 0.15em;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-text-primary);
+    }
+  }
+}

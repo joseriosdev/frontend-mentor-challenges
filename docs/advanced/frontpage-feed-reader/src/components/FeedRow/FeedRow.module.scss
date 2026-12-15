@@ -1,0 +1,188 @@
+@use '@/styles/abstracts' as *;
+
+// Mobile: stacked (name + health on top, actions below).
+// From md the list is a table-like grid (see .feedList in ManageFeedsView):
+// each row takes the list's columns with `subgrid`, so names, statuses and
+// actions line up from row to row even though every row is its own grid.
+.row {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+
+  @include mq(md) {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    gap: var(--space-4);
+  }
+}
+
+.info {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.names {
+  display: grid;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  line-height: var(--leading-snug);
+}
+
+.original,
+.url,
+.meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+// Long feed URLs: one line, cut with an ellipsis (the full URL is the title)
+.url {
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+
+  @include mq(md) {
+    justify-content: flex-end;
+  }
+}
+
+.action,
+.save {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+
+  @include hover {
+    background: var(--color-bg-tertiary);
+  }
+
+  &[aria-disabled='true'] {
+    color: var(--color-text-tertiary);
+    cursor: progress;
+  }
+
+  @include mq(lg) {
+    min-height: 2rem;
+  }
+}
+
+.danger {
+  color: var(--color-error);
+
+  @include hover {
+    background: var(--color-bg-tertiary);
+    color: var(--color-error);
+  }
+}
+
+.save {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--font-semibold);
+
+  @include hover {
+    background: var(--color-accent-hover);
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+
+  :root[data-motion='reduce'] & {
+    animation: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+// The inline edit form spans the whole row
+.edit {
+  display: grid;
+  gap: var(--space-3);
+
+  @include mq(md) {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem) auto;
+    align-items: start;
+  }
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+}
+
+.input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-size: var(--text-base);
+
+  @include mq(lg) {
+    min-height: 2.5rem;
+    font-size: var(--text-sm);
+  }
+}
+
+.hint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.editButtons {
+  display: flex;
+  gap: var(--space-2);
+
+  @include mq(md) {
+    margin-top: calc(var(--text-sm) * var(--leading-normal) + var(--space-1));
+  }
+}

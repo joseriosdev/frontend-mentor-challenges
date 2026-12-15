@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCheck, FolderOpen, Inbox, RefreshCw, SearchX } from 'lucide-react';
+import { AlertTriangle, CheckCheck, FolderOpen, Inbox, RefreshCw, Rss, SearchX } from 'lucide-react';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useOutletContext, useParams } from 'react-router';
 import { EmptyState } from '@/components/EmptyState/EmptyState.tsx';
@@ -114,6 +114,20 @@ function ListView({ filter }: { filter: ListFilter }) {
     listMemory.set(location.pathname, { scrollY: window.scrollY, pages, itemId: item.id });
   }
 
+  // Empty front page → "Restore the 19 sample feeds". The button disappears
+  // with the empty state, so focus goes to the h1 (it stays) and the loading
+  // line takes over while the restored feeds are fetched.
+  const [restoring, setRestoring] = useState(false);
+  async function restoreSamples() {
+    if (restoring) return;
+    setRestoring(true);
+    const added = await actions.restoreSampleFeeds().catch(() => -1);
+    setRestoring(false);
+    if (added < 0) return announce("Couldn't restore the sample feeds. Try again.", { assertive: true });
+    document.querySelector<HTMLElement>('#main h1')?.focus();
+    announce(`Restored ${added} sample ${added === 1 ? 'feed' : 'feeds'}. Loading their articles…`);
+  }
+
   function toggleRead(item: Item, unread: boolean) {
     if (unread) actions.markRead([item.id]);
     else actions.markUnread([item.id]);
@@ -212,8 +226,29 @@ function ListView({ filter }: { filter: ListFilter }) {
           <EmptyState icon={SearchX} title={`This ${filter.kind} doesn't exist`} action={<Link to="/app">Go to All Items</Link>}>
             It may have been removed.
           </EmptyState>
+        ) : scope.feeds.length === 0 && filter.kind === 'all' ? (
+          <EmptyState
+            icon={Rss}
+            title="Your front page is empty"
+            action={
+              <div className={styles.emptyActions}>
+                <Link to="/app/feeds#add" className={styles.toolButton}>
+                  Add a feed
+                </Link>
+                <button type="button" className={styles.toolButton} aria-busy={restoring} onClick={() => void restoreSamples()}>
+                  {restoring ? 'Restoring…' : 'Restore the 19 sample feeds'}
+                </button>
+              </div>
+            }
+          >
+            Add a feed by its address, or bring back the curated sample feeds.
+          </EmptyState>
         ) : scope.feeds.length === 0 ? (
-          <EmptyState icon={FolderOpen} title={`No feeds in ${scope.title} yet`}>
+          <EmptyState
+            icon={FolderOpen}
+            title={`No feeds in ${scope.title} yet`}
+            action={<Link to="/app/feeds#add">Add a feed in Manage feeds</Link>}
+          >
             Feeds you add to this category will show up here.
           </EmptyState>
         ) : items.length === 0 ? (

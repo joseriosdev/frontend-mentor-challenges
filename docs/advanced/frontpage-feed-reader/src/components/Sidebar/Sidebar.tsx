@@ -1,4 +1,4 @@
-import { Inbox } from 'lucide-react';
+import { Inbox, Rss } from 'lucide-react';
 import { useMemo } from 'react';
 import { NavLink } from 'react-router';
 import { CategoryNav } from '@/components/CategoryNav/CategoryNav.tsx';
@@ -48,7 +48,15 @@ export function Sidebar({ id, onNavigate }: SidebarProps) {
       <CategoryNav categories={state.categories} feeds={feeds} counts={counts} health={health} now={now} onNavigate={onNavigate} />
 
       <div className={styles.footer}>
-        <HealthSummary summary={summary} fetching={Object.keys(state.fetching).length} />
+        <HealthSummary summary={summary} fetching={Object.keys(state.fetching).length} onNavigate={onNavigate} />
+        <ul role="list" className={styles.footerLinks}>
+          <li>
+            <NavLink to="/app/feeds" className={styles.link} onClick={onNavigate}>
+              <Rss size={18} aria-hidden="true" />
+              <span>Manage feeds</span>
+            </NavLink>
+          </li>
+        </ul>
       </div>
     </nav>
   );

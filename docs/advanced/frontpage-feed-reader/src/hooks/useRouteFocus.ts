@@ -12,7 +12,10 @@ export interface RestoreState {
  * route change (not the first render), scroll to the top and move focus to the
  * new page's h1: the reader then announces the new title, like a page load.
  * A link with `state: { restoreScroll: true }` (Back to list) opts out: that
- * view restores its own scroll position and focus.
+ * view restores its own scroll position and focus. So does a URL fragment
+ * (#/app/feeds#add): it names a target inside the page, which focuses it.
+ * (A parent's effects run after its children's, so if we didn't step aside
+ * we would undo the page's focus.)
  */
 export function useRouteFocus() {
   const location = useLocation();
@@ -23,10 +26,10 @@ export function useRouteFocus() {
       firstRender.current = false;
       return;
     }
-    if ((location.state as RestoreState | null)?.restoreScroll) return;
+    if ((location.state as RestoreState | null)?.restoreScroll || location.hash) return;
     window.scrollTo(0, 0);
     const heading = document.querySelector<HTMLElement>('#main h1');
     if (heading && !heading.hasAttribute('tabindex')) heading.tabIndex = -1;
     (heading ?? document.getElementById('main'))?.focus({ preventScroll: true });
-  }, [location.pathname, location.state]);
+  }, [location.pathname, location.state, location.hash]);
 }

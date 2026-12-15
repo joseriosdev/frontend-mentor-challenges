@@ -1,0 +1,149 @@
+@use '@/styles/abstracts' as *;
+
+.wrapper {
+  display: grid;
+  gap: var(--space-4);
+}
+
+// Mobile: fields stacked. From md: URL (wide) · category · button on one row,
+// aligned to the inputs (the hint/error lines hang below the URL field).
+.form {
+  display: grid;
+  gap: var(--space-4);
+
+  @include mq(md) {
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem) auto;
+    align-items: start;
+    gap: var(--space-3);
+  }
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+}
+
+.input,
+.select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-size: var(--text-base); // 16px: no zoom-on-focus in iOS Safari
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+
+  @include mq(lg) {
+    min-height: 2.5rem;
+    font-size: var(--text-sm);
+  }
+}
+
+.select {
+  cursor: pointer;
+}
+
+.hint {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+
+  // Not color alone: a mark before the text
+  &::before {
+    content: '⚠ ';
+  }
+}
+
+.submit {
+  min-height: 2.75rem;
+  padding-inline: var(--space-5);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  white-space: nowrap;
+
+  @include hover {
+    background: var(--color-accent-hover);
+  }
+
+  // aria-disabled while checking: keeps focus on the button (see FeedView)
+  &[aria-disabled='true'] {
+    opacity: 0.7;
+    cursor: progress;
+  }
+
+  @include mq(md) {
+    // Lines up with the inputs, below their labels
+    margin-top: calc(var(--text-sm) * var(--leading-normal) + var(--space-1));
+  }
+
+  @include mq(lg) {
+    min-height: 2.5rem;
+  }
+}
+
+.preview {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-secondary);
+}
+
+.previewBody {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.previewStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-success);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+}
+
+.previewTitle {
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+}
+
+.previewText {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.previewMeta {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+}
+
+.previewLink {
+  justify-self: start;
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+}

@@ -51,7 +51,8 @@ export type LibraryAction =
       bookmarks: Bookmark[];
     }
   | { type: 'feedAdded'; feed: Feed; items: Item[] }
-  | { type: 'feedUpdated'; feed: Feed }
+  /** The user edited a feed (title, category) */
+  | { type: 'feedUpdated'; id: string; patch: FeedEdit }
   | { type: 'feedRemoved'; id: string }
   | { type: 'categoryAdded'; category: Category }
   | { type: 'categoryRenamed'; id: string; name: string }
@@ -86,8 +87,11 @@ export function libraryReducer(state: LibraryState, action: LibraryAction): Libr
         items: { ...state.items, ...byId(action.items) },
       };
 
-    case 'feedUpdated':
-      return { ...state, feeds: { ...state.feeds, [action.feed.id]: action.feed } };
+    case 'feedUpdated': {
+      const feed = state.feeds[action.id];
+      if (!feed) return state;
+      return { ...state, feeds: { ...state.feeds, [action.id]: { ...feed, ...action.patch } } };
+    }
 
     case 'feedRemoved': {
       const { [action.id]: _removed, ...feeds } = state.feeds;
@@ -134,23 +138,31 @@ export function libraryReducer(state: LibraryState, action: LibraryAction): Libr
     case 'fetchStarted':
       return { ...state, fetching: { ...state.fetching, [action.feedId]: true } };
 
+    // A fetch result may arrive after the user removed or edited the feed: a
+    // removed feed stays removed, and the user's own fields win (see
+    // withUserFields)
     case 'feedFetched': {
+      const current = state.feeds[action.feed.id];
+      if (!current) return { ...state, fetching: omit(state.fetching, action.feed.id) };
       const items = { ...withoutFeedItems(state.items, action.feed.id), ...byId(action.items) };
       return {
         ...state,
-        feeds: { ...state.feeds, [action.feed.id]: action.feed },
+        feeds: { ...state.feeds, [action.feed.id]: withUserFields(action.feed, current) },
         items,
         readIds: keepExisting(state.readIds, items),
         fetching: omit(state.fetching, action.feed.id),
       };
     }
 
-    case 'feedFailed':
+    case 'feedFailed': {
+      const current = state.feeds[action.feed.id];
+      if (!current) return { ...state, fetching: omit(state.fetching, action.feed.id) };
       return {
         ...state,
-        feeds: { ...state.feeds, [action.feed.id]: action.feed },
+        feeds: { ...state.feeds, [action.feed.id]: withUserFields(action.feed, current) },
         fetching: omit(state.fetching, action.feed.id),
       };
+    }
 
     case 'itemsMarkedRead': {
       const readIds = new Set(state.readIds);
@@ -200,6 +212,59 @@ export function mergeItems(
   }
   const sorted = [...merged.values()].sort(compareNewest);
   return { items: sorted.slice(0, keep), removedIds: sorted.slice(keep).map((i) => i.id) };
+}
+
+/** What the user can change on a feed. Everything else belongs to fetching. */
+export type FeedEdit = Pick<Feed, 'customTitle' | 'categoryId'>;
+
+/**
+ * Two writers touch a feed: the user (title, category) and fetching (status,
+ * metadata). A fetch that started before an edit carries the old values, so
+ * when its result lands, the user's fields are taken from the latest copy.
+ */
+export function withUserFields(fetched: Feed, latest: Feed): Feed {
+  return { ...fetched, customTitle: latest.customTitle, categoryId: latest.categoryId };
+}
+
+export const CATEGORY_COLORS = 6; // --cat-0 … --cat-5
+const MAX_CATEGORY_NAME = 40;
+
+/**
+ * The color for a new category: the least used one, so colors stay as
+ * distinct as possible; on a tie, the one after the newest category's color
+ * (5 seeded categories use 0-4, so the next one gets 5).
+ */
+export function nextColorIndex(categories: Category[]): number {
+  const uses = Array.from({ length: CATEGORY_COLORS }, () => 0);
+  for (const c of categories) uses[c.colorIndex % CATEGORY_COLORS]++;
+  const newest = categories.reduce<Category | null>((a, c) => (!a || c.order > a.order ? c : a), null);
+  const start = newest ? (newest.colorIndex + 1) % CATEGORY_COLORS : 0;
+  const least = Math.min(...uses);
+  for (let i = 0; i < CATEGORY_COLORS; i++) {
+    const index = (start + i) % CATEGORY_COLORS;
+    if (uses[index] === least) return index;
+  }
+  return start;
+}
+
+/**
+ * The id if that category still exists, otherwise null (Uncategorized). A form
+ * keeps the id it was given, but the category can be deleted while it is open
+ * (on the same page or in another tab); a feed saved with a missing id would
+ * belong to no group and vanish from the sidebar and the feeds list.
+ */
+export function existingCategoryId(categories: Category[], id: string | null | undefined): string | null {
+  return id && categories.some((c) => c.id === id) ? id : null;
+}
+
+/** null when the name is fine; otherwise the message to show next to the field. */
+export function categoryNameError(name: string, categories: Category[], exceptId?: string): string | null {
+  const trimmed = name.trim();
+  if (!trimmed) return 'Enter a name';
+  if (trimmed.length > MAX_CATEGORY_NAME) return `Keep it under ${MAX_CATEGORY_NAME} characters`;
+  if (trimmed.toLowerCase() === 'uncategorized') return '"Uncategorized" is reserved for feeds without a category';
+  const taken = categories.find((c) => c.id !== exceptId && c.name.toLowerCase() === trimmed.toLowerCase());
+  return taken ? `You already have a category called ${taken.name}` : null;
 }
 
 export function feedTitle(feed: Feed): string {
