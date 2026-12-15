@@ -1,0 +1,26 @@
+@use '@/styles/abstracts' as *;
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem;
+
+  @include mq(md) {
+    padding-block: 3rem 0;
+  }
+}
+
+.logoLink {
+  border-radius: var(--radius-sm);
+}
+
+.logo {
+  width: auto;
+  height: 1.75rem;
+
+  @include mq(md) {
+    height: 2.5rem;
+  }
+}

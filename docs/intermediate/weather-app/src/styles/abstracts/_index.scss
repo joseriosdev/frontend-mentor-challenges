@@ -1,0 +1,4 @@
+// Everything here emits no CSS, so every *.module.scss can start with
+// `@use '@/styles/abstracts' as *;` without duplicating output.
+@forward 'breakpoints';
+@forward 'mixins';

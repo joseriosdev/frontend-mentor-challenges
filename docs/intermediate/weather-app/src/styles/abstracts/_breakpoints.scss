@@ -1,0 +1,6 @@
+// Sass only: media queries can't read CSS custom properties, so breakpoints stay a Sass map.
+// lg is 75rem, not 64rem: at 1024px the left column would leave ~64px per day card.
+$breakpoints: (
+  md: 48rem,
+  lg: 75rem,
+);
