@@ -29,3 +29,24 @@
     }
   }
 }
+
+/* Leaflet tweaks. leaflet.css is imported later (by LocationMap) and is not in a cascade layer,
+   so it would beat anything in @layer components: these stay unlayered, with one more
+   selector part than Leaflet's own rules (div., .leaflet-container) so they win on specificity. */
+div.leaflet-container {
+  font-family: var(--font-sans);
+}
+
+.leaflet-container:focus-visible {
+  outline: 3px solid var(--color-gray-950);
+  outline-offset: -3px;
+}
+
+.leaflet-container .leaflet-bar a:hover {
+  background-color: var(--color-gray-200);
+}
+
+.leaflet-container .leaflet-bar a:focus-visible {
+  outline: 2px solid var(--color-gray-950);
+  outline-offset: 2px;
+}

@@ -268,13 +268,14 @@ Check that the layout holds at 320px (the card text wraps; long ISPs or IPv6 add
 ### LocationMap (`LocationMap.tsx`)
 - **Purpose:** show the location on an interactive map.
 - **Structure:** `<div ref={containerRef} className="h-full w-full min-h-[300px]" role="region" aria-label="Map of the location" />`. React renders nothing inside it.
-- **Props:** `lat: number`, `lng: number`, `label: string` (for the marker's alt text / title).
+- **Props:** `lat: number`, `lng: number`, `label: string` (the marker's alt text), `coverRef: RefObject<HTMLElement | null>` (the overlay floating over the top of the map, passed by `Tracker`).
 - **Behavior:**
   - `const containerRef = useRef<HTMLDivElement>(null)`, `const mapRef = useRef<L.Map | null>(null)`, `const markerRef = useRef<L.Marker | null>(null)`.
-  - **Create once:** `useEffect(() => { const map = L.map(containerRef.current!, { zoomControl: false }); ...; mapRef.current = map; return () => { map.remove(); mapRef.current = null } }, [])`. The default zoom control is turned off so it can be re-added at `bottomright`. Tile layer: `https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png` with the OSM attribution (required by the tile usage policy). Marker: `L.marker([lat, lng], { icon: L.icon({ iconUrl: pinUrl, iconSize: [46, 56], iconAnchor: [23, 56] }), alt: label, keyboard: false })`, kept in `markerRef`. The cleanup matters: React's StrictMode (and a remount) runs effect → cleanup → effect, and without `map.remove()` Leaflet throws "Map container is already initialized".
+  - **Create once:** `useEffect(() => { const map = L.map(containerRef.current!, { zoomControl: false }); ...; mapRef.current = map; return () => { map.remove(); mapRef.current = null } }, [])`. The default zoom control is turned off so it can be re-added at `bottomright`. Tile layer: `https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png` with the OSM attribution (required by the tile usage policy). Marker: `L.marker([0, 0], { icon: L.icon({ iconUrl: pinUrl, iconSize: [46, 56], iconAnchor: [23, 56] }), keyboard: false })`, kept in `markerRef` (created at 0,0 so this effect needs no props and keeps its empty dependency list; effect 2 moves it and sets its alt). The cleanup matters: React's StrictMode (and a remount) runs effect → cleanup → effect, and without `map.remove()` Leaflet throws "Map container is already initialized".
   - **Follow the props:** a second `useEffect(() => { mapRef.current?.setView([lat, lng], 13, { animate: !reducedMotion }); markerRef.current?.setLatLng([lat, lng]); markerRef.current?.getElement()?.setAttribute('alt', label) }, [lat, lng, label])` (Leaflet has no `setAlt`, so the `<img>`'s `alt` is updated directly). Effects run in order, so on mount the map already exists when this one runs.
   - `reducedMotion` = `window.matchMedia('(prefers-reduced-motion: reduce)').matches`, read inside the effect.
-- **Leaflet CSS:** `import 'leaflet/dist/leaflet.css'` in this file.
+- **Leaflet CSS:** `import 'leaflet/dist/leaflet.css'` in this file. It lands after `global.css` in the bundle and is unlayered, so the tweaks in `global.css` are unlayered too and use one more selector part than Leaflet's rules (`div.leaflet-container` for the font, `.leaflet-container .leaflet-bar a:hover`) to win on specificity.
+- **Pin URL:** the SVG is under Vite's 4 KB inline limit, so `?url` gives a `data:` URI: no extra request.
 - **States:** Leaflet's own (drag, zoom). Zoom buttons get a focus-visible outline and a hover background (gray-200) via a few rules in `global.css`.
 - **Responsive:** fills `<main>`; `map.invalidateSize()` isn't needed unless the container size changes after creation (it doesn't, except on rotate/resize, which Leaflet handles).
 
@@ -360,7 +361,7 @@ Check that the layout holds at 320px (the card text wraps; long ISPs or IPv6 add
 
 ### State (React 19, in `Tracker.tsx`)
 - a promise of `TrackerState` in state (the resolved state carries the query, for the same-query check), `useTransition` for later searches, `use(promise)` + `<Suspense>` for the first load, `nextState()` for the last good `LocationInfo` (the map and card keep it when a search fails).
-- Map centring: the card covers the top part of the map, so a centred pin can sit right under it on short screens. Default: after `setView`, `map.panBy([0, -cardOverlap / 2], { animate: false })`, where `cardOverlap` = the card's bottom minus the map's top (measured in the effect). If that looks wrong in the designs, drop it: the designs show the pin in the middle of the visible map.
+- Map centring: the card covers the top part of the map, so a plainly centred pin can sit right under it on short screens. The follow-the-props effect measures `covered` = overlay bottom − map top and centres the map on `unproject(project(pin, 13) − [0, covered / 2])`, so the pin lands in the middle of the **visible** map (checked: pin tip = middle of the area below the card at 375 and 1440). One `setView` with the final centre, not `setView` + `panBy`, so a single animation runs.
 - No persistence (no `localStorage`).
 
 ## 10. Assets

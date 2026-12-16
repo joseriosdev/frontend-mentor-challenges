@@ -1,9 +1,10 @@
-import { Suspense, use, useState, useTransition } from 'react'
+import { Suspense, use, useRef, useState, useTransition, type RefObject } from 'react'
 import { fetchLocation } from '../lib/lookup'
 import { sameQuery } from '../lib/query'
 import { INITIAL_STATE, nextState } from '../lib/state'
 import type { LookupQuery, TrackerState } from '../lib/types'
 import InfoCard from './InfoCard'
+import LocationMap from './LocationMap'
 import SearchForm from './SearchForm'
 
 /** The next state, built on the previous one (it needs the last good location). */
@@ -27,6 +28,24 @@ function CardResult({ promise, pending }: ResultProps) {
   )
 }
 
+const mapPlaceholder = <div className="min-h-[300px] flex-1 bg-[#e5e3df]" />
+
+type MapResultProps = { promise: Promise<TrackerState>; coverRef: RefObject<HTMLElement | null> }
+
+// Reads the same promise as CardResult: the card and the map live in different containers.
+function MapResult({ promise, coverRef }: MapResultProps) {
+  const { lastGood } = use(promise)
+  if (!lastGood) return mapPlaceholder // the very first lookup failed: nothing to show yet
+  return (
+    <LocationMap
+      lat={lastGood.lat}
+      lng={lastGood.lng}
+      label={`Location of ${lastGood.ip}: ${lastGood.location}`}
+      coverRef={coverRef}
+    />
+  )
+}
+
 export default function Tracker() {
   // The promise lives in state: created once here (lazy initializer) or in the event
   // handler, never during render, so use() always gets the same object back.
@@ -34,6 +53,7 @@ export default function Tracker() {
     lookup({ kind: 'self' }, Promise.resolve(INITIAL_STATE)),
   )
   const [isPending, startTransition] = useTransition()
+  const overlayRef = useRef<HTMLDivElement>(null)
 
   function handleSearch(query: LookupQuery) {
     // Inside a transition React keeps the old card on screen (isPending = true)
@@ -45,13 +65,18 @@ export default function Tracker() {
 
   return (
     <>
-      <div className="absolute inset-x-0 top-[84px] z-[1100] flex flex-col items-center gap-6 px-6 lg:top-[94px] lg:gap-12">
+      <div
+        ref={overlayRef}
+        className="absolute inset-x-0 top-[84px] z-[1100] flex flex-col items-center gap-6 px-6 lg:top-[94px] lg:gap-12"
+      >
         <SearchForm onSearch={handleSearch} pending={isPending} />
         <Suspense fallback={<InfoCard loading />}>
           <CardResult promise={statePromise} pending={isPending} />
         </Suspense>
       </div>
-      <div className="min-h-[300px] flex-1 bg-[#e5e3df]" />
+      <Suspense fallback={mapPlaceholder}>
+        <MapResult promise={statePromise} coverRef={overlayRef} />
+      </Suspense>
     </>
   )
 }
