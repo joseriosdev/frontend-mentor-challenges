@@ -41,7 +41,7 @@ In Progress
 - [x] T1.5 rock paper scissors: round flow with house reveal, result, score and play again · check: steps 2-4 match the designs (win/lose, mobile/desktop); score ±1 (0 on draw); winner glows; Play again keeps score and gets focus; Bonus disabled mid-round; live text read
 - [x] T1.6 rock paper scissors: rules dialog for both games · check: opens with the current mode's image; closes with X, Escape, backdrop; focus back on Rules; full screen at 375, card at 768+
 - [x] T1.7 rock paper scissors: responsive, motion and accessibility polish, playwright tests · check: 320/375/768/1024/1366/1920 without horizontal scroll (glow included); keyboard-only game in both modes; reduced motion keeps pacing; `npm run test:e2e` passes tests 1-3
-- [ ] T1.8 rock paper scissors: build, showcase card and readme row · check: `npm run build` clean; `npx serve docs` → card first in Advanced, `/advanced/rock-paper-scissors/dist/` plays both modes with every image loading
+- [x] T1.8 rock paper scissors: build, showcase card and readme row · check: `npm run build` clean; `npx serve docs` → card first in Advanced, `/advanced/rock-paper-scissors/dist/` plays both modes with every image loading
 
 ## Commands
 
@@ -77,6 +77,15 @@ Node.js 26 LTS.
 - **Assumptions (spec section 15):** Bonus switch look/placement, "DRAW" with no glow, negative score allowed, 800/600 ms timing, own hover states, no tablet design.
 - No blocking open questions.
 - **Work mode:** Claude implements and explains each step (chosen at `start`, 2026-12-16).
+- **Deviations from the spec (decided while building):**
+  - Page container `max-w-[85.375rem]` (the 1366px canvas) with `lg:px-8` instead of `max-w-[75rem]`, so Bonus / Rules sit 32px from the edges as in the desktop design.
+  - No `overflow-x-clip` on the round: `box-shadow` is ink overflow and never creates scroll, and clipping would cut the glow at the container padding. `scrollWidth` checked at 320-1920px.
+  - Close icon inlined as JSX SVG (`currentColor`): the starter SVG has `opacity=".25"` baked in, so CSS couldn't darken it on hover. `icon-close.svg` removed.
+  - Mobile round gap `clamp(0.5rem, 100vw - 21.5rem, 2.25rem)`, so "The house picked" stays on one line at 375 (it wraps at 320).
+  - Rules dialog uses `md:h-fit` (not `h-auto`): a fixed dialog with `inset: 0` and `height: auto` stretches to the viewport.
+  - `jsx-a11y/prefer-tag-over-role` off (composed chip as `role="img"`, `<p role="status">`); a per-line disable on the dialog's backdrop click.
+  - The mobile lose design glows the player's (losing) chip; the spec's rule (the winner glows) was kept.
+  - The rules images' "BEATS" text falls back to a serif font: an SVG loaded via `<img>` can't use the page's web fonts (starter asset, left as is).
 
 ## History
 

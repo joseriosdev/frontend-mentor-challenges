@@ -197,6 +197,13 @@
         "level": "advanced",
         "projects": [
             {
+                "url": "./advanced/rock-paper-scissors/dist/",
+                "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/fnzuxyyl1wwyscqgaiyc.jpg",
+                "name": "Rock, Paper, Scissors",
+                "title": "REACT - TS - TAILWIND",
+                "subtitle": ""
+            },
+            {
                 "url": "./advanced/rest-countries-api/dist/",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/yhq5ihanseyinzwblaw1.jpg",
                 "name": "REST Countries API",
