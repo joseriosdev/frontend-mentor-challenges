@@ -122,6 +122,34 @@ Use the template below. Fill every section from the inputs; write `N/A` only whe
 - State, per breakpoint, what changes (grid/flex direction, column count, image swap, font sizes, spacing, hidden/shown elements).
 - Say where the media queries live for the tech: one stylesheet for static projects; global stylesheet plus each component's own styles for frameworks (Vue/Svelte `<style>` blocks, Angular component styles, CSS Modules in React).
 
+**The attribution footer is mandatory in every spec** (section 8, as the last component). Every project in the repo ends its page with the same one-line footer:
+
+> Challenge by [Frontend Mentor](https://www.frontendmentor.io?ref=challenge). Coded by [joseriosdev](https://joseriosdev.github.io/) | [John 3:36](https://www.biblegateway.com/passage/?search=John%203%3A36&version=ESV)
+
+- **Pick one verse at random** from the table below (e.g. `node -e "console.log(Math.floor(Math.random()*7)+1)"`) and write the chosen reference and text into the spec, so the build uses that one.
+- The reference is a link to the passage on Bible Gateway in the ESV (`https://www.biblegateway.com/passage/?search=<reference, URL-encoded>&version=ESV`), opened in a new tab. Hovering it shows the verse text in a tooltip: the link's `title` attribute holds the text in quotes.
+- The three links keep `target="_blank" rel="noopener"`. Markup is a `<footer class="attribution">` (or the framework's equivalent: a JSX/Vue/Svelte/Angular template with the same markup), small centered text, styled with the project's colors so it is readable on its background, and placed in the page flow after `<main>` so it never covers content.
+
+  | # | Reference | Text (the tooltip) |
+  | --- | --- | --- |
+  | 1 | Ecclesiastes 5:1 | Guard your steps when you go to the house of God. To draw near to listen is better than to offer the sacrifice of fools, for they do not know that they do evil. |
+  | 2 | Romans 5:8 | but God shows his love for us in that while we were still sinners, Christ died for us. |
+  | 3 | John 3:36 | Whoever believes in the Son has eternal life; whoever does not obey the Son shall not see life, but the wrath of God remains on him. |
+  | 4 | Matthew 10:38 | And whoever does not take his cross and follow me is not worthy of me. |
+  | 5 | Revelation 20:15 | And if anyone's name was not found written in the book of life, he was thrown into the lake of fire. |
+  | 6 | Luke 22:42 | Father, if you are willing, remove this cup from me. Nevertheless, not my will, but yours, be done. |
+  | 7 | Romans 8:1 | There is therefore now no condemnation for those who are in Christ Jesus. |
+
+  Example markup (John 3:36):
+  ```html
+  <footer class="attribution">
+    Challenge by <a href="https://www.frontendmentor.io?ref=challenge" target="_blank" rel="noopener">Frontend Mentor</a>.
+    Coded by <a href="https://joseriosdev.github.io/" target="_blank" rel="noopener">joseriosdev</a> |
+    <a href="https://www.biblegateway.com/passage/?search=John%203%3A36&amp;version=ESV" target="_blank" rel="noopener"
+       title="&ldquo;Whoever believes in the Son has eternal life; whoever does not obey the Son shall not see life, but the wrath of God remains on him.&rdquo;">John 3:36</a>
+  </footer>
+  ```
+
 **Learning goals are mandatory in every spec** (section 2). The user is learning to think like the architect of a product, so this section gives the big picture, not a code walkthrough:
 - **Development workflow**: the order in which the section 5 commands are used, grouped by stage (set up the environment, develop, test, build, verify), one line each on why that stage exists. Refer to section 5 instead of repeating the table.
 - **Data flow**: 3 to 6 lines, or one arrow chain, from where the data comes from (data file, API, user input, `localStorage`) through where state lives to what the UI shows, and how a user action changes it.
@@ -301,6 +329,11 @@ For each component (top to bottom of the page):
 - **States**: default / hover / focus-visible / active / disabled / error / success
 - **Responsive notes**
 
+### Attribution footer
+- **Verse (picked at random):** <Reference>, "<verse text>"
+- **Structure**: `<footer class="attribution">` after `<main>`: "Challenge by Frontend Mentor. Coded by joseriosdev | <Reference>". Three links: Frontend Mentor, joseriosdev, and the reference linking to Bible Gateway (ESV) with the verse text in its `title` tooltip.
+- **Styles**: small centered text in the project's colors; where it lives (global stylesheet or the footer component's styles).
+
 ## 9. Behavior & logic
 Interactivity, form validation rules and messages, state handling (in the idiom of the tech: DOM + module state, React hooks/reducer, Vue refs, Svelte runes/stores, Angular signals/services), data flow, API endpoints (URL, method, response shape, loading and error handling), persistence (localStorage etc.). Name the pure functions that hold the logic (they are what the unit tests cover).
 
@@ -341,6 +374,7 @@ And a matching row in the root `README.md` project table.
 - [ ] Matches the mobile design at 375px and the desktop design at 1440px
 - [ ] Layout adapts at every breakpoint in section 7 without horizontal scroll (down to 320px)
 - [ ] All interactive states implemented
+- [ ] Attribution footer shows the chosen verse, its three links work and hovering the verse shows its text
 - [ ] All user stories in section 3 work
 - [ ] Accessible: keyboard operable, visible focus, valid semantic HTML
 - [ ] Unit tests and browser tests in section 11 pass
