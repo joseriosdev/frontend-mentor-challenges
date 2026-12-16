@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import bgPentagon from '../assets/images/bg-pentagon.svg';
 import bgTriangle from '../assets/images/bg-triangle.svg';
 import { CHOICES, type Choice, type Mode } from '../lib/rules';
@@ -7,6 +8,8 @@ import { CHIP_SIZE } from './chipStyles';
 interface BoardProps {
   mode: Mode;
   onPick: (choice: Choice) => void;
+  /** Focus the first chip when the board mounts (after Play again, not on page load). */
+  focusOnMount?: boolean;
 }
 
 // The list is the box between the chip centres (the shape's vertices); each chip is centred on its vertex.
@@ -33,16 +36,23 @@ const SHAPE = {
   bonus: { src: bgPentagon, box: 'aspect-[310.48/295.29]', img: '-left-[2.98%] -top-[3.14%] w-[105.96%]' },
 } as const;
 
-export default function Board({ mode, onPick }: BoardProps) {
+export default function Board({ mode, onPick, focusOnMount = false }: BoardProps) {
+  const listRef = useRef<HTMLUListElement>(null);
   const size = mode === 'original' ? 'board-3' : 'board-5';
   const shape = SHAPE[mode];
+
+  // Mount only: a mode switch re-renders the board but must leave focus on the switch
+  useEffect(() => {
+    if (focusOnMount) listRef.current?.querySelector('button')?.focus();
+    // eslint-disable-next-line react/exhaustive-deps -- intentionally on mount only
+  }, []);
 
   return (
     // Padding of half a chip on each side keeps the chips inside the max width
     <div className={`mx-auto w-full max-w-[19.5rem] p-[calc(var(--chip)/2)] md:max-w-[29.75rem] ${CHIP_SIZE[size]}`}>
       <div className={`relative w-full ${shape.box}`}>
         <img src={shape.src} alt="" className={`absolute max-w-none ${shape.img}`} />
-        <ul className="absolute inset-0">
+        <ul ref={listRef} className="absolute inset-0">
           {CHOICES[mode].map((choice) => (
             <li key={choice} className="absolute -translate-1/2" style={POSITIONS[mode][choice]}>
               <Chip choice={choice} size={size} onClick={() => onPick(choice)} />
