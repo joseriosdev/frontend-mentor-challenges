@@ -35,7 +35,7 @@ In Progress
 - [x] T1.2 `rest countries api (T1): formatting, filtering, region parsing, listbox keys and theme logic with unit tests` · check: `npm run test:run` passes unit tests 1-5; `npm run typecheck` clean
 - [x] T1.3 `rest countries api (T1): theme tokens, router with countries loader, layout, header and theme toggle` · check: home shows "250 countries"; `data.json` requested once even after changing the query; throttling shows the loading page; renaming `public/data.json` shows the error page and "Try again" recovers; toggle survives reload without flash; `#/nope` shows not found; `bg-red-500` generates nothing
 - [x] T1.4 `rest countries api (T1): country cards grid` · check: 250 cards with flags, formatted population, region, capital ("N/A" for Antarctica); 1 / 2 / 3 / 4 columns at 375 / 768 / 1024 / 1440px; hover lift; both themes match the designs
-- [ ] T1.5 `rest countries api (T1): search input and region listbox synced with the url` · check: typing filters live and updates `?q=` without history entries; listbox works by mouse and keyboard only; reload keeps both; empty state and sr-only count appear
+- [x] T1.5 `rest countries api (T1): search input and region listbox synced with the url` · check: typing filters live and updates `?q=` without history entries; listbox works by mouse and keyboard only; reload keeps both; empty state and sr-only count appear
 - [ ] T1.6 `rest countries api (T1): responsive and accessibility polish, playwright tests and first build` · check: 320-1440px without horizontal scroll; keyboard-only run; reduced motion turns off lift and pulse; `npm run test:e2e` passes tests 1 and 3; build committed and `npx serve docs` → `/advanced/rest-countries-api/dist/` works
 
 ## Commands
