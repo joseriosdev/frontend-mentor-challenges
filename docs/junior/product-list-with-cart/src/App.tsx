@@ -47,10 +47,10 @@ function App() {
           href="https://www.biblegateway.com/passage/?search=Romans%208%3A1&version=ESV"
           target="_blank"
           rel="noreferrer"
-          title="“There is therefore now no condemnation for those who are in Christ Jesus.”"
-          class="underline hover:text-red"
+          class="underline hover:text-red verse"
         >
           Romans 8:1
+          <span class="verse-tip">“There is therefore now no condemnation for those who are in Christ Jesus.”</span>
         </a>
       </footer>
     </CartProvider>
