@@ -127,7 +127,7 @@ Use the template below. Fill every section from the inputs; write `N/A` only whe
 > Challenge by [Frontend Mentor](https://www.frontendmentor.io?ref=challenge). Coded by [joseriosdev](https://joseriosdev.github.io/) | [John 3:36](https://www.biblegateway.com/passage/?search=John%203%3A36&version=ESV)
 
 - **Pick one verse at random** from the table below (e.g. `node -e "console.log(Math.floor(Math.random()*7)+1)"`) and write the chosen reference and text into the spec, so the build uses that one.
-- The reference is a link to the passage on Bible Gateway in the ESV (`https://www.biblegateway.com/passage/?search=<reference, URL-encoded>&version=ESV`), opened in a new tab. Hovering it shows the verse text in a tooltip: the link's `title` attribute holds the text in quotes.
+- The reference is a link to the passage on Bible Gateway in the ESV (`https://www.biblegateway.com/passage/?search=<reference, URL-encoded>&version=ESV`), opened in a new tab. Hovering or keyboard-focusing it shows the verse text in a **styled tooltip** (not the native `title`): the link gets `class="verse"` and holds a `<span class="verse-tip">` with the text in quotes. Screen readers read it as part of the link. The tooltip CSS below goes in the project's **global** stylesheet (framework component styles are scoped or hashed, so they would miss the class); it needs no JavaScript.
 - The three links keep `target="_blank" rel="noopener"`. Markup is a `<footer class="attribution">` (or the framework's equivalent: a JSX/Vue/Svelte/Angular template with the same markup), small centered text, styled with the project's colors so it is readable on its background, and placed in the page flow after `<main>` so it never covers content.
 
   | # | Reference | Text (the tooltip) |
@@ -145,9 +145,57 @@ Use the template below. Fill every section from the inputs; write `N/A` only whe
   <footer class="attribution">
     Challenge by <a href="https://www.frontendmentor.io?ref=challenge" target="_blank" rel="noopener">Frontend Mentor</a>.
     Coded by <a href="https://joseriosdev.github.io/" target="_blank" rel="noopener">joseriosdev</a> |
-    <a href="https://www.biblegateway.com/passage/?search=John%203%3A36&amp;version=ESV" target="_blank" rel="noopener"
-       title="&ldquo;Whoever believes in the Son has eternal life; whoever does not obey the Son shall not see life, but the wrath of God remains on him.&rdquo;">John 3:36</a>
+    <a class="verse" href="https://www.biblegateway.com/passage/?search=John%203%3A36&amp;version=ESV" target="_blank" rel="noopener">John 3:36<span class="verse-tip">“Whoever believes in the Son has eternal life; whoever does not obey the Son shall not see life, but the wrath of God remains on him.”</span></a>
   </footer>
+  ```
+
+  Tooltip CSS (same in every project; it centres the tooltip above the footer line, so it never runs off a narrow screen):
+  ```css
+  /* Verse tooltip: the verse text shows above the footer on hover and keyboard focus */
+  :where(:has(> .verse)) {
+    position: relative;
+  }
+
+  .verse-tip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    z-index: 1100;
+    width: max-content;
+    max-width: min(320px, calc(100vw - 32px));
+    padding: 10px 14px;
+    border: 1px solid hsl(0 0% 100% / 0.15);
+    border-radius: 8px;
+    background-color: hsl(222 24% 14%);
+    box-shadow: 0 8px 24px hsl(0 0% 0% / 0.25);
+    color: hsl(0 0% 100%);
+    font-size: 13px;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: normal;
+    text-align: center;
+    text-transform: none;
+    white-space: normal;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 4px);
+    transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
+  }
+
+  .verse:hover .verse-tip,
+  .verse:focus-visible .verse-tip {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .verse-tip {
+      transition: none;
+    }
+  }
   ```
 
 **Learning goals are mandatory in every spec** (section 2). The user is learning to think like the architect of a product, so this section gives the big picture, not a code walkthrough:
@@ -331,7 +379,7 @@ For each component (top to bottom of the page):
 
 ### Attribution footer
 - **Verse (picked at random):** <Reference>, "<verse text>"
-- **Structure**: `<footer class="attribution">` after `<main>`: "Challenge by Frontend Mentor. Coded by joseriosdev | <Reference>". Three links: Frontend Mentor, joseriosdev, and the reference linking to Bible Gateway (ESV) with the verse text in its `title` tooltip.
+- **Structure**: `<footer class="attribution">` after `<main>`: "Challenge by Frontend Mentor. Coded by joseriosdev | <Reference>". Three links: Frontend Mentor, joseriosdev, and the reference linking to Bible Gateway (ESV) with the verse text in a styled tooltip (`.verse` / `.verse-tip`, CSS in the global stylesheet).
 - **Styles**: small centered text in the project's colors; where it lives (global stylesheet or the footer component's styles).
 
 ## 9. Behavior & logic
