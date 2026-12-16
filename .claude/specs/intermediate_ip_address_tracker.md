@@ -1,18 +1,18 @@
 # intermediate_ip_address_tracker
 
-> Frontend Mentor challenge · Level: **Intermediate** · Tech: **Astro + React 19 (TypeScript) + Tailwind CSS v4 + Leaflet** · Category: **Build step**
+> Frontend Mentor challenge · Level: **Intermediate** · Tech: **React 19 (TypeScript) + Vite + Tailwind CSS v4 + Leaflet** · Category: **Build step**
 
 ## 1. Overview
 A one-page IP address tracker. At the top is a blue header with a map-pattern background, the title "IP Address Tracker" and a search bar ("Search for any IP address or domain") with a black arrow button. Below the header is a white info card that overlaps the header's bottom edge and shows four facts: **IP Address**, **Location**, **Timezone** and **ISP**. The rest of the page is a Leaflet map with a black location pin at that position. When the page loads, the app asks the keyless **ipwho.is** geolocation API about the visitor's own IP and shows the result. Searching for an IP address (IPv4 or IPv6) asks ipwho.is about it; searching for a domain first resolves it to an IP with Google's keyless **DNS-over-HTTPS** API, then asks ipwho.is. Either way the app updates the card and moves the map and pin to the new location. On mobile, the card's facts are stacked and centered. On desktop they sit in four columns with dividers between them.
 
-Astro builds the static page shell: the head, the font, the header background and the title. The interactive part (search, card and map) is one React island that runs only in the browser.
+It is a single-page React app built with Vite. `App` lays out the static header and the main area; `Tracker` owns the state and wires the search form, the info card and the map.
 
 ## 2. Learning goals
 ### Development workflow
-1. **Set up the environment** (section 5, rows 1-9): scaffold a minimal Astro site, add the React and Tailwind integrations, install Leaflet and the tools (type checker, Vitest, Playwright, Oxlint) and download Chromium. Then write the config, copy the assets and add the `.gitignore` rules. No API key and no `.env`: both APIs are keyless. You do this once, and after that every command runs on a known setup.
-2. **Develop** (row 10): `npm run dev` with hot reload. Write the pure query/API functions first, then the page shell, then the island from the top down: form, card, map. Every reload calls the real API, which has a fair-use limit (see section 9).
-3. **Test** (rows 11-13): lint and type-check (`astro check` also covers `.astro` files), unit-test the pure functions while you write them, then run the Playwright tests against the production build. The tests **mock both APIs** (and the map tiles), so they don't touch the fair-use limit and don't depend on your network or your IP.
-4. **Build** (row 14): `astro check && astro build` writes the static site into `dist/`, with the base path of the showcase. Netlify serves only that folder, so it gets committed.
+1. **Set up the environment** (section 5, rows 1-9): scaffold a React + TypeScript app with Vite, swap the template's ESLint for Oxlint, install Tailwind, Leaflet and the tools (Vitest, Playwright, Oxlint) and download Chromium. Then write the config, copy the assets and add the `.gitignore` rules. No API key and no `.env`: both APIs are keyless. You do this once, and after that every command runs on a known setup.
+2. **Develop** (row 10): `npm run dev` with hot reload. Write the pure query/API functions first, then the page shell, then the `Tracker` from the top down: form, card, map. Every reload calls the real API, which has a fair-use limit (see section 9).
+3. **Test** (rows 11-13): lint and type-check (`tsc -b` covers the app, the configs and the tests), unit-test the pure functions while you write them, then run the Playwright tests against the production build. The tests **mock both APIs** (and the map tiles), so they don't touch the fair-use limit and don't depend on your network or your IP.
+4. **Build** (row 14): `tsc -b && vite build` writes the production build into `dist/`, with relative asset URLs so it works from the showcase's sub-path. Netlify serves only that folder, so it gets committed.
 5. **Verify** (rows 15-17): preview the build, serve the whole `docs/` folder and open the card's sub-path, then check that `.gitignore` commits exactly the right files.
 
 ### Data flow
@@ -22,19 +22,19 @@ Astro builds the static page shell: the head, the font, the header background an
 `API error (ipwho.is HTTP 200 with { success: false, message: 'Invalid IP address' | 'Reserved range' }, DNS Status 3, HTTP 429, network) → fetchLocation resolves to { ok: false, message } → nextState() keeps lastGood → the card shows the message, the map stays where it was`
 
 ### Patterns used
-- **Islands architecture:** Astro ships static HTML with no JS, and only the `Tracker` island hydrates (`client:only="react"`, because Leaflet needs `window`).
+- **Container and presentational components:** `Tracker` owns the state and the effects' inputs; `SearchForm`, `InfoCard` and `LocationMap` only get props and call callbacks. `App` is pure layout.
 - **Pure core, thin shell:** parsing the input, building the URLs, reading the DNS answer, mapping the API response, classifying errors, formatting and the "keep the last good result" rule live in `lib/` with no React, Leaflet or `fetch` global, so Vitest tests them in Node.
 - **Adapter / anti-corruption layer:** `toLocationInfo()` turns ipwho.is's response into the app's own `LocationInfo` type, and `ipwhoErrorKind()` turns its error messages into the app's own error kinds. ipwho.is reports bad input **inside an HTTP 200** (`{ success: false, message }`), so the adapter checks `success`, not only `response.ok`. If the API changes (or you swap it for another one), only `lib/ipwho.ts` changes.
 - **Result type instead of throwing:** `fetchLocation()` returns `{ ok: true, data } | { ok: false, message }` and never rejects, so the UI handles errors as data. No try/catch in components and no error boundary needed.
-- **Async state with React 19 (`use` + Suspense + transitions):** the island keeps a **promise** in state. Components read it with `use(promise)` inside `<Suspense>` (the first load shows the fallback). A search swaps in a new promise inside `startTransition`, so React keeps the old card on screen and `isPending` drives the "searching" state, with no loading flags written by hand. A newer search always wins, so a slow response can't overwrite a newer one.
+- **Async state with React 19 (`use` + Suspense + transitions):** `Tracker` keeps a **promise** in state. Components read it with `use(promise)` inside `<Suspense>` (the first load shows the fallback). A search swaps in a new promise inside `startTransition`, so React keeps the old card on screen and `isPending` drives the "searching" state, with no loading flags written by hand. A newer search always wins, so a slow response can't overwrite a newer one.
 - **Wrapping an imperative library:** Leaflet is created once in a `useEffect` with an empty dependency list (cleanup: `map.remove()`) and kept in a `useRef`. A second effect on `[lat, lng]` pushes new coordinates into it. React renders only the empty `<div>`; Leaflet owns everything inside it.
 - **Chained async calls with early exit:** a domain lookup is two requests (DNS, then geolocation). Each step returns a Result; the first failure is returned as is and the second request never runs. `async`/`await` keeps it reading top to bottom.
 - **Discriminated union:** `ParsedQuery = { kind: 'self' } | { kind: 'ip', value } | { kind: 'domain', value } | { kind: 'empty' } | { kind: 'invalid' }`, checked exhaustively with `switch`.
 - **Design tokens in one place:** Tailwind v4 `@theme` holds the colors and the font.
 
 ### Things to practise
-- Astro: pages and layouts, frontmatter, `client:*` directives (and why this island is `client:only`), the `base` option, image imports, `astro check`.
-- React 19 inside Astro: `useState` with a lazy initializer, `use(promise)`, `<Suspense>`, `useTransition` / `isPending`, `useEffect` + `useRef` with cleanup (and why StrictMode-style mount/unmount/mount must not leak a second map), a controlled input, typed props.
+- Vite: `base: './'` for a build that works from any sub-path, asset imports (`?url`, CSS `url()`), `public/` vs `src/assets/`, `tsc -b` with project references.
+- React 19: `useState` with a lazy initializer, `use(promise)`, `<Suspense>`, `useTransition` / `isPending`, `useEffect` + `useRef` with cleanup (and why StrictMode-style mount/unmount/mount must not leak a second map), a controlled input, typed props.
 - Calling keyless third-party REST APIs straight from the browser: CORS (why it works without a proxy: both send `Access-Control-Allow-Origin: *`), HTTPS only (an HTTP API would be blocked as mixed content on Netlify), errors reported inside HTTP 200, chaining two requests, DNS-over-HTTPS (A records and CNAME chains), and fair-use limits.
 - Integrating a vanilla JS library (Leaflet) into a declarative framework.
 - Tailwind v4 (CSS-first `@theme`, responsive `md:` / `lg:` variants).
@@ -50,34 +50,37 @@ Astro builds the static page shell: the head, the font, the header background an
 - [ ] (implied) Users should be able to use the search with the keyboard only (Enter submits, visible focus)
 
 ## 4. Tech stack & project setup
-- **Tech:** Astro 7 (static output), React 19 (`react` + `react-dom`) through `@astrojs/react`, TypeScript (Astro's `strict` preset), Tailwind CSS v4 through `@tailwindcss/vite`, Leaflet 1.9 with `@types/leaflet`. No state library and no data-fetching library (no TanStack Query): `useState` + `use` + `useTransition` are enough for one query at a time. No Leaflet wrapper library (no `react-leaflet`).
+- **Tech:** React 19 (`react` + `react-dom`) with TypeScript, built with Vite 8 (`@vitejs/plugin-react`), Tailwind CSS v4 through `@tailwindcss/vite`, Leaflet 1.9 with `@types/leaflet`. A single-page app with no router (one screen). No state library and no data-fetching library (no TanStack Query): `useState` + `use` + `useTransition` are enough for one query at a time. No Leaflet wrapper library (no `react-leaflet`).
 - **Decisions** (from step 2):
   - **API: keyless, no `.env`.** The brief suggests IPify, which needs a key that would end up inlined in the committed `dist/`. Instead:
     - **ipwho.is** for geolocation: `https://ipwho.is/<ip>` (or `https://ipwho.is/` for the caller's own IP), HTTPS, `Access-Control-Allow-Origin: *`, IPv4 and IPv6, free for non-commercial use with a fair-use limit. It returns everything the card needs.
     - **Google DNS-over-HTTPS** for domains (ipwho.is only takes IPs): `https://dns.google/resolve?name=<domain>&type=A`, HTTPS, CORS `*`, no key.
     - Rejected: ip-api.com (free plan is HTTP only, so the HTTPS page can't call it), ipapi.co (answered 429 on the first try: shared limits), IPify (key). All checked with `curl` on 2026-12-16.
     - Trade-off: no service guarantee. If ipwho.is goes away, the page shows the error message; swapping the provider means rewriting `lib/ipwho.ts` only.
-  - **Styling:** Tailwind CSS v4. Utilities in the `.astro` and `.tsx` markup (`className`); tokens in `@theme` in `src/styles/global.css`; Leaflet's own CSS imported in the map component.
+  - **Styling:** Tailwind CSS v4. Utilities in the `.tsx` markup (`className`); tokens in `@theme` in `src/styles/global.css`; Leaflet's own CSS imported in the map component.
   - **Map:** plain Leaflet inside a React component (`LocationMap.tsx`), with no wrapper library. Wrapping it by hand is the learning goal; `react-leaflet` would hide it.
-  - **Island strategy:** a single island, `Tracker.tsx`, holds the search form, the info card and the map, so they share state through ordinary React state (separate islands would need a shared store such as nanostores). It uses `client:only="react"` because Leaflet touches `window` on import and the first lookup needs the visitor's browser (rendering it at build time would look up the build machine's IP). Astro renders a static fallback in its place until it loads.
+  - **Build tool:** plain Vite (same base as the weather app). Astro was tried first and dropped: its markdown engine ships a native Windows binary that needs the Visual C++ runtime, and a static shell around one interactive screen didn't justify the extra layer.
+  - **StrictMode stays on** (the template's `<StrictMode>` in `main.tsx`): in dev it runs effects twice, which proves the Leaflet cleanup works, and calls the lazy `useState` initializer twice, so dev makes **two** ipwho.is calls per load. The production build makes one (checked by e2e test 1).
 - **Source location:** `docs/intermediate/ip-address-tracker/`
 - **Deploy location:** `docs/intermediate/ip-address-tracker/dist/` (committed). Opening `/intermediate/ip-address-tracker/` itself shows a directory listing or 404: that is expected.
 - **File structure:**
   ```
   docs/intermediate/ip-address-tracker/
-  ├── astro.config.mjs            # base, React integration, Tailwind Vite plugin
-  ├── vitest.config.ts            # unit tests only: src/**/*.test.ts, node environment
-  ├── playwright.config.ts        # e2e against `astro preview` on port 4276
-  ├── tsconfig.json               # extends astro/tsconfigs/strict, jsx react-jsx
+  ├── index.html                  # <head>: title, description, favicon, Rubik font links; <div id="root">; /src/main.tsx
+  ├── vite.config.ts              # base './', react + tailwind plugins, preview port 4276, Vitest test block
+  ├── playwright.config.ts        # e2e against `vite preview` on port 4276
+  ├── tsconfig.json               # references tsconfig.app.json + tsconfig.node.json (template)
+  ├── tsconfig.app.json           # src/: strict, jsx react-jsx, types ["vite/client"]
+  ├── tsconfig.node.json          # vite.config.ts, playwright.config.ts, tests/
   ├── .oxlintrc.json
   ├── package.json / package-lock.json
+  ├── public/
+  │   └── favicon-32x32.png       # copied as is; linked as ./favicon-32x32.png
   ├── src/
-  │   ├── pages/
-  │   │   └── index.astro         # the only page: <Layout>, header (bg + h1), <Tracker client:only="react">
-  │   ├── layouts/
-  │   │   └── Layout.astro        # <html>, <head> (title, favicon, Rubik font), global.css, <slot/>
+  │   ├── main.tsx                # createRoot + <StrictMode><App/></StrictMode>; imports styles/global.css
+  │   ├── App.tsx                 # page layout: <header> (bg + h1) and <main> with <Tracker/>
   │   ├── components/
-  │   │   ├── Tracker.tsx         # island root: promise state, useTransition, two <Suspense> boundaries
+  │   │   ├── Tracker.tsx         # owns the state: promise state, useTransition, two <Suspense> boundaries
   │   │   ├── SearchForm.tsx      # <form role="search">: controlled input + submit button, inline error
   │   │   ├── InfoCard.tsx        # <dl> with the 4 facts; loading / pending / error states
   │   │   ├── LocationMap.tsx     # Leaflet map + custom marker; props lat, lng, label
@@ -95,8 +98,7 @@ Astro builds the static page shell: the head, the font, the header background an
   │   ├── assets/
   │   │   ├── pattern-bg-mobile.png
   │   │   ├── pattern-bg-desktop.png
-  │   │   ├── icon-location.svg   # Leaflet marker icon (imported with ?url)
-  │   │   └── favicon-32x32.png   # imported in Layout.astro, so it gets the base path
+  │   │   └── icon-location.svg   # Leaflet marker icon (imported with ?url)
   │   └── styles/
   │       └── global.css          # @import "tailwindcss"; @theme tokens; header backgrounds; Leaflet tweaks
   ├── tests/
@@ -106,81 +108,79 @@ Astro builds the static page shell: the head, the font, the header background an
   └── dist/                       # build output, committed
   ```
 - **Config:**
-  - `astro.config.mjs`:
-    ```js
-    import { defineConfig } from 'astro/config'
-    import react from '@astrojs/react'
+  - `vite.config.ts`:
+    ```ts
+    /// <reference types="vitest/config" />
+    import react from '@vitejs/plugin-react'
     import tailwindcss from '@tailwindcss/vite'
+    import { defineConfig } from 'vite'
 
     export default defineConfig({
-      // Absolute sub-path where Netlify (and `npx serve docs`) serves the build
-      base: '/intermediate/ip-address-tracker/dist',
-      // outDir stays the default './dist'
-      integrations: [react()],
-      vite: { plugins: [tailwindcss()] },
+      // Relative URLs, so the build works under /intermediate/ip-address-tracker/dist/
+      base: './',
+      plugins: [tailwindcss(), react()],
+      // 4273-4275 and 4277-4282 are taken by other projects' previews
+      preview: { port: 4276, strictPort: true },
+      // Unit tests cover only the pure .ts files in src/lib, so Node is enough (no jsdom)
+      test: { include: ['src/**/*.test.ts'], environment: 'node' },
     })
     ```
-    Astro has no relative base like Vite's `base: './'`: `base` is an absolute path, so it names the deploy sub-path. Astro puts it in front of every bundled asset URL (`/_astro/...`) and in `import.meta.env.BASE_URL`. Because of this, the dev server and `astro preview` also serve the page at `http://localhost:<port>/intermediate/ip-address-tracker/dist/`. Renaming or moving the folder means changing `base`.
-  - `vitest.config.ts`: plain `defineConfig` from `vitest/config` with `test: { include: ['src/**/*.test.ts'], environment: 'node' }`. The pure functions don't import anything Astro- or React-specific (`fetch` is a parameter), so the Astro Vite config isn't needed here.
-  - `tsconfig.json`: `"extends": "astro/tsconfigs/strict"`, `"include": [".astro/types.d.ts", "**/*"]`, `"exclude": ["dist"]`, `"compilerOptions": { "jsx": "react-jsx", "jsxImportSource": "react" }` (`astro add react` writes the JSX options). Test files import `describe/it/expect` from `vitest` explicitly, so no global test types are needed.
+    `base: './'` makes every asset URL in the build relative (`./assets/index-<hash>.js`), so the same `dist/` works at any sub-path: Netlify's `/intermediate/ip-address-tracker/dist/`, `npx serve docs`, and `vite preview` at `/`. Renaming or moving the folder changes nothing.
+  - `tsconfig.app.json` (from the template): add `"types": ["vite/client"]` if missing (types for `?url` imports and `import.meta.env`); keep `"jsx": "react-jsx"`, strict and the template's lint flags (`noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`, `noFallthroughCasesInSwitch`). `tsconfig.node.json`: `"types": ["node"]` and `"include": ["vite.config.ts", "playwright.config.ts", "tests/**/*.ts"]` so the configs and e2e tests are type-checked too. Test files import `describe/it/expect` from `vitest` explicitly, so no global test types are needed.
   - `package.json` scripts:
     ```json
-    "dev": "astro dev",
-    "check": "astro check",
-    "build": "astro check && astro build",
-    "preview": "astro preview --port 4276",
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
     "lint": "oxlint",
+    "typecheck": "tsc -b",
     "test": "vitest",
     "test:run": "vitest run",
     "test:e2e": "playwright test"
     ```
-    Port 4276: the other build-step projects use 4273-4275, 4277, 4279 and 4282, so a server they left running can't be reused by mistake.
-  - `playwright.config.ts`: `testDir: 'tests/e2e'`; one `chromium` project (`devices['Desktop Chrome']`); `use.baseURL: 'http://localhost:4276/intermediate/ip-address-tracker/dist/'`; `webServer: { command: 'npm run build && npm run preview', url: <the same baseURL>, reuseExistingServer: !process.env.CI, timeout: 120_000 }`. Tests call `page.goto('./')`, relative to the base. No `.env` is needed anywhere, so the tests run on any machine (and in CI) as they are.
-  - `.oxlintrc.json` (same shape as the weather app's): plugins `react`, `typescript`, `oxc`, `import`; `categories.correctness: "error"`; rules `react/rules-of-hooks: "error"`, `react/exhaustive-deps: "warn"`; `env: { builtin: true, browser: true }`; `ignorePatterns: ["dist/**", ".astro/**", "test-results/**", "playwright-report/**"]`. Oxlint lints the `.ts`/`.tsx` files; `astro check` type-checks the `.astro` templates.
-- **Scaffold clean-up:** delete the scaffolder's `.gitignore` (it ignores `dist/`, which must be committed; the rules move to the root `.gitignore`), `README.md`, `public/favicon.svg` and `public/favicon.ico` (the starter's PNG is used, imported from `src/assets/`), `.vscode/`, and the template's `src/pages/index.astro` content (keep the file and rewrite it). If `public/` ends up empty, delete it.
-- **Assets:** Astro processes files imported from `src/` (hashed, and the base is added to the URL). Files in `public/` are copied as-is, and you add the base to them yourself. So everything goes in `src/assets/`:
-  - backgrounds: referenced from `global.css` with `url('../assets/pattern-bg-mobile.png')`, which Vite rewrites with the base;
-  - favicon: `import favicon from '../assets/favicon-32x32.png'` → `<link rel="icon" href={favicon.src}>`;
+  - `playwright.config.ts`: `testDir: 'tests/e2e'`; one `chromium` project (`devices['Desktop Chrome']`); `use.baseURL: 'http://localhost:4276'`; `webServer: { command: 'npm run build && npm run preview', url: 'http://localhost:4276', reuseExistingServer: !process.env.CI, timeout: 120_000 }`. Tests call `page.goto('/')`. No `.env` is needed anywhere, so the tests run on any machine (and in CI) as they are.
+  - `.oxlintrc.json` (same shape as the weather app's): plugins `react`, `typescript`, `oxc`, `import`; `categories.correctness: "error"`; rules `react/rules-of-hooks: "error"`, `react/exhaustive-deps: "warn"`, `react/only-export-components: ["warn", { "allowConstantExport": true }]`; `env: { builtin: true, browser: true }`; `ignorePatterns: ["dist/**", "test-results/**", "playwright-report/**"]`.
+- **Scaffold clean-up:** the `react-ts` template comes with ESLint, which this repo doesn't use (Oxlint only): delete `eslint.config.js` and uninstall its packages (`npm uninstall eslint @eslint/js eslint-plugin-react-hooks eslint-plugin-react-refresh globals typescript-eslint`, whichever are present) and drop the `lint` script it adds. Also delete the scaffolder's `.gitignore` (it ignores `dist`, which must be committed; the rules move to the root `.gitignore`), `README.md`, the demo files (`src/App.css`, `src/index.css`, `src/assets/react.svg`, `public/vite.svg` or `public/icons.svg`) and the demo content of `src/App.tsx` (keep the file and rewrite it).
+- **Assets:** Vite processes files imported from `src/` (hashed, with relative URLs under `base: './'`); files in `public/` are copied as is to the root of `dist/`.
+  - backgrounds: `src/assets/`, referenced from `global.css` with `url('../assets/pattern-bg-mobile.png')`, which Vite rewrites to the hashed file;
+  - favicon: `public/favicon-32x32.png`, linked in `index.html` as `href="./favicon-32x32.png"` (relative, so it works from the sub-path);
   - location pin: `import pinUrl from '../assets/icon-location.svg?url'` in `LocationMap.tsx` → `L.icon({ iconUrl: pinUrl, ... })`;
   - arrow: inlined as JSX in `ArrowIcon.tsx` (copy the `<path>` from `icon-arrow.svg`, with `strokeWidth` in camelCase), not copied as a file.
   Leaflet's default marker PNGs are not used (they break under bundlers anyway); only the custom icon is.
 - **.gitignore rules** (add to the root `.gitignore`):
   ```
-  # ip-address-tracker (Astro + React + TS + Tailwind): keep config, build output in dist/ is committed
+  # ip-address-tracker (React + TS + Tailwind + Leaflet): keep config, build output in dist/ is committed
   !docs/intermediate/ip-address-tracker/package.json
   !docs/intermediate/ip-address-tracker/package-lock.json
   !docs/intermediate/ip-address-tracker/tsconfig*.json
   !docs/intermediate/ip-address-tracker/.oxlintrc.json
-
-  # Astro generated types, at any depth
-  .astro/
   ```
-  `test-results/`, `playwright-report/` and `blob-report/` are already ignored. Check from the repo root (read the printed rule, not the exit code):
+  `node_modules/`, `test-results/`, `playwright-report/` and `blob-report/` are already ignored. Check from the repo root (read the printed rule, not the exit code):
   - `git check-ignore -v --no-index docs/intermediate/ip-address-tracker/package.json` → the `!docs/intermediate/...package.json` rule (committed)
-  - `git check-ignore -v --no-index docs/intermediate/ip-address-tracker/node_modules/astro/package.json` → `node_modules/` (ignored)
+  - `git check-ignore -v --no-index docs/intermediate/ip-address-tracker/tsconfig.app.json` → the `!docs/intermediate/...tsconfig*.json` rule (committed)
+  - `git check-ignore -v --no-index docs/intermediate/ip-address-tracker/node_modules/react/package.json` → `node_modules/` (ignored)
   - `git check-ignore -v --no-index docs/intermediate/ip-address-tracker/dist/index.html` → no output (committed)
-  - `git check-ignore -v --no-index docs/intermediate/ip-address-tracker/.astro/types.d.ts` → `.astro/` (ignored)
 
 ## 5. Commands
-Node.js 24 LTS assumed (any version the current Astro supports). In the order they are run:
+Node.js 24 LTS assumed (any version the current Vite supports). In the order they are run:
 
 | # | Command | Run from | What it does |
 | --- | --- | --- | --- |
-| 1 | `npm create astro@latest ip-address-tracker -- --template minimal --no-install --no-git --skip-houston --yes` | `docs/intermediate/` | Scaffolds a minimal Astro site with TypeScript. `--` passes the flags through npm to the scaffolder; `--no-install` lets you install next; `--no-git` because it lives inside this repo; `--skip-houston` and `--yes` skip the animation and questions. Then do the scaffold clean-up from section 4. |
-| 2 | `npm install` | `docs/intermediate/ip-address-tracker/` | Installs Astro into `node_modules/` (git-ignored). Run it again after every clone. |
-| 3 | `npx astro add react tailwind --yes` | `docs/intermediate/ip-address-tracker/` | Installs `@astrojs/react` (+ `react`, `react-dom`, `@types/react`, `@types/react-dom`) and Tailwind v4 (`tailwindcss`, `@tailwindcss/vite`), registers them in `astro.config.mjs`, sets `jsx: "react-jsx"` and `jsxImportSource: "react"` in `tsconfig.json` and creates `src/styles/global.css`. Review the diff, then apply the rest of the config from section 4. |
-| 4 | `npm install leaflet` | `docs/intermediate/ip-address-tracker/` | The map library (runtime dependency, bundled into the island). |
-| 5 | `npm install -D @types/leaflet @astrojs/check typescript vitest @playwright/test oxlint` | `docs/intermediate/ip-address-tracker/` | Leaflet's types, `astro check` (type-checks `.astro` + `.ts(x)`), Vitest (unit tests), Playwright (browser tests) and Oxlint (the linter). |
-| 6 | `npx oxlint --init` | `docs/intermediate/ip-address-tracker/` | Creates `.oxlintrc.json`; then set the plugins, the two React hook rules and `ignorePatterns` from section 4, and add the scripts. |
+| 1 | `npm create vite@latest ip-address-tracker -- --template react-ts --no-interactive` | `docs/intermediate/` | Scaffolds a React + TypeScript + Vite app. `--` passes the flags through npm to the scaffolder; `--no-interactive` skips the questions (and doesn't install or start it). Then do the scaffold clean-up from section 4. |
+| 2 | `npm install` | `docs/intermediate/ip-address-tracker/` | Installs React, Vite and TypeScript into `node_modules/` (git-ignored). Run it again after every clone. |
+| 3 | `npm uninstall eslint @eslint/js eslint-plugin-react-hooks eslint-plugin-react-refresh globals typescript-eslint` | `docs/intermediate/ip-address-tracker/` | Removes the template's ESLint setup (the repo lints with Oxlint). |
+| 4 | `npm install leaflet` | `docs/intermediate/ip-address-tracker/` | The map library (runtime dependency, bundled into the app). |
+| 5 | `npm install -D tailwindcss @tailwindcss/vite @types/leaflet @types/node vitest @playwright/test oxlint` | `docs/intermediate/ip-address-tracker/` | Tailwind v4 and its Vite plugin, Leaflet's and Node's types, Vitest (unit tests), Playwright (browser tests) and Oxlint (the linter). |
+| 6 | `npx oxlint --init` | `docs/intermediate/ip-address-tracker/` | Creates `.oxlintrc.json`; then set the plugins, the React rules and `ignorePatterns` from section 4, and add the scripts. |
 | 7 | `npx playwright install chromium` | `docs/intermediate/ip-address-tracker/` | Downloads the Chromium browser Playwright drives. Once per machine, stored outside the repo. |
-| 8 | Edit the config files | `docs/intermediate/ip-address-tracker/` | Apply `astro.config.mjs`, `vitest.config.ts`, `playwright.config.ts`, `package.json` scripts and the root `.gitignore` rules from section 4. Not a command, but it must happen before the first build. |
-| 9 | Copy the starter assets | `docs/intermediate/ip-address-tracker/` | Copies the two backgrounds, `icon-location.svg` and `favicon-32x32.png` from the starter's `images/` to `src/assets/` (section 10). `/feature load` asks for the starter path. |
-| 10 | `npm run dev` | `docs/intermediate/ip-address-tracker/` | Astro dev server with hot reload at `http://localhost:4321/intermediate/ip-address-tracker/dist/` (the base applies in dev too). Each full reload makes one real ipwho.is call. |
-| 11 | `npm run lint` / `npm run check` | `docs/intermediate/ip-address-tracker/` | Oxlint reports likely bugs (unused variables, unreachable code, broken hook rules) / `astro check` type-checks `.astro`, `.ts` and `.tsx` files. |
+| 8 | Edit the config files | `docs/intermediate/ip-address-tracker/` | Apply `vite.config.ts`, the tsconfigs, `playwright.config.ts`, `package.json` scripts and the root `.gitignore` rules from section 4. Not a command, but it must happen before the first build. |
+| 9 | Copy the starter assets | `docs/intermediate/ip-address-tracker/` | Copies the two backgrounds and `icon-location.svg` from the starter's `images/` to `src/assets/`, and `favicon-32x32.png` to `public/` (section 10). `/feature load` asks for the starter path. |
+| 10 | `npm run dev` | `docs/intermediate/ip-address-tracker/` | Vite dev server with hot reload at `http://localhost:5173/`. StrictMode makes two real ipwho.is calls per full reload. |
+| 11 | `npm run lint` / `npm run typecheck` | `docs/intermediate/ip-address-tracker/` | Oxlint reports likely bugs (unused variables, unreachable code, broken hook rules) / `tsc -b` type-checks the app, the configs and the tests. |
 | 12 | `npm test` / `npm run test:run` | `docs/intermediate/ip-address-tracker/` | Vitest runs the unit tests in `src/**/*.test.ts`: watch mode while coding / a single run. |
-| 13 | `npm run test:e2e` | `docs/intermediate/ip-address-tracker/` | Playwright builds, starts `astro preview` on port 4276 and runs `tests/e2e/` in Chromium against the production build, with ipwho.is, Google DNS and the map tiles mocked. |
-| 14 | `npm run build` | `docs/intermediate/ip-address-tracker/` | `astro check && astro build`: type check, then the static build into `dist/` (HTML, hashed JS/CSS in `dist/_astro/`, Tailwind purged to the used classes). This is what gets deployed and committed. |
-| 15 | `npm run preview` | `docs/intermediate/ip-address-tracker/` | Serves `dist/` at `http://localhost:4276/intermediate/ip-address-tracker/dist/` to check the build (real API) before committing. |
+| 13 | `npm run test:e2e` | `docs/intermediate/ip-address-tracker/` | Playwright builds, starts `vite preview` on port 4276 and runs `tests/e2e/` in Chromium against the production build, with ipwho.is, Google DNS and the map tiles mocked. |
+| 14 | `npm run build` | `docs/intermediate/ip-address-tracker/` | `tsc -b && vite build`: type check, then the production build into `dist/` (`index.html`, hashed JS/CSS in `dist/assets/` with relative URLs, Tailwind purged to the used classes). This is what gets deployed and committed. |
+| 15 | `npm run preview` | `docs/intermediate/ip-address-tracker/` | Serves `dist/` at `http://localhost:4276/` to check the build (real APIs) before committing. |
 | 16 | `npx serve docs` | repo root | Serves the whole showcase. Open `/intermediate/ip-address-tracker/dist/` (and the card on the Intermediate tab) to check that the page, the backgrounds, the pin and the API calls work from the sub-path, as on Netlify. |
 | 17 | `git check-ignore -v --no-index <path>` | repo root | Shows which `.gitignore` rule decides a path; run it for the four paths in section 4. |
 
@@ -202,7 +202,7 @@ Defined in `@theme` in `src/styles/global.css`. Reset Tailwind's palette first w
 ### Typography
 | Token | Value |
 | --- | --- |
-| Font family | `--font-sans: 'Rubik', Arial, sans-serif` (in `@theme`), loaded from Google Fonts in `Layout.astro`: `<link rel="preconnect" href="https://fonts.googleapis.com">`, `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`, `<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">` |
+| Font family | `--font-sans: 'Rubik', Arial, sans-serif` (in `@theme`), loaded from Google Fonts in `index.html`: `<link rel="preconnect" href="https://fonts.googleapis.com">`, `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`, `<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">` |
 | Weights | 400 (input text, placeholder), 500 (title, fact values), 700 (fact labels) |
 | Base size | 18px for the input (from the guide); body 1rem |
 | Title | 1.625rem (26px) mobile → 2rem (32px) desktop, weight 500, white, line-height 1.2 |
@@ -219,7 +219,7 @@ Defined in `@theme` in `src/styles/global.css`. Reset Tailwind's palette first w
 ## 7. Layout & responsive behavior (media queries)
 Mobile first. Media queries are Tailwind's responsive variants in the markup (`md:` = `@media (min-width: 48rem)`, `lg:` = `@media (min-width: 64rem)`, Tailwind's defaults), plus the header background swap in `global.css` written with `@media (min-width: 48rem)` (CSS backgrounds can't use `<picture>`).
 
-Page structure: `body` is a full-height flex column (`relative min-h-dvh flex flex-col`). The `<header>` has a fixed height and the pattern background (`bg-cover bg-center`). `<main>` (`flex-1 flex flex-col`) holds the island, whose map fills the remaining height. The search form and the info card sit in an absolutely positioned overlay column (section 8, Page), above Leaflet's panes and controls (Leaflet uses z-index up to 1000, so the overlay uses `z-[1100]`).
+Page structure: the root `<div>` rendered by `App` is a full-height flex column (`relative min-h-dvh flex flex-col`). The `<header>` has a fixed height and the pattern background (`bg-cover bg-center`). `<main>` (`flex-1 flex flex-col`) holds `Tracker`, whose map fills the remaining height. The search form and the info card sit in an absolutely positioned overlay column (section 8, App), above Leaflet's panes and controls (Leaflet uses z-index up to 1000, so the overlay uses `z-[1100]`).
 
 | Breakpoint | Query | Layout |
 | --- | --- | --- |
@@ -230,18 +230,17 @@ Page structure: `body` is a full-height flex column (`relative min-h-dvh flex fl
 Check that the layout holds at 320px (the card text wraps; long ISPs or IPv6 addresses must wrap with `break-words`, no horizontal scroll) and with a short viewport (the card must not cover the whole map: the map's min height keeps the pin visible below it, see section 9 about offsetting the pin).
 
 ## 8. Components
-### Layout (`src/layouts/Layout.astro`)
-- **Purpose:** the HTML document shell.
-- **Structure:** `<html lang="en">`, `<head>` with `<meta charset>`, viewport, `<title>Frontend Mentor | IP Address Tracker</title>`, a meta description, favicon (`favicon.src`), the Rubik font links, `import '../styles/global.css'`; `<body class="relative font-sans min-h-dvh flex flex-col">` with `<slot />`.
-- **Props:** `title?: string` (typed with an `interface Props` in the frontmatter).
+### Document (`index.html` + `src/main.tsx`)
+- **`index.html`:** `<html lang="en">`, `<head>` with `<meta charset>`, viewport, `<title>Frontend Mentor | IP Address Tracker</title>`, a meta description, `<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">`, the Rubik font links; `<body>` with `<div id="root">` and `<script type="module" src="/src/main.tsx">` (Vite rewrites it to a relative URL at build time).
+- **`main.tsx`:** `import './styles/global.css'`, then `createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)`.
+- The page is blank until the JS loads (a small bundle); after that, the `<Suspense>` skeleton covers the first lookup.
 
-### Page (`src/pages/index.astro`)
-- **Structure:** `<Layout>` → `<header class="header-bg h-[300px] md:h-[280px] pt-[26px] lg:pt-[33px] text-center">` with `<h1>IP Address Tracker</h1>` (static, rendered by Astro) → `<main class="flex-1 flex flex-col">` with the island.
-- **Island placement:** `<Tracker client:only="react">` with a `<p slot="fallback">` ("Loading tracker…", white, placed where the form goes) so the page isn't empty while the JS loads. The island renders two things:
-  1. an **overlay column**, `absolute inset-x-0 z-[1100] px-6` positioned from the top of the page (`<body>` is `relative`), at `top-[84px]` mobile / `lg:top-[94px]`, holding the form and, below it, the card (gap ~24px mobile / ~48px desktop). Because it is absolutely positioned, it floats over both the header and the map, which is exactly the overlap in the designs;
+### App (`App.tsx`)
+- **Purpose:** the page layout; no state.
+- **Structure:** a root `<div className="relative min-h-dvh flex flex-col font-sans">` → `<header className="header-bg h-[300px] md:h-[280px] pt-[26px] lg:pt-[33px] text-center">` with `<h1>IP Address Tracker</h1>` → `<main className="flex-1 flex flex-col">` with `<Tracker />`. `Tracker` renders two things:
+  1. an **overlay column**, `absolute inset-x-0 z-[1100] px-6` positioned from the top of the root `<div>` (which is `relative`), at `top-[84px]` mobile / `lg:top-[94px]`, holding the form and, below it, the card (gap ~24px mobile / ~48px desktop). Because it is absolutely positioned, it floats over both the header and the map, which is exactly the overlap in the designs;
   2. the **map**, in normal flow, filling `<main>` (`flex-1`).
-  The header stays a pure static background band with the `<h1>`; only the island needs JS.
-- **States:** none (static).
+- **States:** none.
 
 ### SearchForm (`SearchForm.tsx`)
 - **Purpose:** take an IP or domain and submit it.
@@ -280,7 +279,7 @@ Check that the layout holds at 320px (the card text wraps; long ISPs or IPv6 add
 - **States:** Leaflet's own (drag, zoom). Zoom buttons get a focus-visible outline and a hover background (gray-200) via a few rules in `global.css`.
 - **Responsive:** fills `<main>`; `map.invalidateSize()` isn't needed unless the container size changes after creation (it doesn't, except on rotate/resize, which Leaflet handles).
 
-### Tracker (`Tracker.tsx`, the island)
+### Tracker (`Tracker.tsx`)
 - **Purpose:** owns the state and wires the three components.
 - **State:**
   ```tsx
@@ -341,7 +340,7 @@ Check that the layout holds at 320px (the card text wraps; long ISPs or IPv6 add
 - `rate-limit` (HTTP 429 from either API) → "Too many lookups right now. Please wait a minute and try again."
 - `network` (fetch rejected, other non-2xx, JSON that doesn't parse) → "Something went wrong. Please try again in a moment."
 
-**Fair use:** ipwho.is is free for non-commercial use with a usage limit, and every visitor's page load is one call from **their** IP (not a shared key), so a showcase stays far below it. Still: validate input before calling (invalid input never hits the API); don't refetch when the same query is submitted twice (compare with the current `query` and skip); e2e tests mock everything. In dev, an island wrapped in `<StrictMode>` would run the lazy initializer twice and make two calls per load; Astro doesn't add StrictMode, so leave it out.
+**Fair use:** ipwho.is is free for non-commercial use with a usage limit, and every visitor's page load is one call from **their** IP (not a shared key), so a showcase stays far below it. Still: validate input before calling (invalid input never hits the API); don't refetch when the same query is submitted twice (compare with the current `query` and skip); e2e tests mock everything. In dev, `<StrictMode>` runs the lazy initializer twice, so each load makes two calls there; the production build makes one.
 
 **Privacy:** the visitor's IP is sent to ipwho.is (that's the feature) and a searched domain to Google DNS. No other data leaves the page.
 
@@ -370,8 +369,8 @@ Check that the layout holds at 320px (the card text wraps; long ISPs or IPv6 add
 | `images/pattern-bg-desktop.png` | `src/assets/pattern-bg-desktop.png` | `global.css` (`.header-bg`, `min-width: 48rem`) | 1440×280, `background-size: cover` so wider screens stretch it |
 | `images/icon-location.svg` | `src/assets/icon-location.svg` | `LocationMap.tsx` (`?url` import → `L.icon`) | 46×56, anchor at bottom centre |
 | `images/icon-arrow.svg` | not copied: inlined in `ArrowIcon.tsx` | `SearchForm.tsx` | 11×14, stroke white → `currentColor` |
-| `images/favicon-32x32.png` | `src/assets/favicon-32x32.png` | `Layout.astro` (import → `favicon.src`) | |
-| Rubik font | Google Fonts (CDN) | `Layout.astro` | 400, 500, 700 |
+| `images/favicon-32x32.png` | `public/favicon-32x32.png` | `index.html` (`./favicon-32x32.png`) | |
+| Rubik font | Google Fonts (CDN) | `index.html` | 400, 500, 700 |
 | Map tiles | OpenStreetMap tile server (CDN) | `LocationMap.tsx` | attribution required; mocked in e2e |
 | `design/*.jpg`, `preview.jpg`, `index.html`, `AGENTS.md`, `CLAUDE.md`, `README-template.md` | not copied | | reference only |
 
@@ -417,12 +416,12 @@ Entry to insert at the **start** of the `projects` array for level `intermediate
   "url": "./intermediate/ip-address-tracker/dist/",
   "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/ld4kxbjoxpqpjenak8w6.jpg",
   "name": "IP Address Tracker",
-  "title": "ASTRO - REACT - TS - TAILWIND - API",
+  "title": "REACT - TS - TAILWIND - API",
   "subtitle": ""
 }
 ```
 And a row at the top of the Intermediate table in the root `README.md`:
-`| IP Address Tracker | Astro · React · TypeScript · Tailwind · Leaflet · API | [Code](docs/intermediate/ip-address-tracker/) · [Live](https://josechallenges.netlify.app/intermediate/ip-address-tracker/dist/) |`
+`| IP Address Tracker | React · TypeScript · Vite · Tailwind · Leaflet · API | [Code](docs/intermediate/ip-address-tracker/) · [Live](https://josechallenges.netlify.app/intermediate/ip-address-tracker/dist/) |`
 
 ## 14. Acceptance criteria
 - [ ] Matches the mobile design at 375px and the desktop design at 1440px
@@ -431,12 +430,12 @@ And a row at the top of the Intermediate table in the root `README.md`:
 - [ ] All user stories in section 3 work: own IP on load, IP (v4 and v6) and domain search update the card and move the pin
 - [ ] Invalid input never calls an API; API errors (including errors inside an HTTP 200, unknown domains and private IPs) show a message and keep the last result on the map
 - [ ] No API key anywhere (no `.env`, nothing secret in `dist/`)
-- [ ] One API call per page load (no refetch loop from a promise created during render)
+- [ ] One API call per page load in the production build (no refetch loop from a promise created during render; dev makes two because of StrictMode)
 - [ ] Accessible: keyboard operable, visible focus, valid semantic HTML, results announced
 - [ ] Unit tests and browser tests in section 11 pass
 - [ ] Every command in section 5 runs without errors (`npm run build` has no type errors, `npm run lint` is clean)
 - [ ] Works when served with `npx serve docs` from its sub-path `/intermediate/ip-address-tracker/dist/`, no broken asset paths (backgrounds, favicon, pin, JS/CSS)
-- [ ] Only source and deploy files are committed (no `node_modules/`, no `.astro/`, no test reports); needed JSON files are un-ignored; `dist/` is committed
+- [ ] Only source and deploy files are committed (no `node_modules/`, no test reports); needed JSON files are un-ignored; `dist/` is committed
 - [ ] Showcase JSON (card first in its level) and README updated
 
 ## 15. Assumptions
@@ -455,7 +454,7 @@ And a row at the top of the Intermediate table in the root `README.md`:
 - **React data fetching:** `use()` + `<Suspense>` + `useTransition` instead of the `useEffect` + `useReducer` + `AbortController` hooks used in the weather app, to practise React 19's async model. Transitions already make the newest search win, so no `AbortController` is needed; an older response that finishes late is simply never shown.
 
 ## 16. Implementation plan
-Tickets: 1 · single ticket (one page with one island; the API layer is small and only feeds this page, 8 steps). Progress is tracked in `.claude/context/current-feature.md`, not here.
+Tickets: 1 · single ticket (one page; the API layer is small and only feeds this page, 8 steps). Progress is tracked in `.claude/context/current-feature.md`, not here.
 
 ### T1 · IP address tracker
 - **Done when:** every user story in section 3 and every acceptance criterion in section 14 pass.
@@ -464,10 +463,10 @@ Tickets: 1 · single ticket (one page with one island; the API layer is small an
 
 | Step | Commit message | Main files | Check |
 | --- | --- | --- | --- |
-| T1.1 | `ip tracker: scaffold astro with react, tailwind, leaflet, vitest, playwright, oxlint and gitignore` | scaffold + clean-up, `astro.config.mjs`, `tsconfig.json`, `vitest.config.ts`, `playwright.config.ts`, `.oxlintrc.json`, `package.json` scripts, `src/assets/`, root `.gitignore` | `npm run dev` serves the minimal page at `/intermediate/ip-address-tracker/dist/`; `npm run build` writes `dist/index.html`; `npm run lint` runs; the four `git check-ignore` checks print the expected rules |
-| T1.2 | `ip tracker: theme tokens, rubik font, layout and header shell with first build` | `src/styles/global.css`, `layouts/Layout.astro`, `pages/index.astro`, `dist/` | header with the mobile pattern at 375px and the desktop one from 768px, "IP Address Tracker" in Rubik 500; favicon shows; `bg-red-500` (a default Tailwind colour) generates nothing; `npx serve docs` shows it at `/intermediate/ip-address-tracker/dist/` with the backgrounds loading |
+| T1.1 | `ip tracker: scaffold vite react-ts with tailwind, leaflet, vitest, playwright, oxlint and gitignore` | scaffold + clean-up (no ESLint), `vite.config.ts`, tsconfigs, `playwright.config.ts`, `.oxlintrc.json`, `package.json` scripts, `src/assets/`, `public/favicon-32x32.png`, root `.gitignore` | `npm run dev` serves the page at `http://localhost:5173/`; `npm run build` writes `dist/index.html` whose script and CSS URLs start with `./assets/`; `npm run lint` and `npm run typecheck` run; the four `git check-ignore` checks print the expected rules |
+| T1.2 | `ip tracker: theme tokens, rubik font, layout and header shell with first build` | `index.html`, `src/main.tsx`, `src/App.tsx`, `src/styles/global.css`, `dist/` | header with the mobile pattern at 375px and the desktop one from 768px, "IP Address Tracker" in Rubik 500; favicon shows; `bg-red-500` (a default Tailwind colour) generates nothing; `npx serve docs` shows it at `/intermediate/ip-address-tracker/dist/` with the backgrounds loading |
 | T1.3 | `ip tracker: pure query, url, dns, mapping, format and state functions with unit tests` | `lib/types.ts`, `lib/query.ts`, `lib/ipwho.ts`, `lib/dns.ts`, `lib/lookup.ts`, `lib/format.ts`, `lib/state.ts`, `lib/query.test.ts`, `lib/api.test.ts` | `npm run test:run`: the 7 unit tests pass; `npm run check` and `npm run lint` clean |
-| T1.4 | `ip tracker: react island with search form and info card on ipwho.is and dns-over-https` | `components/Tracker.tsx`, `SearchForm.tsx`, `InfoCard.tsx`, `ArrowIcon.tsx`, `pages/index.astro` | on load the card shows your own IP, with exactly one request in the Network tab; searching `8.8.8.8` updates it (one `ipwho.is/8.8.8.8` request) and `google.com` updates it (a `dns.google/resolve?name=google.com` request, then `ipwho.is/<resolved ip>`); `999.1.1.1` shows the inline error, keeps the typed text and makes no request; card stacked at 375px, 2×2 at 768px, 4 columns with dividers at 1440px |
+| T1.4 | `ip tracker: tracker with search form and info card on ipwho.is and dns-over-https` | `components/Tracker.tsx`, `SearchForm.tsx`, `InfoCard.tsx`, `ArrowIcon.tsx`, `App.tsx` | on load the card shows your own IP (two requests in dev because of StrictMode, one in `npm run preview`); searching `8.8.8.8` updates it (one `ipwho.is/8.8.8.8` request) and `google.com` updates it (a `dns.google/resolve?name=google.com` request, then `ipwho.is/<resolved ip>`); `999.1.1.1` shows the inline error, keeps the typed text and makes no request; card stacked at 375px, 2×2 at 768px, 4 columns with dividers at 1440px |
 | T1.5 | `ip tracker: leaflet map with custom pin following the result` | `components/LocationMap.tsx`, `Tracker.tsx`, `global.css` | the map fills the space below the header with the black pin on your location; a search moves the map and the pin; the card sits above the map and its zoom control; no "Map container is already initialized" error and no default-marker 404s in the console |
 | T1.6 | `ip tracker: loading, pending and error states, hover and focus, accessibility and responsive polish` | components, `global.css` | first-load skeleton has the card's size; a slow search (DevTools throttling) keeps the old card dimmed (no skeleton flash) and marks the button busy; API errors show their message and keep the old pin (search `10.0.0.1` → reserved; `no-such-domain-zz9.com` → no address; block `ipwho.is` in DevTools → network); button hover is gray-950; Tab-only run through the form and map shows every focus ring; no horizontal scroll at 320px; reduced motion disables the map animation |
 | T1.7 | `ip tracker: e2e tests with mocked ipwho.is, dns and tiles` | `tests/e2e/fixtures.ts`, `tests/e2e/tracker.spec.ts` | `npm run test:e2e`: the 3 browser tests pass, also with the network off (every request is mocked) |
