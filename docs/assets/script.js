@@ -581,7 +581,7 @@ function buildPie(levels, total) {
 
     // Direct label just outside the slice, anchored away from the centre.
     const mid = start + angle / 2;
-    const [lx, ly] = polar(cx, cy, r + 14, mid);
+    const [lx, ly] = polar(cx, cy, r + 8, mid);
     const anchor = Math.abs(Math.sin(mid)) < 0.2 ? 'middle' : (Math.sin(mid) > 0 ? 'start' : 'end');
     const label = svgEl('text', { x: lx, y: ly, 'text-anchor': anchor, 'dominant-baseline': 'middle', class: 'report-slice-label' });
     label.textContent = `${capitalize(level)} ${percent(count, total)}%`;
