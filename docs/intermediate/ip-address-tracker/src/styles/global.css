@@ -1,1 +1,31 @@
 @import "tailwindcss";
+
+/* Design tokens. The default palette is removed first, so only these colours exist:
+   an off-design class such as bg-red-500 generates no CSS at all. */
+@theme {
+  --color-*: initial;
+  --color-gray-950: hsl(0 0% 17%); /* fact values, input text, button hover */
+  --color-gray-500: hsl(0 0% 46%); /* fact labels (darker than the guide's gray-400, passes AA) */
+  --color-gray-400: hsl(0 0% 58%); /* input placeholder */
+  --color-gray-200: hsl(0 0% 88%); /* desktop column dividers, zoom button hover */
+  --color-white: hsl(0 0% 100%);
+  --color-black: hsl(0 0% 0%);
+  --color-red-600: hsl(0 70% 45%); /* input outline in the error state */
+  --color-blue-700: hsl(234 51% 45%); /* header colour under / before the pattern */
+
+  --font-sans: 'Rubik', Arial, sans-serif;
+}
+
+@layer components {
+  /* Header pattern: a CSS background can't use <picture>, so the swap is a media query.
+     The blue shows while the image loads. */
+  .header-bg {
+    background: var(--color-blue-700) url('../assets/pattern-bg-mobile.png') center / cover no-repeat;
+  }
+
+  @media (min-width: 48rem) {
+    .header-bg {
+      background-image: url('../assets/pattern-bg-desktop.png');
+    }
+  }
+}

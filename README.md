@@ -40,6 +40,7 @@ A collection of my solutions to [Frontend Mentor](https://www.frontendmentor.io/
 
 | Project | Stack | Links |
 | --- | --- | --- |
+| IP Address Tracker | React · TypeScript · Vite · Tailwind · Leaflet · API | [Code](docs/intermediate/ip-address-tracker/) · [Live](https://josechallenges.netlify.app/intermediate/ip-address-tracker/dist/) |
 | Space Tourism Website | Svelte · TypeScript · Tailwind | [Code](docs/intermediate/space-tourism/) · [Live](https://josechallenges.netlify.app/intermediate/space-tourism/dist/) |
 | Weather App | React · TypeScript · SASS | [Code](docs/intermediate/weather-app/) · [Live](https://josechallenges.netlify.app/intermediate/weather-app/dist/) |
 | URL Shortening API | Svelte · TypeScript · Tailwind | [Code](docs/intermediate/url-shortening-api/) · [Live](https://josechallenges.netlify.app/intermediate/url-shortening-api/dist/) |
