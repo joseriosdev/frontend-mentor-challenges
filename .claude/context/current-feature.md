@@ -2,7 +2,7 @@
 
 ## Status
 
-Not Started
+In Progress
 
 ## Project
 
@@ -73,6 +73,7 @@ Node.js 24 LTS assumed. Project folder = `docs/advanced/rest-countries-api/`.
 - **Tailwind:** semantic tokens `bg-page`, `bg-element`, `text-ink`; shared `@utility page-container` (16 / 40 / 80px gutters) and `card-grid`; default palette removed; `motion-safe:` on every animation.
 - **Kept from T1:** React Router v8 (same APIs as v7); `SkipLink` + `PageFrame` on every screen; Oxlint `jsx-a11y/prefer-tag-over-role` off and the ul/li listbox allow-list; `tsconfig.node.json` has the DOM lib for `page.evaluate()`; preview port 4282; Playwright assertions must auto-wait (navigations are async).
 - **Showcase:** card and README row already added in T1; T2.5 checks the card is still first, and `/feature explain` after T2 writes `docs/explanations/AD_rest-countries-api.md` (a page per ticket) and sets `explanation` on the card.
+- **Work mode:** Claude implements and explains every step (chosen at T2 start). Unrelated uncommitted edits in `docs/explanations/IN_*.md` are left untouched.
 - **Commits:** prefix `rest countries api (T2): …`; never add Claude as co-author.
 
 ## History
