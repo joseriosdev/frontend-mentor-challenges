@@ -33,7 +33,7 @@ In Progress
 - [x] T2.2 `rest countries api (T2): country route and detail page layout, cards link to it` · check: clicking a card opens `#/country/<code>` with flag, h1 and both fact groups; layout matches the detail designs at 375 and 1440px in both themes; side-by-side fact groups at 768px; `#/country/xyz` shows "couldn't find"; the card focus ring wraps the whole card
 - [x] T2.3 `rest countries api (T2): border country links, back button, focus, scroll and page title` · check: Belgium shows France, Germany, Luxembourg, Netherlands, each opens its country (focus on its h1, scrolled to top, tab title updated); Iceland shows the "None" text; Back walks back through the countries, then to the list with search, region and scroll kept; Back on a deep-linked page goes home
 - [x] T2.4 `rest countries api (T2): detail polish and playwright detail test` · check: the longest name wraps at 320px; Nepal's flag isn't cropped; keyboard-only run through Back, chips and h1 focus; `npm run test:e2e` passes all 3 tests
-- [ ] T2.5 `rest countries api (T2): build, showcase card and readme row` · check: `npm run build` clean; `git status` shows `dist/data.json` tracked; `npx serve docs` → the card is first in the Advanced tab and opens `/advanced/rest-countries-api/dist/`; reloading `…/dist/#/country/BEL` opens Belgium directly with its flag
+- [x] T2.5 `rest countries api (T2): build, showcase card and readme row` · check: `npm run build` clean; `git status` shows `dist/data.json` tracked; `npx serve docs` → the card is first in the Advanced tab and opens `/advanced/rest-countries-api/dist/`; reloading `…/dist/#/country/BEL` opens Belgium directly with its flag
 
 ## Commands
 
