@@ -36,7 +36,7 @@ In Progress
 
 - [x] T1.1 rock paper scissors: scaffold react ts with tailwind, vitest, playwright, oxlint and gitignore · check: `npm run dev` empty page, no console errors, favicon; `npm run build` writes `dist/index.html`; lint + typecheck clean; the four `git check-ignore` checks print the expected rules
 - [x] T1.2 rock paper scissors: rules table, outcome, house pick and game reducer with unit tests · check: `npm run test:run` passes unit tests 1-7; typecheck clean
-- [ ] T1.3 rock paper scissors: theme tokens, page layout, header with score and attribution footer · check: background, header and score box match the designs at 375/1366; logo alt right; verse tooltip on hover/focus; `bg-red-500` generates nothing
+- [x] T1.3 rock paper scissors: theme tokens, page layout, header with score and attribution footer · check: background, header and score box match the designs at 375/1366; logo alt right; verse tooltip on hover/focus; `bg-red-500` generates nothing
 - [ ] T1.4 rock paper scissors: choice chip, triangle and pentagon boards and bonus switch · check: both boards match step 1 at 375/1366; Bonus swaps board, logo and score; chip states work; Tab walks chips in board order
 - [ ] T1.5 rock paper scissors: round flow with house reveal, result, score and play again · check: steps 2-4 match the designs (win/lose, mobile/desktop); score ±1 (0 on draw); winner glows; Play again keeps score and gets focus; Bonus disabled mid-round; live text read
 - [ ] T1.6 rock paper scissors: rules dialog for both games · check: opens with the current mode's image; closes with X, Escape, backdrop; focus back on Rules; full screen at 375, card at 768+

@@ -1,2 +1,92 @@
 @import "tailwindcss";
+/* dist/ is committed, so Tailwind's git-ignore-based detection would scan the old build */
 @source not "../dist";
+
+@theme {
+  /* Only the project's palette exists: Tailwind's default colors are removed */
+  --color-*: initial;
+  --color-white: hsl(0 0% 100%);
+  --color-black: hsl(0 0% 0%);
+  --color-transparent: transparent;
+
+  --color-gold-500: hsl(39 89% 49%); /* scissors */
+  --color-gold-600: hsl(28 76% 44%);
+  --color-blue-500: hsl(230 89% 62%); /* paper */
+  --color-blue-700: hsl(229 64% 46%); /* paper shade, "SCORE" label */
+  --color-red-600: hsl(349 71% 52%); /* rock */
+  --color-red-800: hsl(347 75% 35%);
+  --color-purple-600: hsl(261 73% 60%); /* lizard */
+  --color-purple-700: hsl(261 51% 44%);
+  --color-cyan-400: hsl(189 59% 53%); /* spock */
+  --color-cyan-500: hsl(194 58% 42%);
+  --color-navy-900: hsl(229 25% 31%); /* score number, Play again, modal title */
+  --color-gray-600: hsl(246 11% 37%); /* header outline */
+  --color-bg-from: hsl(214 47% 23%); /* background gradient, top center */
+  --color-bg-to: hsl(237 48% 15%); /* background gradient, edges */
+
+  --font-sans: 'Barlow Semi Condensed', sans-serif;
+
+  --animate-pop: pop 300ms ease-out;
+  @keyframes pop {
+    from {
+      scale: 1.15;
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply min-h-dvh bg-radial-[at_50%_0%] from-bg-from to-bg-to font-sans text-white;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-white);
+    outline-offset: 4px;
+  }
+}
+
+/* Verse tooltip: the verse text shows above the footer on hover and keyboard focus */
+:where(:has(> .verse)) {
+  position: relative;
+}
+
+.verse-tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 1100;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 32px));
+  padding: 10px 14px;
+  border: 1px solid hsl(0 0% 100% / 0.15);
+  border-radius: 8px;
+  background-color: hsl(222 24% 14%);
+  box-shadow: 0 8px 24px hsl(0 0% 0% / 0.25);
+  color: hsl(0 0% 100%);
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-align: center;
+  text-transform: none;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
+}
+
+.verse:hover .verse-tip,
+.verse:focus-visible .verse-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verse-tip {
+    transition: none;
+  }
+}
