@@ -122,9 +122,11 @@ async function renderExplanation(path, name) {
   container.innerHTML = DOMPurify.sanitize(marked.parse(markdown));
   fixLinks(container);
 
-  // A project built in several tickets has one H1 per page (Overview, T1 · ..., Wrap-up).
-  const paged = container.querySelectorAll(':scope > h1').length > 1;
-  if (paged) buildPages(container, name);
+  // A project built in several tickets has one H1 per page (Overview, T1 · ..., Wrap-up);
+  // the others have one H1 (or none) and get one page per H2 section instead.
+  const paged = container.querySelectorAll(':scope > h1').length > 1
+    ? buildTicketPages(container, name)
+    : buildSectionPages(container, name);
   return { html: container.innerHTML, paged };
 }
 
@@ -154,18 +156,53 @@ function pageLabel(title) {
   return ticket ? `${ticket[1]} · ${text}` : text;
 }
 
-// Splits the rendered markdown at each H1 into tab panels with a pill navigation (ARIA tabs).
-function buildPages(container, name) {
+// Groups the rendered markdown into pages, starting a new one at each `tag` heading.
+function splitPages(container, tag) {
   const pages = [];
   [...container.children].forEach(node => {
-    if (node.tagName === 'H1' || !pages.length) {
-      const title = node.tagName === 'H1' ? node.textContent.trim() : '';
+    if (node.tagName === tag || !pages.length) {
+      const title = node.tagName === tag ? node.textContent.trim() : '';
       pages.push({ title, ticket: title.match(TICKET_TITLE)?.[1], nodes: [] });
     }
     pages.at(-1).nodes.push(node);
   });
+  return pages;
+}
 
+// Several tickets: one page per H1, the first one (Overview) laid out as a hero + ticket chain.
+function buildTicketPages(container, name) {
+  const pages = splitPages(container, 'H1');
   const tickets = pages.filter(page => page.ticket);
+  const overview = pages[0].ticket ? null : buildOverview(pages[0].nodes, name, pages, tickets.length);
+  renderPages(container, pages, overview);
+  return true;
+}
+
+// One ticket: "## Summary" becomes the Overview page and every other H2 section a page of its own,
+// with its H2 promoted to the page title (H1), like the ticket pages.
+function buildSectionPages(container, name) {
+  const sections = splitPages(container, 'H2');
+  // Anything before the first H2 (the "X: how it works" H1, a note) goes to the hero.
+  const intro = sections[0]?.title ? [] : (sections.shift()?.nodes ?? []).filter(node => node.tagName !== 'H1');
+  if (!sections.length) return false;
+
+  const summaryIndex = sections.findIndex(section => /^summary$/i.test(section.title));
+  const summary = summaryIndex >= 0 ? sections.splice(summaryIndex, 1)[0].nodes.slice(1) : [];
+
+  sections.forEach(section => {
+    const title = el('h1');
+    title.append(...section.nodes[0].childNodes);
+    section.nodes[0] = title;
+  });
+
+  const pages = [{ title: 'Overview', nodes: [] }, ...sections];
+  renderPages(container, pages, buildSummaryOverview(name, intro, summary, pages));
+  return true;
+}
+
+// Splits the pages into tab panels with a pill navigation (ARIA tabs).
+// `overview`, when given, replaces the first page's nodes.
+function renderPages(container, pages, overview) {
   const tabs = el('div', 'explain-tabs');
   tabs.setAttribute('role', 'tablist');
   tabs.setAttribute('aria-label', 'Explanation pages');
@@ -187,9 +224,9 @@ function buildPages(container, name) {
     panel.setAttribute('aria-labelledby', tab.id);
     panel.hidden = index !== 0;
 
-    if (index === 0 && !page.ticket) {
+    if (index === 0 && overview) {
       panel.classList.add('explain-page--overview');
-      panel.append(...buildOverview(page.nodes, name, pages, tickets.length));
+      panel.append(...overview);
     } else {
       panel.append(...page.nodes);
     }
@@ -264,6 +301,58 @@ function buildFlowCard(li, pages) {
 
   card.append(title, desc);
   li.append(card);
+}
+
+const TAKEAWAYS_LEAD = /\s*(The )?main things to take away:\s*$/i;
+
+// One-ticket Overview: a hero with the summary's first paragraph, the rest of the summary
+// (the "main things to take away" list) as a card, then one card button per page.
+function buildSummaryOverview(name, intro, summary, pages) {
+  const hero = el('header', 'explain-hero');
+  hero.append(el('p', 'explain-eyebrow', 'Overview · How it works'), el('h1', 'explain-hero-title', name), ...intro);
+
+  const rest = [...summary];
+  if (rest[0]?.tagName === 'P') {
+    const lead = rest.shift();
+    const last = lead.lastChild;
+    if (last?.nodeType === Node.TEXT_NODE) last.textContent = last.textContent.replace(TAKEAWAYS_LEAD, '');
+    hero.append(lead);
+  }
+  if (rest[0]?.tagName === 'P' && !rest[0].textContent.replace(TAKEAWAYS_LEAD, '')) rest.shift();
+
+  const output = [hero];
+  if (rest.length) {
+    const cards = el('div', 'explain-cards');
+    const card = el('section', 'explain-card');
+    card.append(el('h2', '', 'Key takeaways'), ...rest);
+    cards.append(card);
+    output.push(cards);
+  }
+
+  const toc = el('div', 'explain-flow-section');
+  const grid = el('div', 'explain-toc');
+  pages.slice(1).forEach((page, i) => {
+    const card = el('button', 'explain-flow-card');
+    card.type = 'button';
+    card.dataset.goto = i + 1;
+    card.append(el('span', 'explain-flow-title', pageLabel(page.title)));
+    const text = pageSummary(page.nodes);
+    if (text) card.append(el('span', 'explain-flow-desc', text));
+    grid.append(card);
+  });
+  toc.append(el('h2', '', 'In this explanation'), grid);
+  output.push(toc);
+  return output;
+}
+
+// A line for a page's card: its sub-headings ("Native radios, State selectors, …"),
+// or else the first sentence of its first paragraph or list.
+function pageSummary(nodes, max = 110) {
+  const headings = nodes.filter(node => node.tagName === 'H3')
+    .map(node => node.textContent.trim().replace(/^\d+\.\s*/, ''));
+  const first = nodes.find(node => ['P', 'UL', 'OL'].includes(node.tagName))?.textContent.trim() ?? '';
+  const text = headings.length ? headings.join(', ') : (first.match(/^.*?[.!?:](\s|$)/)?.[0].trim() ?? first);
+  return text.length > max ? `${text.slice(0, max).trimEnd()}…` : text;
 }
 
 function buildPager(pages, index) {

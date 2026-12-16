@@ -299,7 +299,7 @@ nav {
   }
   blockquote {
     padding: .5rem 1rem;
-    border-left: 4px solid $intermediate-color;
+    border-left: 4px solid var(--level-soft);
     background-color: #ececec;
   }
   table {
@@ -338,8 +338,10 @@ $explain-levels: (
 
 .explain-modal {
   --level-color: #{$intermediate-color};
+  // Highlights use the level colour a bit desaturated (mixed with grey), so they don't shout.
+  --level-soft: color-mix(in oklab, var(--level-color) 72%, #8f8f8f);
   // Level colours are too light for text on white: darken them for the eyebrow.
-  --level-text: color-mix(in srgb, var(--level-color), #000 50%);
+  --level-text: color-mix(in srgb, var(--level-soft), #000 50%);
 
   @each $level, $color in $explain-levels {
     &[data-level="#{$level}"] {
@@ -355,12 +357,12 @@ $explain-levels: (
     .explain-modal-body {
       flex: 1;
       padding-top: 0;
-      background-color: #f4f2ee;
+      background-color: $white; // same surface as the report modal
     }
   }
 }
 
-$explain-border: #dedad2;
+$explain-border: #dcdcdc;
 
 .explain-modal-body {
   .explain-tabs {
@@ -373,7 +375,7 @@ $explain-border: #dedad2;
     padding: .8rem 1.5rem;
     overflow-x: auto;
     border-bottom: 1px solid $explain-border;
-    background-color: #f4f2ee;
+    background-color: $white;
   }
 
   .explain-tab,
@@ -390,19 +392,19 @@ $explain-border: #dedad2;
     cursor: pointer;
 
     &:hover {
-      border-color: var(--level-color);
+      border-color: var(--level-soft);
     }
     &:focus-visible {
-      outline: 3px solid var(--level-color);
+      outline: 3px solid var(--level-soft);
       outline-offset: 2px;
     }
   }
 
   .explain-tab[aria-selected="true"] {
-    border-color: var(--level-color);
+    border-color: var(--level-soft);
     color: $black;
     font-weight: 600;
-    background-color: color-mix(in srgb, var(--level-color) 18%, #fff);
+    background-color: color-mix(in srgb, var(--level-soft) 18%, #fff);
   }
 
   .explain-page {
@@ -411,12 +413,24 @@ $explain-border: #dedad2;
 
     > h1:first-child {
       margin-top: .4rem;
+
+      // Short accent bar under each page title.
+      &::after {
+        content: '';
+        display: block;
+        width: 3rem;
+        height: 4px;
+        margin-top: .4rem;
+        border-radius: 2px;
+        background-color: var(--level-soft);
+      }
     }
   }
 
   .explain-hero {
     padding: 1.5rem;
     border: 1px solid $explain-border;
+    border-top: 5px solid var(--level-soft);
     border-radius: 16px;
     background-color: #fff;
 
@@ -489,16 +503,16 @@ $explain-border: #dedad2;
     font: inherit;
     text-align: left;
     color: inherit;
-    background-color: #faf9f6;
+    background-color: #fafafa;
 
     &:is(button) {
       cursor: pointer;
 
       &:hover {
-        border-color: var(--level-color);
+        border-color: var(--level-soft);
       }
       &:focus-visible {
-        outline: 3px solid var(--level-color);
+        outline: 3px solid var(--level-soft);
         outline-offset: 2px;
       }
     }
@@ -518,6 +532,17 @@ $explain-border: #dedad2;
     display: grid;
     gap: 1rem;
     margin-top: 1.4rem;
+  }
+
+  // One-ticket Overview: a card button per page.
+  .explain-toc {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: .8rem;
+
+    .explain-flow-card {
+      background-color: #fff;
+    }
   }
 
   .explain-card {
