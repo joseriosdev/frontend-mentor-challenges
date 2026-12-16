@@ -7,7 +7,8 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-const score = (page: Page) => page.locator('[aria-labelledby="score-label"]');
+// The number inside the header ("Score" and the number share one paragraph)
+const score = (page: Page) => page.getByRole('banner').getByText(/^-?\d+$/);
 const choiceButtons = (page: Page) => page.getByRole('main').getByRole('button');
 // exact: the live region repeats these words ("You win. Score 1."), and "Rules" is inside "Close rules"
 const text = (page: Page, value: string) => page.getByText(value, { exact: true });

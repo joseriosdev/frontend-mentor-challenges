@@ -4,13 +4,13 @@ import { CHIP_STYLES } from './components/chipStyles';
 import Controls from './components/Controls';
 import Footer from './components/Footer';
 import Header from './components/Header';
+import { RESULT_TEXT } from './components/resultText';
 import Round from './components/Round';
 import RulesDialog from './components/RulesDialog';
 import { useRoundTimers } from './hooks/useRoundTimers';
 import { gameReducer, initialState, pickHouseChoice, type GameState } from './lib/game';
 import type { Choice, Mode } from './lib/rules';
 
-const RESULT_SPOKEN = { win: 'You win', lose: 'You lose', draw: 'Draw' } as const;
 const MODE_SPOKEN: Record<Mode, string> = {
   bonus: 'Bonus mode on: rock, paper, scissors, lizard, Spock.',
   original: 'Bonus mode off.',
@@ -20,7 +20,7 @@ const MODE_SPOKEN: Record<Mode, string> = {
 function roundMessage({ phase, player, house, outcome, mode, scores }: GameState): string {
   if (phase === 'waiting' && player) return `You picked ${CHIP_STYLES[player].label}. The house is picking…`;
   if (phase === 'revealed' && house) return `The house picked ${CHIP_STYLES[house].label}.`;
-  if (phase === 'result' && outcome) return `${RESULT_SPOKEN[outcome]}. Score ${scores[mode]}.`;
+  if (phase === 'result' && outcome) return `${RESULT_TEXT[outcome]}. Score ${scores[mode]}.`;
   return '';
 }
 

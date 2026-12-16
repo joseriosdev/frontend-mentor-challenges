@@ -55,11 +55,11 @@ export default function RulesDialog({ open, mode, onClose }: RulesDialogProps) {
           alt={RULES_ALT[mode]}
           className="max-w-full md:col-span-2 md:justify-self-center"
         />
-        {/* Last in the DOM (bottom on mobile); placed top-right from md */}
+        {/* Last in the DOM (bottom on mobile); placed top-right from md.
+            It gets focus on open because showModal() focuses the dialog's first focusable element. */}
         <button
           type="button"
           aria-label="Close rules"
-          autoFocus
           onClick={() => dialogRef.current?.close()}
           className="grid size-10 cursor-pointer place-items-center text-navy-900/25 transition-colors hover:text-navy-900 focus-visible:outline-navy-900 md:col-start-2 md:row-start-1 md:-mr-2.5"
         >

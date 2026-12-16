@@ -3,6 +3,7 @@ import type { Phase } from '../lib/game';
 import type { Choice, Outcome } from '../lib/rules';
 import Chip from './Chip';
 import { CHIP_SIZE } from './chipStyles';
+import { RESULT_TEXT } from './resultText';
 
 interface RoundProps {
   phase: Exclude<Phase, 'pick'>;
@@ -12,7 +13,6 @@ interface RoundProps {
   onPlayAgain: () => void;
 }
 
-const RESULT_TEXT: Record<Outcome, string> = { win: 'You win', lose: 'You lose', draw: 'Draw' };
 
 const COLUMN = 'flex flex-col items-center gap-5 md:gap-14';
 // order-last under the chip on mobile, above it from md
