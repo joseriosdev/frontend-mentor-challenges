@@ -11,7 +11,7 @@ In Progress
 - Source folder: `docs/advanced/rest-countries-api/`
 - Deploy folder: `docs/advanced/rest-countries-api/dist/` (committed; showcase url `./advanced/rest-countries-api/dist/`, added in T2)
 - Starter: `C:\Users\Jose.Rios\Documents\OWN\mentor_io_challenges\AD_rest-countries-api-with-color-theme-switcher-master\rest-countries-api-with-color-theme-switcher-master` (local only, never commit)
-- Tech: React 19 · TypeScript · Tailwind CSS v4 · React Router v7 (hash mode) · lucide-react · Category: Build step
+- Tech: React 19 · TypeScript · Tailwind CSS v4 · React Router v8 (hash mode) · lucide-react · Category: Build step
 
 ## Goals
 
@@ -31,7 +31,7 @@ In Progress
 
 ## Steps
 
-- [ ] T1.1 `rest countries api (T1): scaffold react ts with tailwind, react router, vitest, playwright, oxlint and gitignore` · check: `npm run dev` shows an empty page with no console errors; `npm run build` writes `dist/index.html` and `dist/data.json`; lint and typecheck clean; the four `git check-ignore` checks print the expected rules
+- [x] T1.1 `rest countries api (T1): scaffold react ts with tailwind, react router, vitest, playwright, oxlint and gitignore` · check: `npm run dev` shows an empty page with no console errors; `npm run build` writes `dist/index.html` and `dist/data.json`; lint and typecheck clean; the four `git check-ignore` checks print the expected rules
 - [ ] T1.2 `rest countries api (T1): formatting, filtering, region parsing, listbox keys and theme logic with unit tests` · check: `npm run test:run` passes unit tests 1-5; `npm run typecheck` clean
 - [ ] T1.3 `rest countries api (T1): theme tokens, router with countries loader, layout, header and theme toggle` · check: home shows "250 countries"; `data.json` requested once even after changing the query; throttling shows the loading page; renaming `public/data.json` shows the error page and "Try again" recovers; toggle survives reload without flash; `#/nope` shows not found; `bg-red-500` generates nothing
 - [ ] T1.4 `rest countries api (T1): country cards grid` · check: 250 cards with flags, formatted population, region, capital ("N/A" for Antarctica); 1 / 2 / 3 / 4 columns at 375 / 768 / 1024 / 1440px; hover lift; both themes match the designs
@@ -46,7 +46,7 @@ Node.js 24 LTS assumed. Project folder = `docs/advanced/rest-countries-api/`.
 | --- | --- | --- | --- |
 | 1 | `npm create vite@latest rest-countries-api -- --template react-ts --no-interactive --no-immediate --no-eslint` | `docs/advanced/` | Scaffolds the React + TS project without questions, install or dev server, keeping Oxlint as linter. Then the scaffold clean-up. |
 | 2 | `npm install` | project folder | Installs the template's dependencies into `node_modules/` (git-ignored). |
-| 3 | `npm install react-router lucide-react` | project folder | Runtime deps: React Router v7 (routes, loaders, URL params) and the icon components. |
+| 3 | `npm install react-router lucide-react` | project folder | Runtime deps: React Router v8 (routes, loaders, URL params) and the icon components. |
 | 4 | `npm install -D tailwindcss @tailwindcss/vite` | project folder | Tailwind v4 and its Vite plugin (generates only the used utilities). |
 | 5 | `npm install -D vitest @playwright/test` | project folder | Unit test runner and browser test runner (Oxlint already in the template; else add it + `npx oxlint --init`). |
 | 6 | `npx playwright install chromium` | project folder | Downloads Chromium for Playwright, once per machine. |

@@ -72,3 +72,11 @@ blob-report/
 !docs/intermediate/space-tourism/tsconfig*.json
 !docs/intermediate/space-tourism/.oxlintrc.json
 !docs/intermediate/space-tourism/src/data/data.json
+
+# rest-countries-api (React + TS + Tailwind): keep config and data, build output in dist/ is committed (including its copy of data.json)
+!docs/advanced/rest-countries-api/package.json
+!docs/advanced/rest-countries-api/package-lock.json
+!docs/advanced/rest-countries-api/tsconfig*.json
+!docs/advanced/rest-countries-api/.oxlintrc.json
+!docs/advanced/rest-countries-api/public/data.json
+!docs/advanced/rest-countries-api/dist/data.json
