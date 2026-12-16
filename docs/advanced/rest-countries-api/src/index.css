@@ -1,0 +1,91 @@
+@import "tailwindcss";
+/* dist/ is committed, so Tailwind's git-ignore-based source detection would rescan the old build */
+@source not "../dist";
+/* class strategy: dark: applies under <html class="dark"> (set by the inline script and useTheme) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-*: initial; /* drop Tailwind's palette: only the style guide's colors exist */
+  --color-blue-900: hsl(209 23% 22%); /* dark mode elements */
+  --color-blue-950: hsl(207 26% 17%); /* dark mode background */
+  --color-grey-950: hsl(200 15% 8%); /* light mode text */
+  --color-grey-400: hsl(0 0% 50%); /* light mode input (icon) */
+  --color-grey-50: hsl(0 0% 99%); /* light mode background */
+  --color-white: hsl(0 0% 100%); /* dark mode text, light mode elements */
+  --font-sans: "Nunito Sans", sans-serif;
+  --shadow-control: 0 2px 9px 0 hsl(0 0% 0% / 0.05);
+  --shadow-card: 0 0 7px 2px hsl(0 0% 0% / 0.03);
+  --shadow-chip: 0 0 4px 1px hsl(0 0% 0% / 0.1);
+}
+
+/* Semantic tokens → bg-page, bg-element, text-ink, text-input. `inline` makes the utilities
+   use var(--theme-*) directly, so they follow the values below when .dark switches them. */
+@theme inline {
+  --color-page: var(--theme-page);
+  --color-element: var(--theme-element);
+  --color-ink: var(--theme-ink);
+  --color-input: var(--theme-input);
+}
+
+:root {
+  color-scheme: light;
+  --theme-page: var(--color-grey-50);
+  --theme-element: var(--color-white);
+  --theme-ink: var(--color-grey-950);
+  --theme-input: hsl(0 0% 45%); /* grey-400 darkened: 4.7:1 for placeholder text (grey-400 is 3.95:1) */
+}
+
+:root.dark {
+  color-scheme: dark;
+  --theme-page: var(--color-blue-950);
+  --theme-element: var(--color-blue-900);
+  --theme-ink: var(--color-white);
+  --theme-input: var(--color-white);
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink font-sans antialiased motion-safe:transition-colors;
+  }
+
+  /* One focus ring for everything, following the theme (dark ring on light, white on dark) */
+  :focus-visible {
+    outline: 2px solid var(--theme-ink);
+    outline-offset: 3px;
+  }
+}
+
+/* Shared page container: header and main line up at every width (1440 design = 1280 + 2 × 80) */
+@utility page-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 90rem;
+  padding-inline: 1rem;
+  @variant md {
+    padding-inline: 2.5rem;
+  }
+  @variant lg {
+    padding-inline: 5rem;
+  }
+}
+
+/* Card grid shared by the home page and its loading skeleton.
+   Explicit column counts: auto-fill with 264px columns + 72px gaps would only give 2 columns
+   at 1024px (needs 936px, the content box is 864px). The design's 72px gap starts at 1440px. */
+@utility card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  @variant md {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @variant lg {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @variant xl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  @media (width >= 90rem) {
+    gap: 4.5rem;
+  }
+}

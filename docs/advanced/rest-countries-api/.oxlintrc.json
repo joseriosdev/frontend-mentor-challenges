@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc", "import", "jsx-a11y"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    // role="status" live regions on <p> are announced more reliably than <output>, so keep them
+    "jsx-a11y/prefer-tag-over-role": "off",
+    // ul/li as listbox/option is the WAI-ARIA listbox pattern (the same allow-list eslint-plugin-jsx-a11y ships)
+    "jsx-a11y/no-noninteractive-element-to-interactive-role": ["warn", { "ul": ["listbox", "menu", "radiogroup", "tablist", "tree", "treegrid"], "li": ["option", "menuitem", "row", "tab", "treeitem"] }]
+  },
+  "ignorePatterns": ["dist/**", "test-results/**", "playwright-report/**"]
+}
