@@ -193,7 +193,8 @@
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/yhq5ihanseyinzwblaw1.jpg",
                 "name": "REST Countries API",
                 "title": "REACT - TS - TAILWIND",
-                "subtitle": ""
+                "subtitle": "",
+                "explanation": "./explanations/AD_rest-countries-api.md"
             },
             {
                 "url": "./advanced/frontpage-feed-reader/dist/",
