@@ -87,6 +87,6 @@
     Coded by
     <a href="https://joseriosdev.github.io/" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">joseriosdev</a>
     |
-    <a href="https://www.biblegateway.com/passage/?search=Revelation%2020%3A15&amp;version=ESV" target="_blank" rel="noopener noreferrer" class="underline hover:text-white" title="“And if anyone's name was not found written in the book of life, he was thrown into the lake of fire.”">Revelation 20:15</a>
+    <a href="https://www.biblegateway.com/passage/?search=Revelation%2020%3A15&amp;version=ESV" target="_blank" rel="noopener noreferrer" class="underline hover:text-white verse">Revelation 20:15<span class="verse-tip">“And if anyone's name was not found written in the book of life, he was thrown into the lake of fire.”</span></a>
   </footer>
 </div>

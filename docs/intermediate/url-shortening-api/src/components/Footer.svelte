@@ -60,6 +60,6 @@
       class="text-gray-400 hover:text-blue-400">Frontend Mentor</a
     >. Coded by <a href="https://joseriosdev.github.io/" class="text-gray-400 hover:text-blue-400">joseriosdev</a>
     |
-    <a href="https://www.biblegateway.com/passage/?search=Matthew%2010%3A38&amp;version=ESV" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-blue-400" title="“And whoever does not take his cross and follow me is not worthy of me.”">Matthew 10:38</a>
+    <a href="https://www.biblegateway.com/passage/?search=Matthew%2010%3A38&amp;version=ESV" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-blue-400 verse">Matthew 10:38<span class="verse-tip">“And whoever does not take his cross and follow me is not worthy of me.”</span></a>
   </p>
 </footer>

@@ -26,10 +26,10 @@ export default function App() {
           href="https://www.biblegateway.com/passage/?search=John%203%3A36&version=ESV"
           target="_blank"
           rel="noopener noreferrer"
-          title="“Whoever believes in the Son has eternal life; whoever does not obey the Son shall not see life, but the wrath of God remains on him.”"
-          className="font-medium text-gray-950 underline"
+          className="font-medium text-gray-950 underline verse"
         >
           John 3:36
+          <span className="verse-tip">“Whoever believes in the Son has eternal life; whoever does not obey the Son shall not see life, but the wrath of God remains on him.”</span>
         </a>
       </footer>
     </div>

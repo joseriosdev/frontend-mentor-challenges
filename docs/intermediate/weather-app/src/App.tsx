@@ -73,12 +73,13 @@ export default function App() {
         </a>
         . Coded by <a href="https://joseriosdev.github.io/">joseriosdev</a> |{' '}
         <a
+          className="verse"
           href="https://www.biblegateway.com/passage/?search=Romans%208%3A1&version=ESV"
           target="_blank"
           rel="noopener noreferrer"
-          title="“There is therefore now no condemnation for those who are in Christ Jesus.”"
         >
           Romans 8:1
+          <span className="verse-tip">“There is therefore now no condemnation for those who are in Christ Jesus.”</span>
         </a>
       </footer>
     </div>
