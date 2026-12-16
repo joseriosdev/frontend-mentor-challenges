@@ -53,6 +53,37 @@ test('search and region filter live in the URL and survive a reload', async ({ p
   await expect(page.getByText('No countries match "zzz"')).toBeVisible();
 });
 
+// 2
+test('detail page, border countries and Back keep the list', async ({ page }) => {
+  await page.goto('/#/?q=belgium');
+  await page.getByRole('link', { name: 'Belgium', exact: true }).click();
+
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(page).toHaveURL(/#\/country\/BEL$/);
+  await expect(heading).toHaveText('Belgium');
+  await expect(heading).toBeFocused();
+  await expect(page).toHaveTitle('Belgium | REST Countries');
+  await expect(page.getByRole('main')).toContainText('België');
+  await expect(page.getByRole('main')).toContainText('Dutch, French, German');
+  const borders = page.getByRole('region', { name: 'Border Countries:' }).getByRole('link');
+  await expect(borders).toHaveText(['France', 'Germany', 'Luxembourg', 'Netherlands']);
+
+  await borders.filter({ hasText: 'Germany' }).click();
+  await expect(heading).toHaveText('Germany');
+  await expect(heading).toBeFocused();
+
+  const back = page.getByRole('button', { name: 'Back' });
+  await back.click();
+  await expect(heading).toHaveText('Belgium');
+  await back.click();
+  await expect(page.getByLabel('Search for a country')).toHaveValue('belgium');
+  await expect(page).toHaveURL(/q=belgium/);
+
+  await page.goto('/#/country/XYZ');
+  await expect(page.getByText('We couldn\'t find a country with the code "XYZ".')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Back to all countries' })).toBeVisible();
+});
+
 // 3
 test('theme toggle persists and the mobile layout has no horizontal scroll', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });

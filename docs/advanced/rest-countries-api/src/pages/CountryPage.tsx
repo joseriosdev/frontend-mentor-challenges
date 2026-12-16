@@ -54,7 +54,7 @@ export function CountryPage() {
             alt={detail.flag.alt}
             width={560}
             height={400}
-            className="h-auto w-full max-w-[35rem] shadow-card"
+            className="drop-shadow-flag h-auto w-full max-w-[35rem]"
           />
           <div className="mt-11 lg:mt-0">
             {/* tabIndex -1: focusable by script only; no ring for that programmatic focus */}
