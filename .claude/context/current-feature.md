@@ -1,80 +1,33 @@
-# Current Feature: REST Countries API · T2 Country detail page
+# Current Feature
 
 ## Status
 
-In Progress
+Not Started
 
 ## Project
 
-- Spec: `.claude/specs/advanced_rest_countries_api.md`
-- Ticket: T2 of 2 · Branch: `feature/rest-countries-api-t2-detail`
-- Source folder: `docs/advanced/rest-countries-api/`
-- Deploy folder: `docs/advanced/rest-countries-api/dist/` (committed; showcase url `./advanced/rest-countries-api/dist/`, card already first in Advanced since T1)
-- Tech: React 19 · TypeScript · Tailwind CSS v4 · React Router v8 (hash mode) · lucide-react · Category: Build step
+<!-- Spec: .claude/specs/<level>_<project_name>.md -->
+<!-- Ticket: T<n> of <total> · Branch: feature/<project-name>[-t<n>-<slug>] -->
+<!-- Source folder: docs/<level>/<project-name>/ (or "main app" for the showcase page) -->
+<!-- Deploy folder: same as source for static projects, docs/<level>/<project-name>/dist/ for build-step projects -->
+<!-- Starter: absolute path to the Frontend Mentor starter folder (local only, never commit it) -->
+<!-- Tech: <tech> · Category: Static | Static + SASS | Build step -->
 
 ## Goals
 
-- `indexByCode()` builds the `alpha3Code → Country` map (used by `loadCountries()`), and `toCountryDetail()` maps a country to ready-to-show strings: formatted population, joined languages and currencies, "N/A" fallbacks, borders as `{ code, name }[]` in data order, unknown border codes skipped without throwing
-- Each card's name is a stretched `<Link>` to `#/country/<alpha3Code>`: one tab stop per card, the whole card clickable, a focus ring around the whole card
-- `#/country/:code` (case-insensitive) shows a Back button, the flag (SVG, own aspect ratio, `alt="Flag of {name}"`), the name as `h1`, Native Name, Population, Region, Sub Region, Capital, Top Level Domain, Currencies and Languages
-- "Border Countries:" lists chip links that open those countries; a country without borders shows "None (island or no land borders)"
-- Opening a country (from a card or a border chip) focuses its `h1`, starts at the top of the page and sets the tab title to "{name} | REST Countries"
-- Back walks the browser history (country → previous country → the list with its search, region and scroll position kept); on a deep-linked page with no in-app history it goes home
-- An unknown code (`#/country/XYZ`) shows "We couldn't find a country with the code "XYZ"." with a link back to all countries
-- Detail layout matches the 375px and 1440px designs in both themes: stacked on mobile, fact groups side by side from 768px, flag and text in two columns from 1024px with the borders inline; the longest name wraps at 320px; no horizontal scroll from 320px
-- Hover and focus-visible states on Back and the border chips; keyboard-only run through Back, chips and the h1 focus
-- Unit tests 6-7 (`toCountryDetail`) pass, so all 7 unit tests pass
-- Browser test 2 (detail page, border navigation, Back twice, unknown code) passes, so all 3 browser tests pass
-- Every acceptance criterion in spec section 14 is checked; lint and type check clean; production build committed in `dist/` and a reload on `…/dist/#/country/BEL` from `npx serve docs` opens Belgium with its flag; the showcase card is still first and the README row is present
+<!-- Bullet points of what success looks like for the current ticket -->
 
 ## Steps
 
-- [x] T2.1 `rest countries api (T2): country lookup and detail view model with unit tests` · check: `npm run test:run` passes all 7 unit tests; `npm run typecheck` clean
-- [x] T2.2 `rest countries api (T2): country route and detail page layout, cards link to it` · check: clicking a card opens `#/country/<code>` with flag, h1 and both fact groups; layout matches the detail designs at 375 and 1440px in both themes; side-by-side fact groups at 768px; `#/country/xyz` shows "couldn't find"; the card focus ring wraps the whole card
-- [x] T2.3 `rest countries api (T2): border country links, back button, focus, scroll and page title` · check: Belgium shows France, Germany, Luxembourg, Netherlands, each opens its country (focus on its h1, scrolled to top, tab title updated); Iceland shows the "None" text; Back walks back through the countries, then to the list with search, region and scroll kept; Back on a deep-linked page goes home
-- [x] T2.4 `rest countries api (T2): detail polish and playwright detail test` · check: the longest name wraps at 320px; Nepal's flag isn't cropped; keyboard-only run through Back, chips and h1 focus; `npm run test:e2e` passes all 3 tests
-- [x] T2.5 `rest countries api (T2): build, showcase card and readme row` · check: `npm run build` clean; `git status` shows `dist/data.json` tracked; `npx serve docs` → the card is first in the Advanced tab and opens `/advanced/rest-countries-api/dist/`; reloading `…/dist/#/country/BEL` opens Belgium directly with its flag
+<!-- The current ticket's steps from the spec's Implementation plan, one commit each: - [ ] T1.1 <commit message> -->
 
 ## Commands
 
-Node.js 24 LTS assumed. Project folder = `docs/advanced/rest-countries-api/`.
-
-| # | Command | Run from | What it does |
-| --- | --- | --- | --- |
-| 1 | `npm create vite@latest rest-countries-api -- --template react-ts --no-interactive --no-immediate --no-eslint` | `docs/advanced/` | Scaffolds the React + TS project without questions, install or dev server, keeping Oxlint as linter. Then the scaffold clean-up. |
-| 2 | `npm install` | project folder | Installs the template's dependencies into `node_modules/` (git-ignored). |
-| 3 | `npm install react-router lucide-react` | project folder | Runtime deps: React Router v8 (routes, loaders, URL params) and the icon components. |
-| 4 | `npm install -D tailwindcss @tailwindcss/vite` | project folder | Tailwind v4 and its Vite plugin (generates only the used utilities). |
-| 5 | `npm install -D vitest @playwright/test` | project folder | Unit test runner and browser test runner (Oxlint already in the template; else add it + `npx oxlint --init`). |
-| 6 | `npx playwright install chromium` | project folder | Downloads Chromium for Playwright, once per machine. |
-| 7 | Edit `vite.config.ts`, `tsconfig.node.json`, `package.json`, `.oxlintrc.json`, `index.html`, write `playwright.config.ts` | project folder | Applies the spec's config (section 4) and the root `.gitignore` rules. |
-| 8 | Copy `data.json` to `public/` | project folder | The only starter file the app uses. |
-| 9 | `npm run dev` | project folder | Vite dev server with hot reload on `http://localhost:5173` (`/#/country/BEL` for a route). |
-| 10 | `npm run lint` / `npm run typecheck` | project folder | Oxlint for likely bugs; `tsc -b` type check without emitting. |
-| 11 | `npm test` / `npm run test:run` | project folder | Vitest unit tests in watch mode / single run. |
-| 12 | `npm run test:e2e` | project folder | Builds, starts `vite preview` on 4282 and runs Playwright in Chromium. |
-| 13 | `npm run build` | project folder | `tsc -b && vite build` into `dist/` (includes `dist/data.json`). Committed. |
-| 14 | `npm run preview` | project folder | Serves `dist/` on `http://localhost:4282`. |
-| 15 | `npx serve docs` | repo root | Serves the showcase; open `/advanced/rest-countries-api/dist/` and a reloaded deep link. |
-| 16 | `git check-ignore -v --no-index <path>` | repo root | Shows the `.gitignore` rule for `public/data.json`, `dist/data.json`, `node_modules/x.js`, `dist/index.html`. |
+<!-- From the spec's Commands section: command, folder to run it from, what it does -->
 
 ## Notes
 
-- **Data:** `public/data.json` fetched once as `./data.json` by the root loader (memoized promise, cleared on failure). `byCode` is still a plain `new Map(...)` in `countries-api.ts`; T2.1 moves it to `indexByCode()` in `src/lib/detail.ts`. Flags from flagcdn.com (`flags.png` on cards, `flags.svg` on the detail page); browser tests stub `https://flagcdn.com/**`.
-- **Routing:** add `{ path: 'country/:code', element: <CountryPage /> }` as a child of the root route in `router.tsx`. `code = useParams().code.toUpperCase()`, `country = byCode.get(code)`. Back: `location.key !== 'default' ? navigate(-1) : navigate('/')`.
-- **Not found:** reuse `NotFoundMessage` / `NotFoundPage` from `src/pages/NotFoundPage.tsx` with `message={`We couldn't find a country with the code "${code}".`}`. Buttons and links in messages use `statusActionClass` from `StatusMessage.tsx`.
-- **Stretched link:** the card `<article>` is already `relative`; the name becomes `<Link className="after:absolute after:inset-0">` and the article gets `has-[:focus-visible]:ring-2` (or an outline) so the ring wraps the card. Card flags keep `alt=""`.
-- **Search field and Back:** `SearchInput` follows the URL only on non-REPLACE navigations (PUSH = home link, POP = Back/Forward), so Back from a country (POP) restores the search text; typing writes `{ replace: true }`. HomePage remounts on return anyway, so its text starts from the URL.
-- **Region listbox Tab:** Tab from the open list refocuses the button first; with card links after it (T2), check Tab continues to the first card link and Shift+Tab goes to the search field.
-- **Focus & title:** CountryPage renders `<title>{name} | REST Countries</title>` and focuses its `h1` (`tabIndex={-1}`, `focus:outline-none` for programmatic focus) whenever `code` changes. `ScrollRestoration` in `Layout` starts new pages at the top and restores the list on Back.
-- **Detail layout (section 7):** mobile gutter 28px; flag `h-auto w-full max-w-[35rem]` (own aspect ratio, never `object-cover`); `md:` fact groups side by side; `lg:grid-cols-2 items-center gap-x-[7.5rem]`; borders `flex items-baseline gap-4` with wrapping chips on desktop, label on its own line on mobile. Typography in spec section 6 (h1 22 → 32px, facts 14 → 16px, line-height 32px).
-- **Components (T2):** `CountryPage.tsx`, `InfoRow.tsx` (`<dt>`/`<dd>` inline row), `BorderList.tsx` (`<section aria-labelledby>` + `<h2>Border Countries:</h2>` + chip links, `bg-element shadow-chip rounded-[2px] min-w-24 px-4 py-1`), Back button `bg-element shadow-chip rounded-md px-8 py-2` with `ArrowLeft`.
-- **Data examples:** Belgium → native name "België", languages "Dutch, French, German", borders FRA, DEU, LUX, NLD. Iceland has no borders. Antarctica: no capital, no currencies, population 0. Longest name: "United Kingdom of Great Britain and Northern Ireland".
-- **Tailwind:** semantic tokens `bg-page`, `bg-element`, `text-ink`; shared `@utility page-container` (16 / 40 / 80px gutters) and `card-grid`; default palette removed; `motion-safe:` on every animation.
-- **Kept from T1:** React Router v8 (same APIs as v7); `SkipLink` + `PageFrame` on every screen; Oxlint `jsx-a11y/prefer-tag-over-role` off and the ul/li listbox allow-list; `tsconfig.node.json` has the DOM lib for `page.evaluate()`; preview port 4282; Playwright assertions must auto-wait (navigations are async).
-- **Showcase:** card and README row already added in T1; T2.5 checks the card is still first, and `/feature explain` after T2 writes `docs/explanations/AD_rest-countries-api.md` (a page per ticket) and sets `explanation` on the card.
-- **Work mode:** Claude implements and explains every step (chosen at T2 start). Unrelated uncommitted edits in `docs/explanations/IN_*.md` are left untouched.
-- **Commits:** prefix `rest countries api (T2): …`; never add Claude as co-author.
+<!-- Additional context, constraints, or details from the spec -->
 
 ## History
 
@@ -94,3 +47,4 @@ Node.js 24 LTS assumed. Project folder = `docs/advanced/rest-countries-api/`.
 - 2026-12-15 frontpage feed reader T5 accessibility-first reading and ship, challenge complete (React 19 · TypeScript · SCSS Modules · Netlify Function, build step): one pure appearanceOf() mapping prefs to data-* attributes and --reader-* custom properties, a localStorage mirror applied by an inline head script so the theme never flashes, useLayoutEffect to apply before paint and a loaded flag so defaults never undo it, source-tagged prefs (only user changes persisted, no cross-tab write loops), prefers-color-scheme / prefers-contrast / prefers-reduced-motion as defaults with explicit overrides, native radios as segmented controls with announced changes, a font loaded by dynamic import only when chosen, accessibility statement and a keyboard/320px/200% zoom audit, Lighthouse A11y 100, a theme-aware preloaded responsive WebP hero with width/height (CLS 0, LCP ~1.5 s), a metric-matched fallback font, Playwright settings-survive-reload test, whole-project explanation with a page per ticket
 - 2026-12-15 space tourism (Svelte 5 · TypeScript · Tailwind v4, build step): own hash router (parse, don't validate: parseRoute/toHash, canonical URL via replaceState, pushed page links vs replaced tab changes), URL as the single source of truth for page and tab, Route discriminated union narrowed in an {#if} chain, a $state class singleton in a .svelte.ts module, primitive $derived so tab changes don't remount the page, focus to the h1 + document.title on route change, generic headless TabList (generics=, ARIA tabs with roving tabindex, snippet-drawn tabs), native <dialog> modal menu closed by a reactive MediaQuery, prefersReducedMotion-aware fades, Tailwind v4 @theme with the palette removed, @utility type presets and per-page backgrounds, @source not "../dist" so a committed build isn't rescanned, <picture> format + art direction, out-of-flow object-contain image so a grid row isn't pushed open, full-bleed from --page-max/--page-gutter, Vitest + Playwright on the dist/ build
 - 2026-12-15 rest countries api T1 home page (React 19 · TypeScript · Tailwind v4 · React Router v8, build step): data router with a root loader, HydrateFallback and errorElement, memoized fetch promise cleared on failure, hash routing for static sub-path hosting, URL as the single source of truth (useSearchParams with replace) and derived filtering with useMemo, accent-insensitive search with normalize(NFD) + \p{Diacritic}, parse-don't-validate region param, a search field that follows the URL only on PUSH/POP navigations (fixing a late-navigation race that dropped characters, reproduced in Playwright), state adjusted during render instead of an effect, WAI-ARIA select-only listbox with aria-activedescendant and pure key rules, no-flash theme via an inline head script plus live prefers-color-scheme until chosen, Tailwind v4 CSS-first config (palette removed, semantic tokens via @theme inline, class-based dark variant, @utility, @source not dist), explicit grid columns after an auto-fill width miscalculation, skip link that works with hash routing, Vitest + Playwright on the dist/ build
+- 2026-12-16 rest countries api T2 country detail page, challenge complete (React 19 · TypeScript · Tailwind v4 · React Router v8, build step): dynamic :code route with a case-insensitive O(1) Map lookup from the root loader data (no per-page loader), pure toCountryDetail() view model with N/A fallbacks and flatMap to skip unknown border codes, stretched link (::after inset-0) for one tab stop per card with the ring drawn by :has(:focus-visible), border chips in a labelled section landmark, route-change focus to a tabIndex=-1 h1 keyed on the code (component reused between countries) with preventScroll so ScrollRestoration owns scrolling, React 19 <title> hoisting, history-aware Back (navigate(-1), home on a deep link via location.key), reused NotFoundPage for unknown codes, flags at their own aspect ratio with filter: drop-shadow, color-mix() hover token, Playwright detail/border/Back test, whole-project explanation with a page per ticket
