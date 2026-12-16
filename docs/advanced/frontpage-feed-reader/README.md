@@ -106,4 +106,4 @@ npx netlify-cli@latest dev --offline   # http://localhost:8888/advanced/frontpag
 
 ---
 
-Challenge by [Frontend Mentor](https://www.frontendmentor.io). Coded by joseriosdev | Thank you Jesus my LORD!
+Challenge by [Frontend Mentor](https://www.frontendmentor.io). Coded by [joseriosdev](https://joseriosdev.github.io/) | [Ecclesiastes 5:1](https://www.biblegateway.com/passage/?search=Ecclesiastes%205%3A1&version=ESV "“Guard your steps when you go to the house of God. To draw near to listen is better than to offer the sacrifice of fools, for they do not know that they do evil.”")
