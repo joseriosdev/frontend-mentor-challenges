@@ -144,3 +144,18 @@ body {
 		transform: translateX(-25vw);
 	}
 }
+
+/* Attribution footer */
+.attribution {
+	margin-top: 1.5rem;
+	margin-bottom: 1rem;
+	font-size: .75rem;
+	line-height: 1.6;
+	text-align: center;
+	color: var(--gray);
+}
+
+.attribution a {
+	color: var(--blue);
+	font-weight: 700;
+}

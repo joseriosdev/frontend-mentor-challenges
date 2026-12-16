@@ -15,6 +15,7 @@
 
 body {
 	display: flex;
+	flex-direction: column;
 	min-height: 100vh;
 	justify-content: center;
 	align-items: center;
@@ -138,4 +139,19 @@ main .share-icon {
 	main picture img {
 		width: 150%;
 	}
+}
+
+/* Attribution footer */
+.attribution {
+	margin-top: 1.5rem;
+	padding: 0 1rem 1.5rem;
+	font-size: .75rem;
+	line-height: 1.6;
+	text-align: center;
+	color: var(--very-dark-grayish-blue);
+}
+
+.attribution a {
+	color: inherit;
+	font-weight: 700;
 }

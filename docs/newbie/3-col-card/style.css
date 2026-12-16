@@ -19,6 +19,7 @@ body {
 	min-height: 100vh;
 	padding: 3rem 1.2rem;
 	display: flex;
+	flex-direction: column;
 	justify-content: center;
 	align-items: center;
 	font-family: var(--regular-font);
@@ -98,4 +99,18 @@ h1, h2, h3, h4, h5, h6 {
 		grid-template-columns: repeat(3, 1fr);
 		width: 70%;
 	}
+}
+
+/* Attribution footer */
+.attribution {
+	margin-top: 1.5rem;
+	font-size: .75rem;
+	line-height: 1.6;
+	text-align: center;
+	color: var(--dark-blue);
+}
+
+.attribution a {
+	color: var(--light-blue);
+	font-weight: 700;
 }

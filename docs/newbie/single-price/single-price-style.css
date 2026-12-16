@@ -66,3 +66,18 @@ main{
 
 	main{max-width: 90vw}
 }
+
+/* Attribution footer */
+.attribution {
+	margin-top: 1.5rem;
+	padding: 0 1rem 2rem;
+	font-size: .75rem;
+	line-height: 1.6;
+	text-align: center;
+	color: var(--text-color);
+}
+
+.attribution a {
+	color: inherit;
+	font-weight: 700;
+}
