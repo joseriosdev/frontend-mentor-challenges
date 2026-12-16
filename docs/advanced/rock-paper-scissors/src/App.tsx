@@ -5,6 +5,7 @@ import Controls from './components/Controls';
 import Footer from './components/Footer';
 import Header from './components/Header';
 import Round from './components/Round';
+import RulesDialog from './components/RulesDialog';
 import { useRoundTimers } from './hooks/useRoundTimers';
 import { gameReducer, initialState, pickHouseChoice, type GameState } from './lib/game';
 import type { Choice, Mode } from './lib/rules';
@@ -29,6 +30,7 @@ export default function App() {
   const [modeMessage, setModeMessage] = useState('');
   // Once a round has been played, each new board takes focus (not on the first page load)
   const [focusBoard, setFocusBoard] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
   useRoundTimers(state.phase, dispatch);
 
   // The impure part (Math.random) happens here, so the reducer stays pure and testable
@@ -72,9 +74,10 @@ export default function App() {
         mode={state.mode}
         canSwitch={state.phase === 'pick'}
         onToggleMode={handleToggleMode}
-        onOpenRules={() => {}}
+        onOpenRules={() => setRulesOpen(true)}
       />
       <Footer />
+      <RulesDialog open={rulesOpen} mode={state.mode} onClose={() => setRulesOpen(false)} />
       <p role="status" className="sr-only">
         {liveText}
       </p>
