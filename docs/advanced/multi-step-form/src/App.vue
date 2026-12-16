@@ -52,11 +52,11 @@ async function onSubmit() {
       <a href="https://www.frontendmentor.io?ref=challenge" target="_blank" rel="noopener">Frontend Mentor</a>.
       Coded by <a href="https://joseriosdev.github.io/" target="_blank" rel="noopener">joseriosdev</a> |
       <a
+        class="verse"
         href="https://www.biblegateway.com/passage/?search=Luke%2022%3A42&amp;version=ESV"
         target="_blank"
         rel="noopener"
-        title="“Father, if you are willing, remove this cup from me. Nevertheless, not my will, but yours, be done.”"
-        >Luke 22:42</a
+        >Luke 22:42<span class="verse-tip">“Father, if you are willing, remove this cup from me. Nevertheless, not my will, but yours, be done.”</span></a
       >
     </footer>
   </div>

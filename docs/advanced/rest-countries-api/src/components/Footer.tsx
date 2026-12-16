@@ -17,10 +17,10 @@ export function Footer() {
         href="https://www.biblegateway.com/passage/?search=Romans%205%3A8&version=ESV"
         target="_blank"
         rel="noopener noreferrer"
-        title="“but God shows his love for us in that while we were still sinners, Christ died for us.”"
-        className={linkClass}
+        className={`${linkClass} verse`}
       >
         Romans 5:8
+        <span className="verse-tip">“but God shows his love for us in that while we were still sinners, Christ died for us.”</span>
       </a>
     </footer>
   );

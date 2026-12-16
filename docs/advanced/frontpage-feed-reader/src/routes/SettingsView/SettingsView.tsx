@@ -145,12 +145,13 @@ export function SettingsView() {
         </a>{' '}
         |{' '}
         <a
+          className="verse"
           href="https://www.biblegateway.com/passage/?search=Ecclesiastes%205%3A1&version=ESV"
           target="_blank"
           rel="noopener noreferrer"
-          title="“Guard your steps when you go to the house of God. To draw near to listen is better than to offer the sacrifice of fools, for they do not know that they do evil.”"
         >
           Ecclesiastes 5:1
+          <span className="verse-tip">“Guard your steps when you go to the house of God. To draw near to listen is better than to offer the sacrifice of fools, for they do not know that they do evil.”</span>
         </a>
       </p>
     </div>

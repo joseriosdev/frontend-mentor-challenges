@@ -1,0 +1,1 @@
+import{at as e,ot as t,t as n}from"./index-C71zCF6C.js";var r=t(e(),1);function i(){let e=(0,r.use)(n);if(!e)throw Error(`usePrefs must be used inside <PrefsProvider>`);return e}export{i as t};

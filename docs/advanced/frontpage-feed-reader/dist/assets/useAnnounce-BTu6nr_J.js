@@ -1,1 +1,0 @@
-import{at as e,i as t,ot as n}from"./index-CLIj9QUP.js";var r=n(e(),1);function i(){let e=(0,r.use)(t);if(!e)throw Error(`useAnnounce must be used inside <AnnouncerProvider>`);return e}export{i as t};

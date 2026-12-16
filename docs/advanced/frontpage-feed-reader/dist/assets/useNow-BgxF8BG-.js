@@ -1,1 +1,0 @@
-import{at as e,ot as t}from"./index-CLIj9QUP.js";var n=t(e(),1);function r(e=6e4){let[t,r]=(0,n.useState)(()=>Date.now());return(0,n.useEffect)(()=>{let t=window.setInterval(()=>r(Date.now()),e);return()=>window.clearInterval(t)},[e]),t}export{r as t};
