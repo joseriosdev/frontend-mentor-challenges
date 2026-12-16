@@ -1,33 +1,82 @@
-# Current Feature
+# Current Feature: REST Countries API · T1 Home page
 
 ## Status
 
-Not Started
+In Progress
 
 ## Project
 
-<!-- Spec: .claude/specs/<level>_<project_name>.md -->
-<!-- Ticket: T<n> of <total> · Branch: feature/<project-name>[-t<n>-<slug>] -->
-<!-- Source folder: docs/<level>/<project-name>/ (or "main app" for the showcase page) -->
-<!-- Deploy folder: same as source for static projects, docs/<level>/<project-name>/dist/ for build-step projects -->
-<!-- Starter: absolute path to the Frontend Mentor starter folder (local only, never commit it) -->
-<!-- Tech: <tech> · Category: Static | Static + SASS | Build step -->
+- Spec: `.claude/specs/advanced_rest_countries_api.md`
+- Ticket: T1 of 2 · Branch: `feature/rest-countries-api-t1-home`
+- Source folder: `docs/advanced/rest-countries-api/`
+- Deploy folder: `docs/advanced/rest-countries-api/dist/` (committed; showcase url `./advanced/rest-countries-api/dist/`, added in T2)
+- Starter: `C:\Users\Jose.Rios\Documents\OWN\mentor_io_challenges\AD_rest-countries-api-with-color-theme-switcher-master\rest-countries-api-with-color-theme-switcher-master` (local only, never commit)
+- Tech: React 19 · TypeScript · Tailwind CSS v4 · React Router v7 (hash mode) · lucide-react · Category: Build step
 
 ## Goals
 
-<!-- Bullet points of what success looks like for the current ticket -->
+- Vite `react-ts` app scaffolded in `docs/advanced/rest-countries-api/` with template clean-up done (generated `.gitignore`, demo files and any ESLint removed)
+- Config in place: `base: './'`, Tailwind plugin, Vitest include `src/**/*.test.ts`, preview port 4282, scripts (dev, build, preview, lint, typecheck, test, test:run, test:e2e), `.oxlintrc.json`, `playwright.config.ts`, `index.html` with fonts, meta and the no-flash theme script
+- Root `.gitignore` un-ignores the project's JSON config files, `public/data.json` **and `dist/data.json`**; the four `git check-ignore` checks print the expected rules
+- `data.json` is fetched once at runtime by the root route loader (memoized promise); a loading page shows while it loads and an error page with "Try again" when it fails; unknown routes show a not-found page
+- The home page shows all 250 countries as cards (flag, name, population with thousands separators, region, capital or "N/A")
+- Typing in the search filters cards live by name (case and accent insensitive) and updates `?q=` without adding history entries
+- The region listbox (All regions, Africa, America, Asia, Europe, Oceania) filters the cards, updates `?region=`, and works with mouse and keyboard only (arrows, Home/End, Enter/Space, Escape, Tab, click outside)
+- Search and region survive a reload; an empty result shows `No countries match "<query>"`; the result count is announced through a `role="status"` region
+- "Dark Mode" toggles the theme (`aria-pressed`, filled moon), follows `prefers-color-scheme` by default, is remembered in `localStorage` and never flashes the wrong theme on load
+- Layout follows the light/dark mobile (375px) and desktop (1440px) home designs: 1 / 2 / 3 / 4 columns at 375 / 768 / 1024 / 1440px, no horizontal scroll down to 320px; hover and focus-visible states on every control
+- Unit tests 1-5 pass (`formatPopulation`, `filterCountries` ×2, `parseRegion`, `nextOptionIndex`)
+- Browser tests 1 (search + region filter + reload + empty state) and 3 (theme toggle, persistence, 375px without horizontal scroll) pass against the production build
+- Lint and type check clean; production build committed in `dist/` (with `dist/data.json`) and works from `/advanced/rest-countries-api/dist/` with `npx serve docs`
 
 ## Steps
 
-<!-- The current ticket's steps from the spec's Implementation plan, one commit each: - [ ] T1.1 <commit message> -->
+- [ ] T1.1 `rest countries api (T1): scaffold react ts with tailwind, react router, vitest, playwright, oxlint and gitignore` · check: `npm run dev` shows an empty page with no console errors; `npm run build` writes `dist/index.html` and `dist/data.json`; lint and typecheck clean; the four `git check-ignore` checks print the expected rules
+- [ ] T1.2 `rest countries api (T1): formatting, filtering, region parsing, listbox keys and theme logic with unit tests` · check: `npm run test:run` passes unit tests 1-5; `npm run typecheck` clean
+- [ ] T1.3 `rest countries api (T1): theme tokens, router with countries loader, layout, header and theme toggle` · check: home shows "250 countries"; `data.json` requested once even after changing the query; throttling shows the loading page; renaming `public/data.json` shows the error page and "Try again" recovers; toggle survives reload without flash; `#/nope` shows not found; `bg-red-500` generates nothing
+- [ ] T1.4 `rest countries api (T1): country cards grid` · check: 250 cards with flags, formatted population, region, capital ("N/A" for Antarctica); 1 / 2 / 3 / 4 columns at 375 / 768 / 1024 / 1440px; hover lift; both themes match the designs
+- [ ] T1.5 `rest countries api (T1): search input and region listbox synced with the url` · check: typing filters live and updates `?q=` without history entries; listbox works by mouse and keyboard only; reload keeps both; empty state and sr-only count appear
+- [ ] T1.6 `rest countries api (T1): responsive and accessibility polish, playwright tests and first build` · check: 320-1440px without horizontal scroll; keyboard-only run; reduced motion turns off lift and pulse; `npm run test:e2e` passes tests 1 and 3; build committed and `npx serve docs` → `/advanced/rest-countries-api/dist/` works
 
 ## Commands
 
-<!-- From the spec's Commands section: command, folder to run it from, what it does -->
+Node.js 24 LTS assumed. Project folder = `docs/advanced/rest-countries-api/`.
+
+| # | Command | Run from | What it does |
+| --- | --- | --- | --- |
+| 1 | `npm create vite@latest rest-countries-api -- --template react-ts --no-interactive --no-immediate --no-eslint` | `docs/advanced/` | Scaffolds the React + TS project without questions, install or dev server, keeping Oxlint as linter. Then the scaffold clean-up. |
+| 2 | `npm install` | project folder | Installs the template's dependencies into `node_modules/` (git-ignored). |
+| 3 | `npm install react-router lucide-react` | project folder | Runtime deps: React Router v7 (routes, loaders, URL params) and the icon components. |
+| 4 | `npm install -D tailwindcss @tailwindcss/vite` | project folder | Tailwind v4 and its Vite plugin (generates only the used utilities). |
+| 5 | `npm install -D vitest @playwright/test` | project folder | Unit test runner and browser test runner (Oxlint already in the template; else add it + `npx oxlint --init`). |
+| 6 | `npx playwright install chromium` | project folder | Downloads Chromium for Playwright, once per machine. |
+| 7 | Edit `vite.config.ts`, `tsconfig.node.json`, `package.json`, `.oxlintrc.json`, `index.html`, write `playwright.config.ts` | project folder | Applies the spec's config (section 4) and the root `.gitignore` rules. |
+| 8 | Copy `data.json` to `public/` | project folder | The only starter file the app uses. |
+| 9 | `npm run dev` | project folder | Vite dev server with hot reload on `http://localhost:5173` (`/#/country/BEL` for a route). |
+| 10 | `npm run lint` / `npm run typecheck` | project folder | Oxlint for likely bugs; `tsc -b` type check without emitting. |
+| 11 | `npm test` / `npm run test:run` | project folder | Vitest unit tests in watch mode / single run. |
+| 12 | `npm run test:e2e` | project folder | Builds, starts `vite preview` on 4282 and runs Playwright in Chromium. |
+| 13 | `npm run build` | project folder | `tsc -b && vite build` into `dist/` (includes `dist/data.json`). Committed. |
+| 14 | `npm run preview` | project folder | Serves `dist/` on `http://localhost:4282`. |
+| 15 | `npx serve docs` | repo root | Serves the showcase; open `/advanced/rest-countries-api/dist/` and a reloaded deep link. |
+| 16 | `git check-ignore -v --no-index <path>` | repo root | Shows the `.gitignore` rule for `public/data.json`, `dist/data.json`, `node_modules/x.js`, `dist/index.html`. |
 
 ## Notes
 
-<!-- Additional context, constraints, or details from the spec -->
+- **No API key:** the challenge's live API is gone; `data.json` is served from `public/` and fetched as `./data.json`. Flags load from flagcdn.com (free CDN); browser tests stub `https://flagcdn.com/**`.
+- **Routing:** `createHashRouter`, root route `id: 'root'` with `loader: () => loadCountries()`, `HydrateFallback: LoadingPage`, `errorElement: <ErrorPage />`; children: index → HomePage, `*` → NotFoundPage. `country/:code` is added in T2. `RouterProvider` from `react-router/dom`.
+- **Memoized fetch:** the loader re-runs when search params change; `loadCountries()` returns the cached promise and clears it on failure so "Try again" refetches. In T1 `byCode` is a plain `new Map(...)`; T2 moves it to `indexByCode()`.
+- **URL state:** `?q=` raw text and `?region=` lowercase slug (`africa`, `americas`, `asia`, `europe`, `oceania`), updated with `{ replace: true }`; empty values delete the param. The filtered list is derived with `useMemo`, never stored.
+- **Cards in T1 are not links yet** (the name is plain text); T2 turns the name into a stretched `<Link>`.
+- **Tailwind:** `--color-*: initial` removes the default palette; semantic tokens `page`, `element`, `ink`, `input` switch under `:root.dark`; `@custom-variant dark` for one-offs (moon fill); `@source not "../dist"` so the committed build isn't scanned. No CSS Modules, no SASS.
+- **Breakpoints:** Tailwind defaults `md` 48rem, `lg` 64rem; container `mx-auto max-w-[90rem] px-4 md:px-10 lg:px-20`; grid `repeat(auto-fill, minmax(16.5rem, 1fr))`, gap 40px → 4.5rem at `lg`; mobile cards max 16.5rem centered.
+- **Theme:** `localStorage.theme` (`light` | `dark`), else `prefers-color-scheme`; inline script in `index.html` duplicates `resolveTheme()` on purpose (must run before paint). Label stays "Dark Mode"; state in `aria-pressed`.
+- **Region listbox:** WAI-ARIA select-only combobox; options "All regions" + the 5 regions ("America" label → `Americas`); no wrap at the ends; Polar/Antarctic territories only show with All regions.
+- **Contrast:** placeholder uses `hsl(0 0% 45%)` instead of grey-400 (3.95:1 → 4.7:1); search icon keeps grey-400.
+- **Data gaps:** 5 without capital → "N/A"; population 0 for 2 islands → "0"; Antarctica has no currencies; 85 without borders (T2).
+- **Preview port 4282** (4273-4281 taken by other projects).
+- **Work mode:** Claude implements and explains every step (chosen at start).
+- **Commits:** prefix `rest countries api (T1): …`; never add Claude as co-author.
 
 ## History
 
