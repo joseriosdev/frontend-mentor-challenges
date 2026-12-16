@@ -43,5 +43,5 @@ export type LookupErrorKind = 'invalid' | 'reserved' | 'no-address' | 'rate-limi
 /** Result type: errors are data, fetchLocation never rejects. */
 export type LookupResult = { ok: true; data: LocationInfo } | { ok: false; message: string }
 
-/** What the UI renders: the latest result, plus the last good location for the map. */
-export type TrackerState = { result: LookupResult; lastGood: LocationInfo | null }
+/** What the UI renders: the latest result, the last good location for the map, and the query behind the result. */
+export type TrackerState = { result: LookupResult; lastGood: LocationInfo | null; query: LookupQuery | null }

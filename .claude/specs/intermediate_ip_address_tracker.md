@@ -282,20 +282,22 @@ Check that the layout holds at 320px (the card text wraps; long ISPs or IPv6 add
 - **Purpose:** owns the state and wires the three components.
 - **State:**
   ```tsx
-  const [query, setQuery] = useState<ParsedQuery>({ kind: 'self' })
+  // module level: no refs, no React
+  function lookup(query: LookupQuery, prev: Promise<TrackerState>): Promise<TrackerState> {
+    return prev.then(async (state) => {
+      if (state.result.ok && state.query && sameQuery(query, state.query)) return state // no repeat request
+      return nextState(state, await fetchLocation(query), query)
+    })
+  }
+
+  // in Tracker
   const [statePromise, setStatePromise] = useState(() => lookup({ kind: 'self' }, Promise.resolve(INITIAL_STATE)))
   const [isPending, startTransition] = useTransition()
-
-  function lookup(q: ParsedQuery, prev: Promise<TrackerState>): Promise<TrackerState> {
-    return Promise.all([prev, fetchLocation(q)]).then(([p, r]) => nextState(p, r))
-  }
-  function handleSearch(q: ParsedQuery) {
-    if (sameQuery(q, query)) return            // no repeat request (fair use)
-    setQuery(q)
-    startTransition(() => setStatePromise(prev => lookup(q, prev)))
+  function handleSearch(query: LookupQuery) {
+    startTransition(() => setStatePromise(lookup(query, statePromise)))
   }
   ```
-  The promise is created **once** in a lazy `useState` initializer or in the event handler, never during render: `use()` needs the same promise object on every render, and a promise made in the render body would be new each time and refetch forever. `TrackerState = { result: LookupResult; lastGood: LocationInfo | null }`; `nextState()` (pure, `lib/state.ts`) keeps `lastGood` when the new result is an error.
+  The promise is created **once** in a lazy `useState` initializer or in the event handler, never during render: `use()` needs the same promise object on every render, and a promise made in the render body would be new each time and refetch forever. The handler passes the current promise directly instead of an updater (`setStatePromise(prev => lookup(query, prev))`): updaters must be pure, StrictMode calls them twice, and `lookup()` fetches. `TrackerState = { result: LookupResult; lastGood: LocationInfo | null; query: LookupQuery | null }`; `nextState(prev, result, query)` (pure, `lib/state.ts`) keeps `lastGood` when the new result is an error and records the query behind the result. The repeated-query skip lives in the promise chain and applies only after a **successful** lookup, so retrying the same query after a failure (offline, rate limit) works. A first version tracked this in a ref written from `lookup()`; Oxlint's `react(refs)` rule flagged it, because the lazy initializer calls `lookup()` during render.
 - **Render:**
   ```tsx
   <>
@@ -353,11 +355,11 @@ Check that the layout holds at 320px (the card text wraps; long ISPs or IPv6 add
 - `formatLocation({ city, region, postalCode })` (`lib/format.ts`): `"<city>, <region> <postalCode>"`, dropping empty parts and their separators: `"Brooklyn, New York 10001"`; `{ city: '', region: 'Texas', postalCode: '' }` → `"Texas"`; all empty → `"—"`.
 - `formatTimezone(offset: string)` (`lib/format.ts`): `"-05:00"` → `"UTC -05:00"`; `""` → `"—"`.
 - `errorMessage(kind: LookupErrorKind): string` (`lib/lookup.ts`): see the list above; an exhaustive `switch` (a new kind without a message is a type error).
-- `nextState(prev: TrackerState, result: LookupResult): TrackerState` (`lib/state.ts`): `{ result, lastGood: result.ok ? result.data : prev.lastGood }`. `INITIAL_STATE = { result: { ok: false, message: '' }, lastGood: null }` (never shown: the first lookup replaces it before `<Suspense>` reveals anything).
+- `nextState(prev: TrackerState, result: LookupResult, query: LookupQuery): TrackerState` (`lib/state.ts`): `{ result, lastGood: result.ok ? result.data : prev.lastGood, query }`. `INITIAL_STATE = { result: { ok: false, message: '' }, lastGood: null, query: null }` (never shown: the first lookup replaces it before `<Suspense>` reveals anything).
 - `fetchLocation(query, fetchFn = fetch): Promise<LookupResult>` (`lib/lookup.ts`): the only function that does I/O; catches everything and returns `{ ok: true, data: LocationInfo } | { ok: false, message }`. `switch (query.kind)`: `self` → `lookupIp()`; `ip` → `lookupIp(value)`; `domain` → `fetch(buildDnsUrl(value))` → `pickIpFromDns()` → `null`? return `no-address` : `lookupIp(ip)`; its parameter type is `LookupQuery = Extract<ParsedQuery, { kind: 'self' | 'ip' | 'domain' }>`, so passing `empty`/`invalid` is a compile error instead of a runtime throw. JSON is read as `unknown` and checked with `isDnsResponse()` / `isIpwhoResponse()` type guards before use (a changed API shape becomes the `network` message, not a crash). `lookupIp` checks `status === 429` → `rate-limit`, other non-2xx → `network`, then `success` → `toLocationInfo` or `ipwhoErrorKind(message)`. The `LocationInfo.ip` for a domain is the resolved IP (what ipwho.is returns). Injecting `fetchFn` keeps it testable, but it isn't in the 7 unit tests (it's covered by the e2e tests).
 
 ### State (React 19, in `Tracker.tsx`)
-- `query` state (for the same-query check), a promise of `TrackerState` in state, `useTransition` for later searches, `use(promise)` + `<Suspense>` for the first load, `nextState()` for the last good `LocationInfo` (the map and card keep it when a search fails).
+- a promise of `TrackerState` in state (the resolved state carries the query, for the same-query check), `useTransition` for later searches, `use(promise)` + `<Suspense>` for the first load, `nextState()` for the last good `LocationInfo` (the map and card keep it when a search fails).
 - Map centring: the card covers the top part of the map, so a centred pin can sit right under it on short screens. Default: after `setView`, `map.panBy([0, -cardOverlap / 2], { animate: false })`, where `cardOverlap` = the card's bottom minus the map's top (measured in the effect). If that looks wrong in the designs, drop it: the designs show the pin in the middle of the visible map.
 - No persistence (no `localStorage`).
 

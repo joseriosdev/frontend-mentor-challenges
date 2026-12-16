@@ -1,4 +1,6 @@
-// Page layout only. The overlay (search form + info card) and the map come from <Tracker />.
+import Tracker from './components/Tracker'
+
+// Page layout only. Tracker renders the overlay (search form + info card) and the map.
 export default function App() {
   return (
     <div className="relative flex min-h-dvh flex-col">
@@ -7,7 +9,9 @@ export default function App() {
           IP Address Tracker
         </h1>
       </header>
-      <main className="flex flex-1 flex-col" />
+      <main className="flex flex-1 flex-col">
+        <Tracker />
+      </main>
     </div>
   )
 }

@@ -70,13 +70,13 @@ describe('pickIpFromDns', () => {
 describe('nextState', () => {
   it('keeps the last good location when a lookup fails', () => {
     const mountainView: LocationInfo = { ...toLocationInfo(brooklyn), ip: '142.250.185.78', location: 'Mountain View, California 94043' }
-    const start = nextState(INITIAL_STATE, { ok: true, data: toLocationInfo(brooklyn) })
+    const start = nextState(INITIAL_STATE, { ok: true, data: toLocationInfo(brooklyn) }, { kind: 'self' })
 
-    const afterOk = nextState(start, { ok: true, data: mountainView })
+    const afterOk = nextState(start, { ok: true, data: mountainView }, { kind: 'domain', value: 'google.com' })
     expect(afterOk.lastGood).toEqual(mountainView)
 
     const error = { ok: false as const, message: errorMessage('invalid') }
-    const afterError = nextState(afterOk, error)
+    const afterError = nextState(afterOk, error, { kind: 'ip', value: '1.2.3.4' })
     expect(afterError.result).toEqual(error)
     expect(afterError.lastGood).toEqual(mountainView)
   })
