@@ -35,14 +35,23 @@ function App() {
         </a>
         . Coded by{' '}
         <a
-          href="https://github.com/joseriosdev"
+          href="https://joseriosdev.github.io/"
           target="_blank"
           rel="noreferrer"
           class="underline hover:text-red"
         >
-          Jose Rios
+          joseriosdev
+        </a>{' '}
+        |{' '}
+        <a
+          href="https://www.biblegateway.com/passage/?search=Romans%208%3A1&version=ESV"
+          target="_blank"
+          rel="noreferrer"
+          title="“There is therefore now no condemnation for those who are in Christ Jesus.”"
+          class="underline hover:text-red"
+        >
+          Romans 8:1
         </a>
-        .
       </footer>
     </CartProvider>
   )

@@ -99,3 +99,17 @@ img{
 		flex-direction: column;
 	}
 }
+
+/* Attribution footer */
+.attribution {
+	padding: 0 1rem 2rem;
+	font-size: 1rem;
+	line-height: 1.6;
+	text-align: center;
+	color: hsl(217, 19%, 35%);
+}
+
+.attribution a {
+	color: hsl(263, 55%, 52%);
+	font-weight: 700;
+}

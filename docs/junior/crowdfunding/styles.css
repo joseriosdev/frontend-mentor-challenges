@@ -437,3 +437,17 @@ button:disabled:hover {
   background-color: var(--dark-grey);
   cursor: not-allowed;
 }
+
+/* Attribution footer */
+.attribution {
+  padding: 0 1rem 2rem;
+  font-size: .75rem;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--dark-grey);
+}
+
+.attribution a {
+  color: var(--dark-cyan);
+  font-weight: 700;
+}

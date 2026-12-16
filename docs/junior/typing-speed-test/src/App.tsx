@@ -161,10 +161,18 @@ export default function App() {
           Frontend Mentor
         </a>
         . Coded by{' '}
-        <a href="https://github.com/joseriosdev" target="_blank" rel="noreferrer">
-          Jose Rios
+        <a href="https://joseriosdev.github.io/" target="_blank" rel="noreferrer">
+          joseriosdev
+        </a>{' '}
+        |{' '}
+        <a
+          href="https://www.biblegateway.com/passage/?search=John%203%3A36&version=ESV"
+          target="_blank"
+          rel="noreferrer"
+          title="“Whoever believes in the Son has eternal life; whoever does not obey the Son shall not see life, but the wrath of God remains on him.”"
+        >
+          John 3:36
         </a>
-        .
       </footer>
     </div>
   )
