@@ -56,7 +56,10 @@ export default function LocationMap({ lat, lng, label, coverRef }: Props) {
 
     const point = L.latLng(lat, lng)
     marker.setLatLng(point)
-    marker.getElement()?.setAttribute('alt', label) // Leaflet has no setAlt()
+    // Alt text: Leaflet creates the <img> only once the map has a view (the first setView below),
+    // and reads options.alt then; later updates change the existing <img> (there is no setAlt()).
+    marker.options.alt = label
+    marker.getElement()?.setAttribute('alt', label)
 
     const mapBox = container.getBoundingClientRect()
     const coverBottom = coverRef.current?.getBoundingClientRect().bottom ?? 0
