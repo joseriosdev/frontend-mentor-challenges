@@ -189,6 +189,13 @@
         "level": "advanced",
         "projects": [
             {
+                "url": "./advanced/rest-countries-api/dist/",
+                "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/yhq5ihanseyinzwblaw1.jpg",
+                "name": "REST Countries API",
+                "title": "REACT - TS - TAILWIND",
+                "subtitle": ""
+            },
+            {
                 "url": "./advanced/frontpage-feed-reader/dist/",
                 "explanation": "./explanations/AD_frontpage-feed-reader.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/i7jadhxqxallmkdkm4yc.jpg",

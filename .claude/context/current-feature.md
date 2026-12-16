@@ -36,7 +36,7 @@ In Progress
 - [x] T1.3 `rest countries api (T1): theme tokens, router with countries loader, layout, header and theme toggle` · check: home shows "250 countries"; `data.json` requested once even after changing the query; throttling shows the loading page; renaming `public/data.json` shows the error page and "Try again" recovers; toggle survives reload without flash; `#/nope` shows not found; `bg-red-500` generates nothing
 - [x] T1.4 `rest countries api (T1): country cards grid` · check: 250 cards with flags, formatted population, region, capital ("N/A" for Antarctica); 1 / 2 / 3 / 4 columns at 375 / 768 / 1024 / 1440px; hover lift; both themes match the designs
 - [x] T1.5 `rest countries api (T1): search input and region listbox synced with the url` · check: typing filters live and updates `?q=` without history entries; listbox works by mouse and keyboard only; reload keeps both; empty state and sr-only count appear
-- [ ] T1.6 `rest countries api (T1): responsive and accessibility polish, playwright tests and first build` · check: 320-1440px without horizontal scroll; keyboard-only run; reduced motion turns off lift and pulse; `npm run test:e2e` passes tests 1 and 3; build committed and `npx serve docs` → `/advanced/rest-countries-api/dist/` works
+- [x] T1.6 `rest countries api (T1): responsive and accessibility polish, playwright tests and first build` · check: 320-1440px without horizontal scroll; keyboard-only run; reduced motion turns off lift and pulse; `npm run test:e2e` passes tests 1 and 3; build committed and `npx serve docs` → `/advanced/rest-countries-api/dist/` works
 
 ## Commands
 
@@ -76,6 +76,7 @@ Node.js 24 LTS assumed. Project folder = `docs/advanced/rest-countries-api/`.
 - **Data gaps:** 5 without capital → "N/A"; population 0 for 2 islands → "0"; Antarctica has no currencies; 85 without borders (T2).
 - **Preview port 4282** (4273-4281 taken by other projects).
 - **Added in T1.3 (not in the spec list):** `SkipLink.tsx` (with hash routing `href="#main"` would be read as a route, so it moves focus itself) and `PageFrame.tsx` (skip link + header + `<main id="main">` for LoadingPage and ErrorPage, which replace the Layout). `@utility page-container` and `@utility card-grid` in `index.css` hold the shared container and grid. React Router is v8 (current major, same APIs). Oxlint `jsx-a11y/prefer-tag-over-role` is off to keep `role="status"`.
+- **Showcase card added in T1** (build action at the end of `start`, as frontpage feed reader did); T2.5 only checks it is still first. Grid uses explicit 1/2/3/4 columns (spec section 7 updated). `tsconfig.node.json` has the DOM lib for `page.evaluate()` in tests.
 - **Work mode:** Claude implements and explains every step (chosen at start).
 - **Commits:** prefix `rest countries api (T1): …`; never add Claude as co-author.
 
