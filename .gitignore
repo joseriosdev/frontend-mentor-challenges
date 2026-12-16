@@ -57,6 +57,12 @@ blob-report/
 !docs/intermediate/weather-app/tsconfig*.json
 !docs/intermediate/weather-app/.oxlintrc.json
 
+# ip-address-tracker (React + TS + Tailwind + Leaflet): keep config, build output in dist/ is committed
+!docs/intermediate/ip-address-tracker/package.json
+!docs/intermediate/ip-address-tracker/package-lock.json
+!docs/intermediate/ip-address-tracker/tsconfig*.json
+!docs/intermediate/ip-address-tracker/.oxlintrc.json
+
 # frontpage-feed-reader (React + TS + SASS + Netlify Function): keep config and seed data, build output in dist/ is committed
 !docs/advanced/frontpage-feed-reader/package.json
 !docs/advanced/frontpage-feed-reader/package-lock.json

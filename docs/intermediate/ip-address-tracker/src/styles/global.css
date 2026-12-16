@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/* Design tokens. The default palette is removed first, so only these colours exist:
+   an off-design class such as bg-red-500 generates no CSS at all. */
+@theme {
+  --color-*: initial;
+  --color-gray-950: hsl(0 0% 17%); /* fact values, input text, button hover */
+  --color-gray-500: hsl(0 0% 46%); /* fact labels (darker than the guide's gray-400, passes AA) */
+  --color-gray-400: hsl(0 0% 58%); /* input placeholder */
+  --color-gray-200: hsl(0 0% 88%); /* desktop column dividers, zoom button hover */
+  --color-white: hsl(0 0% 100%);
+  --color-black: hsl(0 0% 0%);
+  --color-red-600: hsl(0 70% 45%); /* input outline in the error state */
+  --color-blue-700: hsl(234 51% 45%); /* header colour under / before the pattern */
+
+  --font-sans: 'Rubik', Arial, sans-serif;
+}
+
+@layer components {
+  /* Header pattern: a CSS background can't use <picture>, so the swap is a media query.
+     The blue shows while the image loads. */
+  .header-bg {
+    background: var(--color-blue-700) url('../assets/pattern-bg-mobile.png') center / cover no-repeat;
+  }
+
+  @media (min-width: 48rem) {
+    .header-bg {
+      background-image: url('../assets/pattern-bg-desktop.png');
+    }
+  }
+}
+
+/* Leaflet tweaks. leaflet.css is imported later (by LocationMap) and is not in a cascade layer,
+   so it would beat anything in @layer components: these stay unlayered, with one more
+   selector part than Leaflet's own rules (div., .leaflet-container) so they win on specificity. */
+div.leaflet-container {
+  font-family: var(--font-sans);
+}
+
+.leaflet-container:focus-visible {
+  outline: 3px solid var(--color-gray-950);
+  outline-offset: -3px;
+}
+
+.leaflet-container .leaflet-bar a:hover {
+  background-color: var(--color-gray-200);
+}
+
+.leaflet-container .leaflet-bar a:focus-visible {
+  outline: 2px solid var(--color-gray-950);
+  outline-offset: 2px;
+}
+
+.leaflet-container .leaflet-control-attribution a:focus-visible {
+  outline: 2px solid var(--color-gray-950);
+  outline-offset: 1px;
+}
