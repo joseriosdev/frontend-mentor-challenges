@@ -1,6 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { RouterProvider } from 'react-router/dom';
+import { router } from './router';
 import './index.css';
 
-// Empty shell for T1.1; the router replaces this in T1.3.
-createRoot(document.getElementById('root')!).render(<StrictMode>{null}</StrictMode>);
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <RouterProvider router={router} />
+  </StrictMode>,
+);

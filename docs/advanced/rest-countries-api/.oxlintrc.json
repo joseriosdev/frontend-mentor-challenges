@@ -4,7 +4,9 @@
   "rules": {
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    // role="status" live regions on <p> are announced more reliably than <output>, so keep them
+    "jsx-a11y/prefer-tag-over-role": "off"
   },
   "ignorePatterns": ["dist/**", "test-results/**", "playwright-report/**"]
 }
