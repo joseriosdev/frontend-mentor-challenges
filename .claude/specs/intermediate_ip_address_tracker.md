@@ -226,7 +226,7 @@ Page structure: the root `<div>` rendered by `App` is a full-height flex column 
 | Tablet | `@media (min-width: 48rem)` (`md:`) | Header switches to `pattern-bg-desktop.png` (280px tall). Card max width 44rem, facts in a **2×2 grid**, left-aligned, padding ~32px. Label/value sizes step up to the desktop ones. |
 | Desktop | `@media (min-width: 64rem)` (`lg:`), checked against the `1440px` design | Title 32px, ~33px from the top. Search group 555px wide. Card max width **1110px** (69.375rem), top at ~200px (overlaps the 280px header by 80px), **4 columns** (`grid-cols-4`), padding ~37px 32px, each column after the first has a 1px gray-200 left border ~75px tall and ~32px inner padding. Facts left-aligned. At 1440px and wider the card stays 1110px and centered; the map and header stretch to full width. |
 
-Check that the layout holds at 320px (the card text wraps; long ISPs or IPv6 addresses must wrap with `break-words`, no horizontal scroll) and with a short viewport (the card must not cover the whole map: the map's min height keeps the pin visible below it, see section 9 about offsetting the pin).
+Check that the layout holds at 320px (the card text wraps; long ISPs or IPv6 addresses must wrap with `wrap-anywhere`, i.e. `overflow-wrap: anywhere`: `break-words` doesn't lower a grid column's min-content width, so an unbreakable IPv6 address widened the column and scrolled the page sideways) and with a short viewport (the card must not cover the whole map: the map's min height keeps the pin visible below it, see section 9 about offsetting the pin).
 
 ## 8. Components
 ### Document (`index.html` + `src/main.tsx`)
@@ -248,8 +248,8 @@ Check that the layout holds at 320px (the card text wraps; long ISPs or IPv6 add
 - **Why `onSubmit` and not a React 19 form `action`:** a form action resets uncontrolled fields after it runs, so the typed text would vanish when the input is invalid. A plain `onSubmit` with a controlled input keeps it.
 - **Content:** placeholder above; error messages: empty → "Please enter an IP address or domain"; invalid → "Enter a valid IP address (e.g. 8.8.8.8) or domain (e.g. example.com)".
 - **States:**
-  - input default: white, gray-950 text 18px, placeholder gray-400; `cursor-pointer` on hover (the active-states image shows a pointer); focus-visible: 2px outline (white/gray-950 so it shows against both the blue and the white).
-  - button default: black, white arrow; **hover: gray-950** (`hsl(0 0% 17%)`, as in active-states.jpg); focus-visible: outline; while pending: `aria-busy="true"`, arrow at reduced opacity (or a small spinner), still clickable (a new search replaces the old one).
+  - input default: white, gray-950 text 18px, placeholder gray-400; `cursor-pointer` on hover (the active-states image shows a pointer). Focus: a 2px white ring with 2px offset around the **whole group** (input + button), drawn on the wrapper with `has-[input:focus-visible]:outline-*`; the input's own outline is set by state only (`outline-none`, or red on error), so a `focus-visible:` variant on the input can't hide the error outline (a first version did: the input is always focused right after Enter).
+  - button default: black, white arrow; **hover: gray-950** (`hsl(0 0% 17%)`, as in active-states.jpg; `motion-safe:transition-colors`); focus-visible: 2px white outline with offset; while pending: `aria-busy="true"`, arrow at reduced opacity (or a small spinner), still clickable (a new search replaces the old one).
   - error: the input gets a 2px red-600 outline, and the message appears just below the group in **white** text, 0.875rem, weight 500 (red text on the blue header would not have enough contrast).
 - **Responsive:** full width on mobile, 555px max on desktop; the input font stays 18px.
 
@@ -259,7 +259,7 @@ Check that the layout holds at 320px (the card text wraps; long ISPs or IPv6 add
 - **Props:** `info?: LocationInfo`, `error?: string`, `pending?: boolean`, `loading?: boolean`.
 - **Content:** labels "IP Address", "Location", "Timezone", "ISP" (uppercase via CSS, so screen readers read them as words). Values from `LocationInfo`, e.g. `192.212.174.101` / `Brooklyn, New York 10001` / `UTC -05:00` / `SpaceX Starlink`. Missing value → "—".
 - **States:**
-  - loading (`loading`, the first-load `<Suspense>` fallback): the four labels with skeleton bars or "…" values, same size as the real card (no layout jump);
+  - loading (`loading`, the first-load `<Suspense>` fallback): the four labels with skeleton bars (`block h-[1.2em]`, `motion-safe:animate-pulse`, visually hidden "Loading" text), same size as the real card (checked: 312/182/164px at 375/768/1440, skeleton = real). The bars are `block`, not `inline-block`: an inline bar sits on a text line and adds descender space. Desktop card `lg:min-h-[10.25rem]` (the design's card is ~161px), because a two-line location makes the real card taller than one line of bars;
   - pending (a new search in flight, `isPending` from the transition): the card keeps the old values at reduced opacity, `aria-busy="true"`;
   - error: the card shows only a single centered message (gray-950, weight 500, e.g. "We couldn't find that address. Check it and try again."), with a min height so it doesn't collapse. The map keeps the last good location.
   - no hover states (not interactive).
@@ -447,7 +447,7 @@ And a row at the top of the Intermediate table in the root `README.md`:
 - **Map look:** the designs show Google-style tiles; OpenStreetMap's standard tiles are used (free, no key). Zoom 13 on each result. Zoom control at bottom right; scroll-wheel zoom left on.
 - **Divider, label and error colours, header fallback blue:** not in the style guide; estimated (section 6).
 - **Fact labels contrast:** darkened from gray-400 to gray-500 to pass WCAG AA (section 12).
-- **Pin offset:** small upward pan so the pin isn't hidden under the card on short screens (section 9); drop it if it looks off.
+- **Pin offset:** the map centres the pin in the part of the map the overlay doesn't cover (section 9); the covered height is capped at `map height − 2 × pin height`, so the pin always stays inside the map. Known edge case: on a very short phone with an extreme result (a five-line ISP name), the absolutely positioned card can still cover the whole map; the page then scrolls vertically to it. Real results leave room below the card.
 - **Error copy and the loading fallback text:** written here (section 8/9); not in the designs.
 - **Repeated identical searches:** skipped, to stay well inside the fair-use limit.
 - **Domains:** resolved to their first IPv4 (A) record only; an IPv6-only domain shows the "no IPv4 address" message. The located IP is the resolved one, which for big sites is often a CDN edge, not the company's headquarters (same as IPify would show).

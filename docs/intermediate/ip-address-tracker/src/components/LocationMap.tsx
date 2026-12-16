@@ -13,8 +13,9 @@ type Props = {
 }
 
 const ZOOM = 13
+const PIN_HEIGHT = 56
 // Leaflet's default marker PNGs break under bundlers; only this custom icon is used.
-const pinIcon = L.icon({ iconUrl: pinUrl, iconSize: [46, 56], iconAnchor: [23, 56] })
+const pinIcon = L.icon({ iconUrl: pinUrl, iconSize: [46, PIN_HEIGHT], iconAnchor: [23, PIN_HEIGHT] })
 
 /** Map centre that puts `point` in the middle of the part of the map the overlay doesn't cover. */
 function centreBelowCover(map: L.Map, point: L.LatLng, covered: number): L.LatLng {
@@ -57,8 +58,10 @@ export default function LocationMap({ lat, lng, label, coverRef }: Props) {
     marker.setLatLng(point)
     marker.getElement()?.setAttribute('alt', label) // Leaflet has no setAlt()
 
+    const mapBox = container.getBoundingClientRect()
     const coverBottom = coverRef.current?.getBoundingClientRect().bottom ?? 0
-    const covered = Math.max(0, coverBottom - container.getBoundingClientRect().top)
+    // On a short screen a tall card can cover most of the map: keep at least room for the pin.
+    const covered = Math.min(Math.max(0, coverBottom - mapBox.top), mapBox.height - 2 * PIN_HEIGHT)
     const animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     map.setView(centreBelowCover(map, point, covered), ZOOM, { animate })
   }, [lat, lng, label, coverRef])

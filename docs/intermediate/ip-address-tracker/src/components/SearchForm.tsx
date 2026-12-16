@@ -35,7 +35,8 @@ export default function SearchForm({ onSearch, pending }: Props) {
       <label htmlFor="query" className="sr-only">
         Search for any IP address or domain
       </label>
-      <div className="flex h-[58px]">
+      {/* The focus ring goes around the whole group (input + button), drawn on the wrapper. */}
+      <div className="flex h-[58px] rounded-[15px] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-white">
         <input
           id="query"
           name="query"
@@ -51,15 +52,16 @@ export default function SearchForm({ onSearch, pending }: Props) {
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? 'query-error' : undefined}
-          className={`min-w-0 flex-1 cursor-pointer rounded-l-[15px] bg-white px-6 text-lg text-gray-950 placeholder:text-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-            error ? 'outline-2 -outline-offset-2 outline-red-600' : ''
+          className={`min-w-0 flex-1 cursor-pointer rounded-l-[15px] bg-white px-6 text-lg text-gray-950 placeholder:text-gray-400 ${
+            // Outline by state only (red on error, none otherwise); the focus ring is on the wrapper.
+            error ? 'outline-2 -outline-offset-2 outline-red-600' : 'outline-none'
           }`}
         />
         <button
           type="submit"
           aria-label="Search"
           aria-busy={pending}
-          className="grid w-[58px] shrink-0 cursor-pointer place-items-center rounded-r-[15px] bg-black text-white transition-colors hover:bg-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="grid w-[58px] shrink-0 cursor-pointer place-items-center rounded-r-[15px] bg-black text-white hover:bg-gray-950 motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <ArrowIcon className={pending ? 'opacity-40' : undefined} />
         </button>

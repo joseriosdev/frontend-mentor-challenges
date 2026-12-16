@@ -20,7 +20,7 @@ export default function InfoCard({ info, error, pending = false, loading = false
       aria-labelledby="results-heading"
       aria-live="polite"
       aria-busy={pending || loading}
-      className={`w-full rounded-[15px] bg-white px-6 py-[26px] shadow-[0_50px_50px_-25px_hsl(0_0%_0%/0.1)] transition-opacity md:max-w-[44rem] md:p-8 lg:max-w-[69.375rem] lg:py-[37px] ${
+      className={`w-full rounded-[15px] bg-white px-6 py-[26px] shadow-[0_50px_50px_-25px_hsl(0_0%_0%/0.1)] motion-safe:transition-opacity md:max-w-[44rem] md:p-8 lg:min-h-[10.25rem] lg:max-w-[69.375rem] lg:py-[37px] ${
         pending ? 'opacity-60' : ''
       }`}
     >
@@ -38,9 +38,9 @@ export default function InfoCard({ info, error, pending = false, loading = false
               <dt className="text-[0.625rem] font-bold tracking-[0.15em] text-gray-500 uppercase lg:text-xs">
                 {label}
               </dt>
-              <dd className="mt-2 text-xl leading-[1.2] font-medium break-words text-gray-950 lg:mt-3 lg:pr-4 lg:text-[1.625rem]">
+              <dd className="mt-2 text-xl leading-[1.2] font-medium wrap-anywhere text-gray-950 lg:mt-3 lg:pr-4 lg:text-[1.625rem]">
                 {loading ? (
-                  <span className="inline-block h-[1.2em] w-3/4 rounded bg-gray-200 motion-safe:animate-pulse">
+                  <span className="mx-auto block h-[1.2em] w-3/4 rounded bg-gray-200 motion-safe:animate-pulse md:mx-0">
                     <span className="sr-only">Loading</span>
                   </span>
                 ) : (
