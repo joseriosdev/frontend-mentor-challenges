@@ -51,6 +51,7 @@ A collection of my solutions to [Frontend Mentor](https://www.frontendmentor.io/
 
 | Project | Stack | Links |
 | --- | --- | --- |
+| Rock, Paper, Scissors | React · TypeScript · Tailwind | [Code](docs/advanced/rock-paper-scissors/) · [Live](https://josechallenges.netlify.app/advanced/rock-paper-scissors/dist/) |
 | REST Countries API | React · TypeScript · Tailwind · React Router | [Code](docs/advanced/rest-countries-api/) · [Live](https://josechallenges.netlify.app/advanced/rest-countries-api/dist/) |
 | Frontpage Feed Reader | React · TypeScript · SASS · Netlify Functions | [Code](docs/advanced/frontpage-feed-reader/) · [Live](https://josechallenges.netlify.app/advanced/frontpage-feed-reader/dist/) |
 | Multi-step Form | Vue · TypeScript · SASS | [Code](docs/advanced/multi-step-form/) · [Live](https://josechallenges.netlify.app/advanced/multi-step-form/dist/) |

@@ -86,3 +86,9 @@ blob-report/
 !docs/advanced/rest-countries-api/.oxlintrc.json
 !docs/advanced/rest-countries-api/public/data.json
 !docs/advanced/rest-countries-api/dist/data.json
+
+# rock-paper-scissors (React + TS + Tailwind): keep config, build output in dist/ is committed
+!docs/advanced/rock-paper-scissors/package.json
+!docs/advanced/rock-paper-scissors/package-lock.json
+!docs/advanced/rock-paper-scissors/tsconfig*.json
+!docs/advanced/rock-paper-scissors/.oxlintrc.json
