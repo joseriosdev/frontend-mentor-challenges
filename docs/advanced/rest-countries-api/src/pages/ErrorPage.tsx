@@ -1,9 +1,7 @@
-import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
+import { isRouteErrorResponse, useRouteError } from 'react-router';
 import { PageFrame } from '../components/PageFrame';
-import { StatusMessage } from '../components/StatusMessage';
-
-const buttonClass =
-  'bg-element shadow-chip inline-block rounded-md px-8 py-2 font-semibold hover:bg-ink/5 motion-safe:transition-colors';
+import { StatusMessage, statusActionClass } from '../components/StatusMessage';
+import { NotFoundMessage } from './NotFoundPage';
 
 /** errorElement of the root route: a failed data.json fetch, or an error thrown while rendering a page. */
 export function ErrorPage() {
@@ -12,12 +10,7 @@ export function ErrorPage() {
   if (isRouteErrorResponse(error) && error.status === 404) {
     return (
       <PageFrame>
-        <title>Not found | REST Countries</title>
-        <StatusMessage headingLevel={1} title="We couldn't find that page.">
-          <Link to="/" className={buttonClass}>
-            Back to all countries
-          </Link>
-        </StatusMessage>
+        <NotFoundMessage />
       </PageFrame>
     );
   }
@@ -34,11 +27,10 @@ export function ErrorPage() {
       <StatusMessage headingLevel={1} title="Something went wrong loading the countries.">
         <p className="text-xs">{detail}</p>
         {/* A full reload re-runs the loader; the failed promise was already forgotten */}
-        <button type="button" onClick={() => window.location.reload()} className={buttonClass}>
+        <button type="button" onClick={() => window.location.reload()} className={statusActionClass}>
           Try again
         </button>
       </StatusMessage>
     </PageFrame>
   );
 }
-

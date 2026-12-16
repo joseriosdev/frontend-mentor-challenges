@@ -90,7 +90,9 @@ export function RegionFilter({ value, onChange }: RegionFilterProps) {
         close({ returnFocus: true });
         break;
       case 'Tab':
-        close({ returnFocus: false }); // no preventDefault: focus moves on naturally
+        // The focused <ul> is removed before the browser moves focus, which would drop focus to
+        // <body>. Focus the button first (no preventDefault), so Tab continues from there.
+        close({ returnFocus: true });
         break;
     }
   }

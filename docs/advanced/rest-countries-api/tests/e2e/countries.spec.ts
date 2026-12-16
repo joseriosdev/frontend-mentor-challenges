@@ -17,6 +17,13 @@ test('search and region filter live in the URL and survive a reload', async ({ p
   await expect(cards).toHaveCount(250);
 
   const search = page.getByLabel('Search for a country');
+  // Fast typing: each key starts a router navigation, and one that finishes late must not
+  // overwrite the field. It is a race, so type quickly (2 ms per key) three times.
+  for (let round = 0; round < 3; round++) {
+    await search.fill('');
+    await search.pressSequentially('united kingdom', { delay: 2 });
+    await expect(search).toHaveValue('united kingdom');
+  }
   await search.fill('bel');
   await expect(names.filter({ hasText: /^Belgium$/ })).toHaveCount(1);
   await expect(names.filter({ hasText: /^Belize$/ })).toHaveCount(1);

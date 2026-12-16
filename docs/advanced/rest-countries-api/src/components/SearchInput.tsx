@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useNavigationType } from 'react-router';
 
 interface SearchInputProps {
   /** The query in the URL. */
@@ -8,22 +9,23 @@ interface SearchInputProps {
 }
 
 /**
- * Labelled search field. It owns the text it shows: the URL (value) updates asynchronously,
- * because setSearchParams is a router navigation, and a field bound straight to it could drop
- * keystrokes or jump the cursor. It adopts value only when the URL changes from outside.
+ * Labelled search field. It owns the text it shows: setSearchParams is a router navigation,
+ * so the URL (value) catches up asynchronously, and replies to earlier keystrokes can arrive
+ * after newer ones. A field bound straight to the URL would lose characters.
  */
 export function SearchInput({ value, onChange }: SearchInputProps) {
   const [text, setText] = useState(value);
-  const lastSent = useRef(value);
+  const navigationType = useNavigationType();
 
-  useEffect(() => {
-    // Our own updates come back as value === lastSent: ignore them. Anything else
-    // (the home link clearing ?q=) is an outside change the field must show.
-    if (value !== lastSent.current) {
-      lastSent.current = value;
-      setText(value);
-    }
-  }, [value]);
+  // Adjust state during render (no effect): when the URL value or the way it changed is new,
+  // decide whether the field follows it. The home page writes the URL with { replace: true },
+  // so a REPLACE is (possibly a late) echo of typing: ignore it, whatever order it arrives in.
+  // A PUSH (the home link) or a POP (Back / Forward) changed the URL from outside: show it.
+  const [synced, setSynced] = useState({ value, navigationType });
+  if (value !== synced.value || navigationType !== synced.navigationType) {
+    setSynced({ value, navigationType });
+    if (navigationType !== 'REPLACE') setText(value);
+  }
 
   return (
     <form role="search" onSubmit={(event) => event.preventDefault()} className="relative w-full md:max-w-[30rem]">
@@ -44,7 +46,6 @@ export function SearchInput({ value, onChange }: SearchInputProps) {
         onChange={(event) => {
           const next = event.target.value;
           setText(next);
-          lastSent.current = next;
           onChange(next);
         }}
         className="bg-element shadow-control placeholder:text-input h-12 w-full rounded-[5px] pr-6 pl-[4.625rem] text-xs font-light motion-safe:transition-colors md:h-14 md:text-sm"

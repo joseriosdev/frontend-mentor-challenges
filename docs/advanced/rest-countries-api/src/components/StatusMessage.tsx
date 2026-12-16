@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react';
 
+/** Style of the action inside a message ("Back to all countries", "Try again"). */
+export const statusActionClass =
+  'bg-element shadow-chip hover:bg-ink/5 inline-block rounded-md px-8 py-2 font-semibold motion-safe:transition-colors';
+
 interface StatusMessageProps {
   /** h1 when the message is the whole page (error, not found), h2 inside a page (empty results). */
   headingLevel?: 1 | 2;
