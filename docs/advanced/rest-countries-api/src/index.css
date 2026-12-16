@@ -69,12 +69,23 @@
   }
 }
 
-/* Card grid shared by the home page and its loading skeleton: as many 264px columns as fit */
+/* Card grid shared by the home page and its loading skeleton.
+   Explicit column counts: auto-fill with 264px columns + 72px gaps would only give 2 columns
+   at 1024px (needs 936px, the content box is 864px). The design's 72px gap starts at 1440px. */
 @utility card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 2.5rem;
+  @variant md {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   @variant lg {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @variant xl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  @media (width >= 90rem) {
     gap: 4.5rem;
   }
 }

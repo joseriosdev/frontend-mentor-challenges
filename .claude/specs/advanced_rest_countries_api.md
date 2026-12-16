@@ -329,7 +329,7 @@ Mobile first. The media queries are the Tailwind `md:` (48rem / 768px) and `lg:`
 | Wide | above 1440px | The container stops at 90rem and centers. Nothing else changes. |
 
 Details:
-- **Card grid:** `grid grid-cols-[repeat(auto-fill,minmax(16.5rem,1fr))] gap-10 lg:gap-[4.5rem]`. On mobile a card is `w-full max-w-[16.5rem] justify-self-center`. From `md` it fills its column (`md:max-w-none`). The flag is `h-40 w-full object-cover`.
+- **Card grid:** a `@utility card-grid` with explicit columns: 1 → `md` 2 → `lg` 3 → `xl` 4 (`minmax(0, 1fr)` each), gap 40px, 4.5rem from 1440px. (Changed in T1.4: `auto-fill, minmax(16.5rem, 1fr)` with a 4.5rem gap needs 936px for 3 columns, but the content box at 1024px is 864px, so it gave 2 columns at 1024 and 3 at 1280.) On mobile a card is `w-full max-w-[16.5rem] justify-self-center`. From `md` it fills its column (`md:max-w-none`). The flag is `h-40 w-full object-cover`.
 - **Detail flag:** `object-cover` is used on cards only. On the detail page the flag keeps its own aspect ratio (`h-auto w-full max-w-[35rem]`), so unusual flags (Nepal, Switzerland, Qatar) aren't cropped.
 - **Long names** ("United Kingdom of Great Britain and Northern Ireland", 52 chars) wrap. Never truncate, and check the card and h1 at 320px.
 - **Region popup:** absolutely positioned under the filter button, same width (200px), 4px gap, `z-10`, so it overlaps the first card as in the design.
