@@ -16,6 +16,8 @@
   --shadow-control: 0 2px 9px 0 hsl(0 0% 0% / 0.05);
   --shadow-card: 0 0 7px 2px hsl(0 0% 0% / 0.03);
   --shadow-chip: 0 0 4px 1px hsl(0 0% 0% / 0.1);
+  /* filter: drop-shadow follows the image's opaque pixels, so non-rectangular flags (Nepal) get no box */
+  --drop-shadow-flag: 0 0 7px hsl(0 0% 0% / 0.08);
 }
 
 /* Semantic tokens → bg-page, bg-element, text-ink, text-input. `inline` makes the utilities
@@ -53,6 +55,12 @@
     outline: 2px solid var(--theme-ink);
     outline-offset: 3px;
   }
+}
+
+/* Hover for small raised controls (Back, border chips): element color nudged towards the text
+   color, so the control stays opaque in both themes (bg-ink/5 would show the page through it). */
+@utility bg-element-hover {
+  background-color: color-mix(in srgb, var(--theme-element), var(--theme-ink) 8%);
 }
 
 /* Shared page container: header and main line up at every width (1440 design = 1280 + 2 × 80) */

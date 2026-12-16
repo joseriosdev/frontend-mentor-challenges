@@ -1,6 +1,7 @@
 import { createHashRouter } from 'react-router';
 import { Layout } from './components/Layout';
 import { loadCountries } from './lib/countries-api';
+import { CountryPage } from './pages/CountryPage';
 import { ErrorPage } from './pages/ErrorPage';
 import { HomePage } from './pages/HomePage';
 import { LoadingPage } from './pages/LoadingPage';
@@ -21,6 +22,7 @@ export const router = createHashRouter([
     errorElement: <ErrorPage />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'country/:code', element: <CountryPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

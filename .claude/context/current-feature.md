@@ -2,7 +2,7 @@
 
 ## Status
 
-Not Started
+In Progress
 
 ## Project
 
@@ -29,11 +29,11 @@ Not Started
 
 ## Steps
 
-- [ ] T2.1 `rest countries api (T2): country lookup and detail view model with unit tests` · check: `npm run test:run` passes all 7 unit tests; `npm run typecheck` clean
-- [ ] T2.2 `rest countries api (T2): country route and detail page layout, cards link to it` · check: clicking a card opens `#/country/<code>` with flag, h1 and both fact groups; layout matches the detail designs at 375 and 1440px in both themes; side-by-side fact groups at 768px; `#/country/xyz` shows "couldn't find"; the card focus ring wraps the whole card
-- [ ] T2.3 `rest countries api (T2): border country links, back button, focus, scroll and page title` · check: Belgium shows France, Germany, Luxembourg, Netherlands, each opens its country (focus on its h1, scrolled to top, tab title updated); Iceland shows the "None" text; Back walks back through the countries, then to the list with search, region and scroll kept; Back on a deep-linked page goes home
-- [ ] T2.4 `rest countries api (T2): detail polish and playwright detail test` · check: the longest name wraps at 320px; Nepal's flag isn't cropped; keyboard-only run through Back, chips and h1 focus; `npm run test:e2e` passes all 3 tests
-- [ ] T2.5 `rest countries api (T2): build, showcase card and readme row` · check: `npm run build` clean; `git status` shows `dist/data.json` tracked; `npx serve docs` → the card is first in the Advanced tab and opens `/advanced/rest-countries-api/dist/`; reloading `…/dist/#/country/BEL` opens Belgium directly with its flag
+- [x] T2.1 `rest countries api (T2): country lookup and detail view model with unit tests` · check: `npm run test:run` passes all 7 unit tests; `npm run typecheck` clean
+- [x] T2.2 `rest countries api (T2): country route and detail page layout, cards link to it` · check: clicking a card opens `#/country/<code>` with flag, h1 and both fact groups; layout matches the detail designs at 375 and 1440px in both themes; side-by-side fact groups at 768px; `#/country/xyz` shows "couldn't find"; the card focus ring wraps the whole card
+- [x] T2.3 `rest countries api (T2): border country links, back button, focus, scroll and page title` · check: Belgium shows France, Germany, Luxembourg, Netherlands, each opens its country (focus on its h1, scrolled to top, tab title updated); Iceland shows the "None" text; Back walks back through the countries, then to the list with search, region and scroll kept; Back on a deep-linked page goes home
+- [x] T2.4 `rest countries api (T2): detail polish and playwright detail test` · check: the longest name wraps at 320px; Nepal's flag isn't cropped; keyboard-only run through Back, chips and h1 focus; `npm run test:e2e` passes all 3 tests
+- [x] T2.5 `rest countries api (T2): build, showcase card and readme row` · check: `npm run build` clean; `git status` shows `dist/data.json` tracked; `npx serve docs` → the card is first in the Advanced tab and opens `/advanced/rest-countries-api/dist/`; reloading `…/dist/#/country/BEL` opens Belgium directly with its flag
 
 ## Commands
 
@@ -73,6 +73,7 @@ Node.js 24 LTS assumed. Project folder = `docs/advanced/rest-countries-api/`.
 - **Tailwind:** semantic tokens `bg-page`, `bg-element`, `text-ink`; shared `@utility page-container` (16 / 40 / 80px gutters) and `card-grid`; default palette removed; `motion-safe:` on every animation.
 - **Kept from T1:** React Router v8 (same APIs as v7); `SkipLink` + `PageFrame` on every screen; Oxlint `jsx-a11y/prefer-tag-over-role` off and the ul/li listbox allow-list; `tsconfig.node.json` has the DOM lib for `page.evaluate()`; preview port 4282; Playwright assertions must auto-wait (navigations are async).
 - **Showcase:** card and README row already added in T1; T2.5 checks the card is still first, and `/feature explain` after T2 writes `docs/explanations/AD_rest-countries-api.md` (a page per ticket) and sets `explanation` on the card.
+- **Work mode:** Claude implements and explains every step (chosen at T2 start). Unrelated uncommitted edits in `docs/explanations/IN_*.md` are left untouched.
 - **Commits:** prefix `rest countries api (T2): …`; never add Claude as co-author.
 
 ## History

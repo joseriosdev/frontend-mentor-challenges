@@ -41,3 +41,19 @@ export interface CountriesData {
 }
 
 export type Theme = 'light' | 'dark';
+
+/** A country as the detail page shows it: every value is a ready-to-render string. */
+export interface CountryDetail {
+  name: string;
+  nativeName: string;
+  population: string;
+  region: string;
+  subregion: string;
+  capital: string;
+  topLevelDomain: string;
+  currencies: string;
+  languages: string;
+  /** Neighbours in data order, resolved to their names. */
+  borders: { code: string; name: string }[];
+  flag: { src: string; alt: string };
+}
