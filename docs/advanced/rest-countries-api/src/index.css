@@ -55,6 +55,12 @@
   }
 }
 
+/* Hover for small raised controls (Back, border chips): element color nudged towards the text
+   color, so the control stays opaque in both themes (bg-ink/5 would show the page through it). */
+@utility bg-element-hover {
+  background-color: color-mix(in srgb, var(--theme-element), var(--theme-ink) 8%);
+}
+
 /* Shared page container: header and main line up at every width (1440 design = 1280 + 2 × 80) */
 @utility page-container {
   margin-inline: auto;
