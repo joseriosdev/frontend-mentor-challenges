@@ -1,33 +1,82 @@
-# Current Feature
+# Current Feature: Rock, Paper, Scissors
 
 ## Status
 
-Not Started
+In Progress
 
 ## Project
 
-<!-- Spec: .claude/specs/<level>_<project_name>.md -->
-<!-- Ticket: T<n> of <total> · Branch: feature/<project-name>[-t<n>-<slug>] -->
-<!-- Source folder: docs/<level>/<project-name>/ (or "main app" for the showcase page) -->
-<!-- Deploy folder: same as source for static projects, docs/<level>/<project-name>/dist/ for build-step projects -->
-<!-- Starter: absolute path to the Frontend Mentor starter folder (local only, never commit it) -->
-<!-- Tech: <tech> · Category: Static | Static + SASS | Build step -->
+- Spec: `.claude/specs/advanced_rock_paper_scissors.md`
+- Ticket: T1 of 1 · Branch: `feature/rock-paper-scissors`
+- Source folder: `docs/advanced/rock-paper-scissors/`
+- Deploy folder: `docs/advanced/rock-paper-scissors/dist/` (committed; showcase links there)
+- Starter: `C:\Users\Jose.Rios\Documents\OWN\mentor_io_challenges\AD_rock-paper-scissors\rock-paper-scissors-master` (local only, never commit it)
+- Tech: React 19 (TypeScript) + Tailwind CSS v4 · Category: Build step
 
 ## Goals
 
-<!-- Bullet points of what success looks like for the current ticket -->
+- Vite `react-ts` scaffold with Tailwind v4, Vitest, Playwright and Oxlint (no ESLint); template demo files and the scaffolder's `.gitignore` removed
+- `vite.config.ts` has `base: './'`, the test include `src/**/*.test.ts` and preview port 4283; root `.gitignore` un-ignores `package.json`, `package-lock.json`, `tsconfig*.json`, `.oxlintrc.json`, and the four `git check-ignore` checks print the expected rules
+- The page matches the mobile designs at 375px and the desktop designs at 1366px: board, steps 2-4 (win and lose) and the rules modal, in both the original and the bonus game
+- Picking a chip runs a round: "You picked" with an empty house slot, the house's chip after 800 ms, then 600 ms later the result (YOU WIN / YOU LOSE / DRAW), the winner's glow and Play again
+- The score goes +1 on a win, -1 on a loss and stays the same on a draw. It can go below zero, and Play again keeps it
+- The Bonus switch (`role="switch"`) swaps the board, logo and score between the 3-choice and 5-choice games. Each game keeps its own score, and the switch is disabled mid-round
+- No persistence: a reload starts both scores at 0
+- The rules dialog (native `<dialog>`) shows the current game's rules image. It closes with the X, Escape or a backdrop click, and focus returns to Rules. It is full screen at 375px and a centered 400px card from 768px
+- Layout adapts at `md` (48rem) and `lg` (64rem) without horizontal scroll from 320px up, including the glow rings
+- Hover, focus-visible and active states on the chips, Play again, Rules, Bonus and the close icon
+- Accessible: keyboard-only play, focus moves to the round on pick and to Play again on the result, the live region announces the house's pick and the result, and animations are motion-safe only
+- The attribution footer shows Ecclesiastes 5:1 with the verse tooltip on hover and focus, and its three links work
+- 7 Vitest unit tests on `getOutcome`, `BEATS`/`CHOICES`, `pickHouseChoice` and `gameReducer` pass
+- 3 Playwright tests (original win round; bonus game + separate scores + rules modal; mobile loss + no scroll + no persistence) pass against the production build
+- `npm run lint`, `npm run typecheck` and `npm run build` are clean
+- The production build works from `/advanced/rock-paper-scissors/dist/` with `npx serve docs`, and its showcase card (first in the Advanced tab) and README row are added
 
 ## Steps
 
-<!-- The current ticket's steps from the spec's Implementation plan, one commit each: - [ ] T1.1 <commit message> -->
+- [x] T1.1 rock paper scissors: scaffold react ts with tailwind, vitest, playwright, oxlint and gitignore · check: `npm run dev` empty page, no console errors, favicon; `npm run build` writes `dist/index.html`; lint + typecheck clean; the four `git check-ignore` checks print the expected rules
+- [x] T1.2 rock paper scissors: rules table, outcome, house pick and game reducer with unit tests · check: `npm run test:run` passes unit tests 1-7; typecheck clean
+- [ ] T1.3 rock paper scissors: theme tokens, page layout, header with score and attribution footer · check: background, header and score box match the designs at 375/1366; logo alt right; verse tooltip on hover/focus; `bg-red-500` generates nothing
+- [ ] T1.4 rock paper scissors: choice chip, triangle and pentagon boards and bonus switch · check: both boards match step 1 at 375/1366; Bonus swaps board, logo and score; chip states work; Tab walks chips in board order
+- [ ] T1.5 rock paper scissors: round flow with house reveal, result, score and play again · check: steps 2-4 match the designs (win/lose, mobile/desktop); score ±1 (0 on draw); winner glows; Play again keeps score and gets focus; Bonus disabled mid-round; live text read
+- [ ] T1.6 rock paper scissors: rules dialog for both games · check: opens with the current mode's image; closes with X, Escape, backdrop; focus back on Rules; full screen at 375, card at 768+
+- [ ] T1.7 rock paper scissors: responsive, motion and accessibility polish, playwright tests · check: 320/375/768/1024/1366/1920 without horizontal scroll (glow included); keyboard-only game in both modes; reduced motion keeps pacing; `npm run test:e2e` passes tests 1-3
+- [ ] T1.8 rock paper scissors: build, showcase card and readme row · check: `npm run build` clean; `npx serve docs` → card first in Advanced, `/advanced/rock-paper-scissors/dist/` plays both modes with every image loading
 
 ## Commands
 
-<!-- From the spec's Commands section: command, folder to run it from, what it does -->
+Node.js 26 LTS.
+
+| # | Command | Run from | What it does |
+| --- | --- | --- | --- |
+| 1 | `npm create vite@latest rock-paper-scissors -- --template react-ts --no-interactive --no-immediate --no-eslint` | `docs/advanced/` | Scaffolds the React + TS project non-interactively, with Oxlint instead of ESLint. Then do the scaffold clean-up. |
+| 2 | `npm install` | `docs/advanced/rock-paper-scissors/` | Installs the template's dependencies into `node_modules/` (git-ignored). |
+| 3 | `npm install -D tailwindcss @tailwindcss/vite` | `docs/advanced/rock-paper-scissors/` | Tailwind v4 and its Vite plugin (generates only the used classes). |
+| 4 | `npm install -D vitest @playwright/test` | `docs/advanced/rock-paper-scissors/` | Unit test runner and browser test runner. |
+| 5 | `npx playwright install chromium` | `docs/advanced/rock-paper-scissors/` | Downloads Chromium for Playwright, once per machine. |
+| 6 | Edit `vite.config.ts`, `tsconfig.node.json`, `package.json`, `.oxlintrc.json`, `index.html`, write `playwright.config.ts`; root `.gitignore` rules | `docs/advanced/rock-paper-scissors/` | Applies the spec's config (relative base, Tailwind plugin, test include, port 4283, scripts, fonts). |
+| 7 | Copy the starter images | `docs/advanced/rock-paper-scissors/` | SVGs to `src/assets/images/`, favicon to `public/`. |
+| 8 | `npm run dev` | `docs/advanced/rock-paper-scissors/` | Vite dev server with hot reload at `http://localhost:5173`. |
+| 9 | `npm run lint` / `npm run typecheck` | `docs/advanced/rock-paper-scissors/` | Oxlint for likely bugs / `tsc -b` type check without emitting. |
+| 10 | `npm test` / `npm run test:run` | `docs/advanced/rock-paper-scissors/` | Vitest unit tests, watch mode or a single run. |
+| 11 | `npm run test:e2e` | `docs/advanced/rock-paper-scissors/` | Builds, starts `vite preview` on 4283, runs Playwright in Chromium. |
+| 12 | `npm run build` | `docs/advanced/rock-paper-scissors/` | Type check + production build into `dist/` (deployed and committed). |
+| 13 | `npm run preview` | `docs/advanced/rock-paper-scissors/` | Serves `dist/` at `http://localhost:4283`. |
+| 14 | `npx serve docs` | repo root | Serves the showcase; open `/advanced/rock-paper-scissors/dist/` and play a round. |
+| 15 | `git check-ignore -v --no-index <path>` | repo root | Shows which `.gitignore` rule decides a path (`!` = committed). |
 
 ## Notes
 
-<!-- Additional context, constraints, or details from the spec -->
+- **Decisions:** both games with a Bonus switch (default original, disabled mid-round), one score per mode in memory only (no localStorage), `useReducer` state machine in `src/lib/game.ts`, timers in `useRoundTimers` with cleanup, Tailwind v4 only (palette removed with `--color-*: initial`, `@utility chip-ring` / `winner-glow`), native `<dialog>` for rules, Barlow Semi Condensed 600/700 from Google Fonts.
+- **Phases:** `pick → waiting → revealed → result → pick`; any action in the wrong phase returns the same state object. The random house pick happens in the click handler (`pickHouseChoice(mode, Math.random)`), never in the reducer.
+- **CHOICES order matters for tests:** original `['paper','scissors','rock']`, bonus `['scissors','paper','rock','lizard','spock']`; Playwright fixes `Math.random = () => 0.99` → house picks the last one (Rock / Spock).
+- **Breakpoints:** `md` 48rem (desktop header and board sizes, labels above chips, dialog as card), `lg` 64rem (result between the chips, chips 293px, Bonus bottom-left / Rules bottom-right). Chip sizes come from one `--chip` custom property.
+- **Tailwind gotchas:** `@source not "../dist";` (committed build); class strings per choice written out in full in `chipStyles.ts`.
+- **Glow:** use `overflow-x-clip` on the round wrapper so the rings never cause horizontal scroll.
+- **Footer:** Ecclesiastes 5:1; the tooltip CSS goes unlayered in `src/index.css`.
+- **Assumptions (spec section 15):** Bonus switch look/placement, "DRAW" with no glow, negative score allowed, 800/600 ms timing, own hover states, no tablet design.
+- No blocking open questions.
+- **Work mode:** Claude implements and explains each step (chosen at `start`, 2026-12-16).
 
 ## History
 
