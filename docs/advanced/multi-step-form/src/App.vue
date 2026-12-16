@@ -47,6 +47,18 @@ async function onSubmit() {
         </form>
       </main>
     </div>
+    <footer class="attribution">
+      Challenge by
+      <a href="https://www.frontendmentor.io?ref=challenge" target="_blank" rel="noopener">Frontend Mentor</a>.
+      Coded by <a href="https://joseriosdev.github.io/" target="_blank" rel="noopener">joseriosdev</a> |
+      <a
+        href="https://www.biblegateway.com/passage/?search=Luke%2022%3A42&amp;version=ESV"
+        target="_blank"
+        rel="noopener"
+        title="“Father, if you are willing, remove this cup from me. Nevertheless, not my will, but yours, be done.”"
+        >Luke 22:42</a
+      >
+    </footer>
   </div>
 </template>
 
@@ -63,6 +75,8 @@ async function onSubmit() {
   @include mq(lg) {
     display: grid;
     place-items: center;
+    align-content: center;
+    gap: 1.5rem;
     padding: 2rem;
   }
 }
@@ -128,6 +142,23 @@ async function onSubmit() {
     padding: 2.5rem 0 0;
     border-radius: 0;
     box-shadow: none;
+  }
+}
+
+.attribution {
+  padding: 0.75rem 1rem 1rem;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--color-blue-950);
+
+  a {
+    color: var(--color-purple-600);
+    font-weight: var(--font-medium);
+  }
+
+  @include mq(lg) {
+    padding: 0;
   }
 }
 </style>

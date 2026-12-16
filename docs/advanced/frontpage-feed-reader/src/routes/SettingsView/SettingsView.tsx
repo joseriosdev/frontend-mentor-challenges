@@ -139,7 +139,19 @@ export function SettingsView() {
         <a href="https://www.frontendmentor.io" target="_blank" rel="noopener noreferrer">
           Frontend Mentor
         </a>
-        . Coded by joseriosdev | Thank you Jesus my LORD!
+        . Coded by{' '}
+        <a href="https://joseriosdev.github.io/" target="_blank" rel="noopener noreferrer">
+          joseriosdev
+        </a>{' '}
+        |{' '}
+        <a
+          href="https://www.biblegateway.com/passage/?search=Ecclesiastes%205%3A1&version=ESV"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="“Guard your steps when you go to the house of God. To draw near to listen is better than to offer the sacrifice of fools, for they do not know that they do evil.”"
+        >
+          Ecclesiastes 5:1
+        </a>
       </p>
     </div>
   );
