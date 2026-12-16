@@ -144,6 +144,7 @@
         "projects": [
             {
               "url": "./intermediate/ip-address-tracker/dist/",
+              "explanation": "./explanations/IN_ip-address-tracker.md",
               "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/ld4kxbjoxpqpjenak8w6.jpg",
               "name": "IP Address Tracker",
               "title": "REACT - TS - TAILWIND - API",
