@@ -111,4 +111,4 @@ npx sass scss/main.scss docs/assets/main.min.css --style=compressed --no-source-
 
 ---
 
-<p align="center"><em>All Glory to Jesus Christ my All.</em></p>
+<p align="center"><em>All Glory to Jesus Christ my All</em></p>
