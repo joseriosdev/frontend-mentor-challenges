@@ -71,8 +71,15 @@ export default function App() {
         <a href="https://www.frontendmentor.io?ref=challenge" target="_blank" rel="noopener noreferrer">
           Frontend Mentor
         </a>
-        . Coded by <a href="https://joseriosdev.github.io/">joseriosdev</a> | Thank you <strong>Jesus</strong> my{' '}
-        <strong>LORD</strong>!
+        . Coded by <a href="https://joseriosdev.github.io/">joseriosdev</a> |{' '}
+        <a
+          href="https://www.biblegateway.com/passage/?search=Romans%208%3A1&version=ESV"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="“There is therefore now no condemnation for those who are in Christ Jesus.”"
+        >
+          Romans 8:1
+        </a>
       </footer>
     </div>
   )

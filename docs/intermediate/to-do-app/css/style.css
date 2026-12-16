@@ -215,8 +215,10 @@ input[type="text"] {
   display: none;
 }
 
-.attribution { 
+.attribution {
+  padding: 0 1rem 1.5rem;
   font-size: .7rem;
+  line-height: 1.6;
   color: var(--soft-font-color);
   text-align: center;
 } .attribution a {

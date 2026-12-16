@@ -86,6 +86,7 @@
     <a href="https://www.frontendmentor.io?ref=challenge" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">Frontend Mentor</a>.
     Coded by
     <a href="https://joseriosdev.github.io/" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">joseriosdev</a>
-    | Thank you <strong>Jesus</strong> my <strong>LORD</strong>!
+    |
+    <a href="https://www.biblegateway.com/passage/?search=Revelation%2020%3A15&amp;version=ESV" target="_blank" rel="noopener noreferrer" class="underline hover:text-white" title="“And if anyone's name was not found written in the book of life, he was thrown into the lake of fire.”">Revelation 20:15</a>
   </footer>
 </div>
