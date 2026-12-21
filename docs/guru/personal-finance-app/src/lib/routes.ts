@@ -8,6 +8,7 @@ import type { Category, ListPageId, ListQuery, PageId, Route } from './types';
 export const PAGES: readonly { id: PageId; label: string }[] = [
   { id: 'transactions', label: 'Transactions' },
   { id: 'budgets', label: 'Budgets' },
+  { id: 'pots', label: 'Pots' },
   { id: 'recurring-bills', label: 'Recurring Bills' },
 ];
 
