@@ -16,6 +16,15 @@ export function spentByCategory(
     .reduce((sum, { amount }) => sum + Math.abs(amount), 0); // negating the sum would turn 0 into -0
 }
 
+/** Money spent in a month in all the categories that have a budget. */
+export function totalSpent(
+  transactions: readonly Transaction[],
+  budgets: readonly Budget[],
+  month: string,
+): Cents {
+  return budgets.reduce((sum, { category }) => sum + spentByCategory(transactions, category, month), 0);
+}
+
 /** The latest three transactions of a category, from any month. */
 export function latestFor(transactions: readonly Transaction[], category: Category): Transaction[] {
   return queryTransactions(transactions, { search: '', sort: 'latest', category }).slice(0, 3);

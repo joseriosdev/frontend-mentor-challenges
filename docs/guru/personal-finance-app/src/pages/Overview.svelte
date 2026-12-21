@@ -1,12 +1,13 @@
 <script lang="ts">
   import potIcon from '../assets/icons/icon-pot.svg';
   import Avatar from '../components/Avatar.svelte';
+  import Card from '../components/Card.svelte';
   import Donut from '../components/Donut.svelte';
   import LegendItem from '../components/LegendItem.svelte';
   import PageHeader from '../components/PageHeader.svelte';
   import SectionLink from '../components/SectionLink.svelte';
   import { buildBills, summariseBills } from '../lib/bills';
-  import { spentByCategory } from '../lib/budgets';
+  import { totalSpent } from '../lib/budgets';
   import { themeColor } from '../lib/constants';
   import { formatDate } from '../lib/dates';
   import { finance } from '../lib/finance.svelte';
@@ -33,9 +34,6 @@
   // These follow what the user changes on the other pages
   const { balance, budgets, pots } = $derived(finance.state);
   const totalSaved = $derived(pots.reduce((sum, { total }) => sum + total, 0));
-  const totalSpent = $derived(
-    budgets.reduce((sum, { category }) => sum + spentByCategory(transactions, category, month), 0),
-  );
 
   const figures = $derived([
     { label: 'Current Balance', amount: balance, dark: true },
@@ -69,7 +67,7 @@
 -->
 <div class="grid gap-4 md:gap-6 xl:grid-cols-[minmax(0,1.42fr)_minmax(0,1fr)]">
   <div class="flex min-w-0 flex-col gap-4 md:gap-6">
-    <section class="rounded-xl bg-white p-5 md:p-8">
+    <Card>
       {@render header('Pots', 'pots')}
       <div class="@container mt-5">
         <div class="grid items-center gap-5 @lg:grid-cols-[minmax(15.4375rem,max-content)_minmax(0,1fr)]">
@@ -94,9 +92,9 @@
           {/if}
         </div>
       </div>
-    </section>
+    </Card>
 
-    <section class="flex-1 rounded-xl bg-white p-5 md:p-8">
+    <Card class="flex-1">
       {@render header('Transactions', 'transactions', 'View All')}
       <ul class="mt-8">
         {#each latest as { id, avatar, name, amount, date } (id)}
@@ -110,16 +108,17 @@
           </li>
         {/each}
       </ul>
-    </section>
+    </Card>
   </div>
 
   <div class="flex min-w-0 flex-col gap-4 md:gap-6">
     <!-- Takes the room that is left, so both columns end at the same height -->
-    <section class="flex flex-1 flex-col rounded-xl bg-white p-5 md:p-8">
+    <Card class="flex flex-1 flex-col">
       {@render header('Budgets', 'budgets')}
       <div class="@container mt-5 flex flex-1 flex-col justify-center md:min-h-75.5">
-        <div class="grid items-center gap-4 @min-[22.5rem]:grid-cols-[minmax(0,1fr)_auto]">
-          <Donut {budgets} spent={totalSpent} />
+        <!-- 15rem is the donut: a long amount wraps instead of pushing the legend over it -->
+        <div class="grid items-center gap-4 @min-[22.5rem]:grid-cols-[minmax(15rem,1fr)_minmax(0,auto)]">
+          <Donut {budgets} spent={totalSpent(transactions, budgets, month)} />
           {#if budgets.length > 0}
             <dl class="grid grid-cols-2 gap-4 @min-[22.5rem]:grid-cols-1">
               {#each budgets.slice(0, LISTED) as { category, maximum, theme } (category)}
@@ -131,9 +130,9 @@
           {/if}
         </div>
       </div>
-    </section>
+    </Card>
 
-    <section class="rounded-xl bg-white p-5 md:p-8">
+    <Card>
       {@render header('Recurring Bills', 'recurring-bills')}
       <dl class="mt-8 grid gap-3">
         {#each bills as { label, amount, color } (label)}
@@ -146,6 +145,6 @@
           </div>
         {/each}
       </dl>
-    </section>
+    </Card>
   </div>
 </div>

@@ -44,7 +44,16 @@ test('move money between a pot and the balance on a phone', async ({ page }) => 
   // The money left the balance: Overview reads the same state as Pots
   await page.getByRole('link', { name: 'Overview' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeFocused();
-  await expect(page.getByText('Current Balance').locator('xpath=following-sibling::dd')).toHaveText('$4,436.00');
+  const balance = page.getByText('Current Balance').locator('xpath=following-sibling::dd');
+  await expect(balance).toHaveText('$4,436.00');
   await expect(page.getByText('Total Saved').locator('xpath=following-sibling::p')).toHaveText('$1,320');
   await expectNoSideScroll();
+
+  // Everything goes back to the start, and stays there
+  await page.getByRole('button', { name: 'Reset demo data' }).click();
+  await dialog.getByRole('button', { name: 'Yes, Reset Everything' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(balance).toHaveText('$4,836.00');
+  await page.reload();
+  await expect(balance).toHaveText('$4,836.00');
 });

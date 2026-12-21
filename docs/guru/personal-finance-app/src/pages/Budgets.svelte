@@ -7,7 +7,7 @@
   import Donut from '../components/Donut.svelte';
   import PageHeader from '../components/PageHeader.svelte';
   import SpendingSummary from '../components/SpendingSummary.svelte';
-  import { latestFor, spentByCategory } from '../lib/budgets';
+  import { latestFor, spentByCategory, totalSpent } from '../lib/budgets';
   import { CATEGORIES } from '../lib/constants';
   import { finance } from '../lib/finance.svelte';
   import { ModalState } from '../lib/modal.svelte';
@@ -23,7 +23,6 @@
       spent: spentByCategory(transactions, budget.category, month),
     })),
   );
-  const totalSpent = $derived(budgets.reduce((sum, { spent }) => sum + spent, 0));
 
   type OpenModal = { kind: 'add' } | { kind: 'edit' | 'delete'; budget: Budget };
   const modal = new ModalState<OpenModal>();
@@ -60,7 +59,7 @@
 {#if budgets.length > 0}
   <div class="grid gap-6 xl:grid-cols-[26.75rem_minmax(0,1fr)] xl:items-start">
     <Card class="grid items-center gap-8 md:grid-cols-2 xl:grid-cols-1">
-      <div class="py-5"><Donut {budgets} spent={totalSpent} /></div>
+      <div class="py-5"><Donut {budgets} spent={totalSpent(transactions, budgets, month)} /></div>
       <SpendingSummary {budgets} />
     </Card>
 
