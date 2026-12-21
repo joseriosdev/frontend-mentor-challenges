@@ -413,6 +413,7 @@ Entry to insert at the **start** of the `projects` array for level `<level>` in 
   "img": "<preview image URL from the starter README>",
   "name": "<Project Name>",
   "title": "<TECH - STACK>",
+  "tools": ["<npm, build tool, test tools, linter, libraries>"],
   "subtitle": ""
 }
 ```

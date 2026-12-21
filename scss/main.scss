@@ -718,6 +718,94 @@ $explain-border: #dcdcdc;
   }
 }
 
+// Bars behind "Show all": rows open in place, then their bars grow, one after another.
+// `visibility` keeps the closed rows out of the tab order and the accessibility tree.
+.explain-modal-body .report-bar-row.is-extra {
+  max-height: 0;
+  padding-block: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition: max-height .35s ease, padding .35s ease, opacity .2s ease, visibility .35s;
+
+  .report-bar {
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .2s ease;
+  }
+}
+
+.explain-modal-body .report-bars.is-expanded .report-bar-row.is-extra {
+  max-height: 3.6rem;
+  padding-block: .2rem;
+  overflow: visible; // the tooltip hangs outside its row
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s, 0s, calc(.12s + var(--order) * 20ms), 0s;
+
+  .report-bar {
+    transform: none;
+    transition: transform .5s cubic-bezier(.2, .8, .2, 1) calc(.15s + var(--order) * 20ms);
+  }
+}
+
+.explain-modal-body .report-bars.is-animating {
+  pointer-events: none;
+}
+
+// A quiet full-width control: small label and chevron between two hairlines.
+.report-toggle {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  width: 100%;
+  margin-top: .4rem;
+  padding: .4rem 0;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  font-size: .85rem;
+  color: #555;
+  background: none;
+  cursor: pointer;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background-color: $gray;
+    transition: background-color .2s ease;
+  }
+  .fa {
+    font-size: 1.1rem;
+    transition: transform .35s ease;
+  }
+  &[aria-expanded='true'] .fa {
+    transform: rotate(180deg);
+  }
+  &:hover {
+    color: $black;
+
+    &::before,
+    &::after {
+      background-color: $black;
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid $black;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explain-modal-body .report-bar-row.is-extra,
+  .explain-modal-body .report-bar-row.is-extra .report-bar,
+  .report-toggle .fa {
+    transition: none !important;
+  }
+}
+
 .report-caption {
   margin-top: .6rem;
   font-size: .8rem;

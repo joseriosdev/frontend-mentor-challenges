@@ -431,6 +431,13 @@ const TECH_NAMES = {
   TAILWIND: 'Tailwind',
 };
 
+// The base of every web project, so the report leaves them out.
+const BASE_TECHS = new Set(['HTML/CSS', 'JS']);
+const MAIN_TECHS_LIMIT = 10;
+
+// Most used first, then by name.
+const byUse = (a, b) => b.projects.length - a.projects.length || a.name.localeCompare(b.name);
+
 document.querySelector('.report-btn').addEventListener('click', () => {
   renderReport(projectsData);
   reportModal.showModal();
@@ -445,15 +452,21 @@ reportModal.addEventListener('click', (event) => {
 function buildReport(levels) {
   const projects = levels.flatMap(level => level.projects);
   const techs = new Map();
+  const tools = new Map();
+  const count = (map, key, name, proj) => {
+    if (!map.has(key)) map.set(key, { name, projects: [] });
+    map.get(key).projects.push(proj.name);
+  };
 
   projects.forEach(proj => {
     proj.title.split(' - ').forEach(tag => {
       const key = tag.trim().toUpperCase();
-      const name = TECH_NAMES[key] ?? tag.trim();
-      if (!techs.has(key)) techs.set(key, { name, projects: [] });
-      techs.get(key).projects.push(proj.name);
+      if (!BASE_TECHS.has(key)) count(techs, key, TECH_NAMES[key] ?? tag.trim(), proj);
     });
+    proj.tools?.forEach(tool => count(tools, tool, tool, proj));
   });
+
+  const sortedTechs = [...techs.values()].sort(byUse);
 
   return {
     total: projects.length,
@@ -461,7 +474,11 @@ function buildReport(levels) {
     collaborative: projects.filter(proj => /collaborative/i.test(proj.subtitle)).length,
     knowledgeSharing: projects.filter(proj => /knowledge sharing/i.test(proj.subtitle)).length,
     levels: levels.map(level => ({ level: level.level, count: level.projects.length })),
-    techs: [...techs.values()].sort((a, b) => b.projects.length - a.projects.length || a.name.localeCompare(b.name)),
+    // One sorted list; `extra` marks the bars behind "Show all": techs past the limit, tools and libraries.
+    techs: [
+      ...sortedTechs.map((tech, i) => ({ ...tech, extra: i >= MAIN_TECHS_LIMIT })),
+      ...[...tools.values()].map(tool => ({ ...tool, extra: true })),
+    ].sort(byUse),
   };
 }
 
@@ -500,17 +517,64 @@ function renderReport(levels) {
     tiles.append(tile);
   });
 
-  // Chart: projects by technology (horizontal bars, one series)
-  const max = Math.max(...report.techs.map(tech => tech.projects.length));
-  const chart = el('figure', 'report-chart');
-  const chartTitle = el('h3', 'report-heading', 'Projects by technology');
-  chartTitle.id = 'report-chart-title';
-  const bars = el('ul', 'report-bars');
-  bars.setAttribute('aria-labelledby', chartTitle.id);
+  const chart = buildTechChart(report.techs);
 
-  report.techs.forEach(tech => {
+  // Pie chart: projects per level, with a legend that doubles as the data table
+  const levelsTitle = el('h3', 'report-heading', 'Projects per level');
+  const levelsChart = el('div', 'report-pie');
+  levelsChart.append(buildPie(report.levels, report.total), buildPieLegend(report.levels, report.total));
+  linkPieHover(levelsChart);
+
+  reportBody.append(since, tiles, levelsTitle, levelsChart, chart);
+}
+
+// Projects by technology: the main techs, with the rest hidden until "Show all" is pressed.
+// The scale covers every bar, so the visible ones don't resize when the chart expands.
+function buildTechChart(techs) {
+  const chart = el('figure', 'report-chart');
+  const title = el('h3', 'report-heading', 'Projects by technology');
+  title.id = 'report-chart-title';
+  const bars = buildBars(techs, title.id);
+  chart.append(title, bars);
+
+  if (techs.some(tech => tech.extra)) {
+    const label = el('span', '', 'Show all');
+    const icon = el('i', 'fa fa-angle-down');
+    icon.setAttribute('aria-hidden', 'true');
+    const toggle = el('button', 'report-toggle');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-controls', bars.id);
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.append(label, icon);
+    toggle.addEventListener('click', async () => {
+      const expanded = bars.classList.toggle('is-expanded');
+      toggle.setAttribute('aria-expanded', String(expanded));
+      label.textContent = expanded ? 'Show less' : 'Show all';
+      // No tooltips while the rows slide under the pointer.
+      bars.classList.add('is-animating');
+      await Promise.allSettled(bars.getAnimations({ subtree: true }).map(animation => animation.finished));
+      bars.classList.remove('is-animating');
+      // Collapsing removes a lot of height above the button: keep it in view.
+      if (!expanded) toggle.scrollIntoView({ block: 'nearest' });
+    });
+    chart.append(toggle);
+  }
+
+  chart.append(el('figcaption', 'report-caption', 'HTML/CSS and JavaScript are left out: they are the base of every project. A project counts once for each technology it uses, so the bars add up to more than the total. Hover or focus a bar to see its projects.'));
+  return chart;
+}
+
+function buildBars(techs, labelId) {
+  const max = Math.max(...techs.map(tech => tech.projects.length));
+  const bars = el('ul', 'report-bars');
+  bars.id = 'report-bars';
+  let extras = 0;
+  bars.setAttribute('aria-labelledby', labelId);
+
+  techs.forEach(tech => {
     const count = tech.projects.length;
-    const row = el('li', 'report-bar-row');
+    const row = el('li', tech.extra ? 'report-bar-row is-extra' : 'report-bar-row');
+    if (tech.extra) row.style.setProperty('--order', extras++); // staggers the animation
     row.tabIndex = 0;
     row.setAttribute('aria-label', `${tech.name}: ${count} project${count === 1 ? '' : 's'} (${tech.projects.join(', ')})`);
 
@@ -529,20 +593,7 @@ function renderReport(levels) {
     row.append(el('span', 'report-bar-label', tech.name), track, el('span', 'report-bar-value', count), tip);
     bars.append(row);
   });
-
-  chart.append(
-    chartTitle,
-    bars,
-    el('figcaption', 'report-caption', 'A project counts once for each technology in its stack, so the bars add up to more than the total. Hover or focus a bar to see its projects.'),
-  );
-
-  // Pie chart: projects per level, with a legend that doubles as the data table
-  const levelsTitle = el('h3', 'report-heading', 'Projects per level');
-  const levelsChart = el('div', 'report-pie');
-  levelsChart.append(buildPie(report.levels, report.total), buildPieLegend(report.levels, report.total));
-  linkPieHover(levelsChart);
-
-  reportBody.append(since, tiles, levelsTitle, levelsChart, chart);
+  return bars;
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
