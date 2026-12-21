@@ -1,5 +1,5 @@
 import type { GroupSummary } from '../domain/summary';
-import type { Group, Ledger, Result, Settlement } from '../domain/types';
+import type { Expense, Group, Ledger, Result, Settlement } from '../domain/types';
 
 /**
  * `unavailable`: the data could not be loaded or saved, and trying again may work.
@@ -18,6 +18,8 @@ export interface Repo {
   getGroup(groupId: string): Promise<Result<Group, RepoError>>;
   /** Every expense and payment of a group: what balances, debts and filters are derived from */
   getLedger(groupId: string): Promise<Result<Ledger, RepoError>>;
+  /** Adds the expense, or replaces the one with its id. The id is made by the caller. */
+  saveExpense(groupId: string, expense: Expense): Promise<Result<Expense, RepoError>>;
   /** The id is made by the caller, so sending the same payment twice can't save it twice */
   addSettlement(groupId: string, settlement: Settlement): Promise<Result<Settlement, RepoError>>;
   deleteSettlement(groupId: string, settlementId: string): Promise<Result<void, RepoError>>;

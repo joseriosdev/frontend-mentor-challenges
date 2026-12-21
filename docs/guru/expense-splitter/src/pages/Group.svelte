@@ -1,10 +1,12 @@
 <script lang="ts">
   import Handshake from '@lucide/svelte/icons/handshake';
+  import Plus from '@lucide/svelte/icons/plus';
   import { onMount, tick, untrack } from 'svelte';
   import BalanceCard from '../components/balances/BalanceCard.svelte';
   import MemberBalances from '../components/balances/MemberBalances.svelte';
   import PaymentForm from '../components/balances/PaymentForm.svelte';
   import Suggestions from '../components/balances/Suggestions.svelte';
+  import ExpenseForm from '../components/expenses/ExpenseForm.svelte';
   import Filters from '../components/expenses/Filters.svelte';
   import Timeline from '../components/expenses/Timeline.svelte';
   import GroupStats from '../components/groups/GroupStats.svelte';
@@ -19,8 +21,8 @@
   import { formatMoney, spokenBalance } from '../lib/domain/money';
   import { toTimeline } from '../lib/domain/timeline';
   import { router } from '../lib/router.svelte';
-  import { toHash, type GroupTab } from '../lib/routes';
-  import type { Minor, Settlement } from '../lib/domain/types';
+  import { toHash, type ExpenseFormRoute, type GroupTab } from '../lib/routes';
+  import type { Expense, Minor, Settlement } from '../lib/domain/types';
   import { memberOf, paidSentence } from '../lib/members';
   import { GroupStore, type PaymentInput } from '../lib/stores/group.svelte';
   import { prefs } from '../lib/stores/prefs.svelte';
@@ -31,8 +33,10 @@
     groupId: string;
     tab: GroupTab;
     filters: TimelineFilters;
+    /** The expense form, open over the Expenses tab: it has its own address */
+    form?: ExpenseFormRoute;
   }
-  let { repo, groupId, tab, filters }: Props = $props();
+  let { repo, groupId, tab, filters, form }: Props = $props();
 
   /*
     App.svelte remounts this page for each group, so repo and groupId never change while it
@@ -66,6 +70,24 @@
     payments: filtered?.settlements.length ?? 0,
     total: filtered?.expenses.reduce((sum, { baseAmount }) => sum + baseAmount, 0) ?? 0,
   });
+
+  // ---- Expense form: opened and closed through the address ------------------------------
+
+  /** Pushed, so Back closes it; the filters stay, so closing shows the same list */
+  const openAdd = () => router.push({ page: 'group', groupId, tab: 'expenses', filters, form: { mode: 'add' } });
+  const closeForm = () => router.back({ page: 'group', groupId, tab: 'expenses', filters });
+
+  const money = (amount: Minor, currency = view.status === 'ready' ? view.group.currency : 'USD') =>
+    formatMoney(amount, currency, prefs.numberFormat);
+
+  async function saveExpense(expense: Expense) {
+    const result = await store.saveExpense(expense);
+    if (result.ok) {
+      closeForm();
+      toasts.show({ message: `Saved: ${expense.description}, ${money(expense.amount, expense.currency)}`, detail: balanceNow() });
+    }
+    return result;
+  }
 
   // ---- Payments -------------------------------------------------------------------------
 
@@ -193,14 +215,19 @@
     </h1>
     {#if view.status === 'ready'}
       <GroupStats group={view.group} ledger={view.ledger} />
-      <Button
-        onclick={settleUp}
-        aria-haspopup="dialog"
-        class="mt-4 justify-self-start md:col-start-2 md:row-start-1 md:mt-0"
-      >
-        <Handshake size={18} strokeWidth={1.75} aria-hidden="true" />
-        Settle up
-      </Button>
+      <div class="mt-4 flex flex-wrap gap-2 justify-self-start md:col-start-2 md:row-start-1 md:mt-0">
+        <!-- From lg the actions sit in the header; below it, Add expense sticks to the bottom -->
+        <span class="hidden lg:contents">
+          <Button variant="primary" onclick={openAdd} aria-haspopup="dialog">
+            <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
+            Add expense
+          </Button>
+        </span>
+        <Button onclick={settleUp} aria-haspopup="dialog">
+          <Handshake size={18} strokeWidth={1.75} aria-hidden="true" />
+          Settle up
+        </Button>
+      </div>
     {/if}
   </div>
 
@@ -275,6 +302,21 @@
         {tab === 'insights' ? 'Charts and reports' : 'The activity log'} for this group will appear here.
       </p>
     {/if}
+
+    <Dialog open={form !== undefined} title="Add an expense" size="large" flush onrequestclose={closeForm}>
+      <ExpenseForm group={view.group} {today} onsave={saveExpense} oncancel={closeForm} />
+    </Dialog>
+
+    <!-- Phones and tablets: always in reach of the thumb. The footer and toasts make room for it. -->
+    <div
+      data-sticky-bar
+      class="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg-secondary px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
+    >
+      <Button variant="primary" class="w-full" onclick={openAdd} aria-haspopup="dialog">
+        <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
+        Add expense
+      </Button>
+    </div>
 
     <Dialog bind:open={paymentOpen} title="Record a payment">
       <PaymentForm

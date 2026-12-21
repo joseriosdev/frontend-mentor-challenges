@@ -1,8 +1,9 @@
 import type { Repo, RepoError } from '../data/repo';
 import { directDebts, isSettled, memberBalances, type MemberBalance } from '../domain/balances';
+import { putExpense } from '../domain/expenses';
 import { checkPayment, type PaymentError } from '../domain/payments';
 import { simplifyDebts } from '../domain/simplify';
-import { err, ok, type Day, type Group, type Ledger, type Minor, type Result, type Settlement } from '../domain/types';
+import { err, ok, type Day, type Expense, type Group, type Ledger, type Minor, type Result, type Settlement } from '../domain/types';
 import { groups } from './groups.svelte';
 
 export interface PaymentInput {
@@ -89,6 +90,26 @@ export class GroupStore {
     }
     void groups.load(this.#repo); // the sidebar's balances
     return ok(settlement);
+  }
+
+  /**
+   * Optimistic, like payments: balances move before the repo answers. A failure puts back
+   * only this expense as it was (or removes it, if it was new); other changes stay.
+   */
+  async saveExpense(expense: Expense): Promise<Result<Expense, SaveError>> {
+    if (this.#state.status !== 'ready') return err({ kind: 'repo', error: 'unavailable' });
+    const previous = this.#state.ledger.expenses.find(({ id }) => id === expense.id);
+
+    this.#updateLedger((ledger) => putExpense(ledger, expense));
+    const saved = await this.#repo.saveExpense(this.#groupId, expense).catch(() => err('unavailable' as const));
+    if (!saved.ok) {
+      this.#updateLedger((ledger) =>
+        previous ? putExpense(ledger, previous) : { ...ledger, expenses: ledger.expenses.filter(({ id }) => id !== expense.id) },
+      );
+      return err({ kind: 'repo', error: saved.error });
+    }
+    void groups.load(this.#repo);
+    return ok(expense);
   }
 
   /** Undo and delete. The payment comes back if the repo can't remove it. */

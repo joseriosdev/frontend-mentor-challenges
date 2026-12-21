@@ -55,7 +55,7 @@
     {#if route.page === 'group'}
       <!-- A new page for each group, so nothing of the previous one is left on screen -->
       {#key route.groupId}
-        <Group {repo} groupId={route.groupId} tab={route.tab} filters={route.filters} />
+        <Group {repo} groupId={route.groupId} tab={route.tab} filters={route.filters} form={route.form} />
       {/key}
     {:else}
       <Groups {repo} />

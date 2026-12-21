@@ -32,7 +32,7 @@
   The live region is always on the page, so screen readers already watch it when a message
   arrives. Polite: it waits until the reader finishes what it is saying.
 -->
-<div role="status" class="pointer-events-none fixed inset-x-4 bottom-4 z-40 flex justify-center md:inset-x-auto md:right-6 md:bottom-6">
+<div role="status" class="pointer-events-none fixed inset-x-4 bottom-4 z-40 max-lg:[body:has([data-sticky-bar])_&]:bottom-24 flex justify-center md:inset-x-auto md:right-6 md:bottom-6">
   {#if toasts.current}
     {const toast = $derived(toasts.current)}
     {#key toast.id}

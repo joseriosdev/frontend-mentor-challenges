@@ -1,7 +1,8 @@
 import { directDebts, memberBalances } from '../domain/balances';
+import { isValidExpense, putExpense } from '../domain/expenses';
 import { checkPayment } from '../domain/payments';
 import { summarize, type GroupSummary } from '../domain/summary';
-import { err, ok, type Group, type GroupData, type Ledger, type Result, type Settlement } from '../domain/types';
+import { err, ok, type Expense, type Group, type GroupData, type Ledger, type Result, type Settlement } from '../domain/types';
 import type { Repo, RepoError } from './repo';
 
 /** The version changes when the stored shape does, so old copies are ignored */
@@ -51,6 +52,16 @@ export class GuestRepo implements Repo {
   async getLedger(groupId: string): Promise<Result<Ledger, RepoError>> {
     const found = await this.#find(groupId);
     return found.ok ? ok(structuredClone(found.value.ledger)) : found;
+  }
+
+  async saveExpense(groupId: string, expense: Expense): Promise<Result<Expense, RepoError>> {
+    const found = await this.#find(groupId);
+    if (!found.ok) return found;
+    if (!isValidExpense(expense, found.value.group)) return err('rejected');
+
+    found.value.ledger = putExpense(found.value.ledger, structuredClone(expense));
+    this.#save();
+    return ok(expense);
   }
 
   /** Enforces the same rules as the database will: members of the group, and never more than is owed */
