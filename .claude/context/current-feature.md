@@ -1,4 +1,4 @@
-# Current Feature
+# Current Feature: Personal Finance App · T1 App shell and Transactions
 
 ## Status
 
@@ -6,28 +6,76 @@ Not Started
 
 ## Project
 
-<!-- Spec: .claude/specs/<level>_<project_name>.md -->
-<!-- Ticket: T<n> of <total> · Branch: feature/<project-name>[-t<n>-<slug>] -->
-<!-- Source folder: docs/<level>/<project-name>/ (or "main app" for the showcase page) -->
-<!-- Deploy folder: same as source for static projects, docs/<level>/<project-name>/dist/ for build-step projects -->
-<!-- Starter: absolute path to the Frontend Mentor starter folder (local only, never commit it) -->
-<!-- Tech: <tech> · Category: Static | Static + SASS | Build step -->
+- **Spec:** `.claude/specs/guru_personal_finance_app.md`
+- **Ticket:** T1 of 5 · **Branch:** `feature/personal-finance-app-t1-transactions`
+- **Source folder:** `docs/guru/personal-finance-app/`
+- **Deploy folder:** `docs/guru/personal-finance-app/dist/` (committed)
+- **Starter (local only, never commit):** `C:\Users\Jose.Rios\Documents\OWN\mentor_io_challenges\GU_personal-finance-app\personal-finance-app` (assets and `data.json` in `starter-code/`, designs in `Designs.pdf`)
+- **Tech:** Svelte 5 · TypeScript · Tailwind CSS v4 · Vite · **Category:** Build step
 
 ## Goals
 
-<!-- Bullet points of what success looks like for the current ticket -->
+- The project is scaffolded in the source folder, with the config, scripts and root `.gitignore` rules from section 4 of the spec
+- Transactions shows the 49 transactions ten per page: 5 pages, 9 rows on the last
+- Search by name, six sort orders and the category filter work together, and changing any of them returns to page 1
+- "Latest" starts with Emma Richardson, then Savory Bites Bistro (sorted by day, data order within a day)
+- Search, sort, category and page live in the URL: a reload keeps them, Back/Forward moves between pages, and a bad hash is corrected
+- The `Select` works with the keyboard only (arrows, Home, End, typing, Enter, Escape, Tab)
+- A search with no matches shows the empty state with a "Clear filters" link
+- The shell matches the design: sidebar from 1024px (its minimized state survives a reload), bottom nav below, no horizontal scroll from 320 to 1440px
+- The nav lists only finished pages (Transactions for now, which is also the home route)
+- The footer shows Romans 8:1 with a working tooltip on hover and keyboard focus
+- Unit tests 1, 2 and 3 pass (`parseAmount`; `queryTransactions` + `paginate`; `parseRoute` / `toHash`)
+- Browser test 1 passes (page, filter by keyboard, search, reload)
+- The production build works from `/guru/personal-finance-app/dist/` with `npx serve docs`
 
 ## Steps
 
-<!-- The current ticket's steps from the spec's Implementation plan, one commit each: - [ ] T1.1 <commit message> -->
+- [ ] T1.1 `personal finance (T1): scaffold svelte ts with tailwind, test tools, assets and gitignore` · check: `npm run build`, `lint` and `check` are clean; the three `git check-ignore` results match section 4
+- [ ] T1.2 `personal finance (T1): money, dates, seed and transaction queries with unit tests` · check: `npm run test:run` passes unit tests 1 and 2
+- [ ] T1.3 `personal finance (T1): hash router with query parameters` · check: unit test 3 passes; a bad hash is corrected in the address bar
+- [ ] T1.4 `personal finance (T1): theme tokens, sidebar, bottom nav and footer` · check: the nav changes at 1024px; the minimized sidebar survives a reload; the verse tooltip shows on hover and focus
+- [ ] T1.5 `personal finance (T1): transactions table with pagination` · check: 5 pages, 9 rows on the last; matches the design at 375, 768 and 1440px
+- [ ] T1.6 `personal finance (T1): accessible select, search, sort and category filter` · check: every key in section 8 works; the URL follows each change; the empty state appears
+- [ ] T1.7 `personal finance (T1): transactions browser test and first build` · check: `npm run test:e2e` passes; the page loads from `/guru/personal-finance-app/dist/` with `npx serve docs`
 
 ## Commands
 
-<!-- From the spec's Commands section: command, folder to run it from, what it does -->
+Node.js 24 LTS or newer assumed. In the order they are run:
+
+| # | Command | Run from | What it does |
+| --- | --- | --- | --- |
+| 1 | `npm create vite@latest personal-finance-app -- --template svelte-ts --no-interactive --no-immediate` | `docs/guru/` (create the folder if missing) | Scaffolds the project. `--` passes the flags to the scaffolder, which then asks no questions and doesn't start a server. Do the clean-up from section 4 next. |
+| 2 | `npm install` | `docs/guru/personal-finance-app/` | Installs the template's dependencies into `node_modules/` (git-ignored). Run it again after a clone. |
+| 3 | `npm install -D tailwindcss @tailwindcss/vite` | `docs/guru/personal-finance-app/` | Installs Tailwind v4 and its Vite plugin, which generates only the classes the markup uses. |
+| 4 | `npm install -D vitest @playwright/test oxlint @types/node` | `docs/guru/personal-finance-app/` | Installs the unit test runner, the browser test runner, the linter and Node's types for the config files. |
+| 5 | `npx oxlint --init` | `docs/guru/personal-finance-app/` | Creates `.oxlintrc.json`. Then apply the settings from section 4. |
+| 6 | `npx playwright install chromium` | `docs/guru/personal-finance-app/` | Downloads the browser Playwright drives. Once per machine, stored outside the repo. |
+| 7 | Edit the config files | `docs/guru/personal-finance-app/` | Not a command: applies the config, scripts and `index.html` changes from section 4, which the first build needs. |
+| 8 | Copy the starter assets and `data.json` | `docs/guru/personal-finance-app/` | Not a command: copies the files in section 10. `/feature load` asks for the starter path. |
+| 9 | Add the root `.gitignore` rules | repo root | Not a command: without them Git silently skips every JSON file. |
+| 10 | `npm run dev` | `docs/guru/personal-finance-app/` | Starts the dev server with hot reload at `http://localhost:5173`. |
+| 11 | `npm run lint` / `npm run check` | `docs/guru/personal-finance-app/` | Oxlint reports likely bugs. `svelte-check` checks types and accessibility warnings in the markup, and `tsc` checks the config and test files. |
+| 12 | `npm test` / `npm run test:run` | `docs/guru/personal-finance-app/` | Runs the unit tests, in watch mode while coding or once. |
+| 13 | `npm run test:e2e` | `docs/guru/personal-finance-app/` | Builds, serves the build on port 4285 and runs the browser tests in Chromium. |
+| 14 | `npm run build` | `docs/guru/personal-finance-app/` | Type-checks, then writes the minified production build to `dist/`. This is what gets committed and deployed. |
+| 15 | `npm run preview` | `docs/guru/personal-finance-app/` | Serves `dist/` at `http://localhost:4285` to check it before committing. |
+| 16 | `npx serve docs` | repo root | Serves the whole showcase. Open `/guru/personal-finance-app/dist/` and a deep link such as `…/dist/#/transactions?category=bills`, as on Netlify. |
+| 17 | `git check-ignore -v --no-index <path>` | repo root | Shows which ignore rule decides a path. Run it for the three paths in section 4. |
 
 ## Notes
 
-<!-- Additional context, constraints, or details from the spec -->
+- **Pages in this ticket:** Transactions only. Recurring Bills is T2, Budgets T3, Pots T4, Overview T5.
+- **Styling:** Tailwind utilities only, no Svelte `<style>` blocks. Tokens, text presets, base layer and verse tooltip go in `src/app.css`. Add `@source not "../dist";` so the committed build isn't rescanned.
+- **Breakpoints:** mobile first, `md` 48rem (labels in the bottom nav, full table), `lg` 64rem (sidebar), `xl` 80rem (two-column pages, from T2). Design canvases: 375, 768 and 1440px.
+- **Money** is integer cents everywhere. Only `seed.ts` converts from dollars.
+- **Dates** use the UTC day. "Today" is 2024-08-19, taken from the data and not from the clock.
+- **Router:** page links and pagination push history; search, sort and category replace it.
+- **Preview and Playwright port:** 4285.
+- **Showcase card and README row** wait for T5. T1 only commits a first `dist/`.
+- **Premium challenge:** never commit `Designs.pdf` or other design files. The `.gitignore` rules don't cover PDFs.
+- **Reuse ideas, not code:** `space-tourism` has the same stack and a simpler hash router, but projects share no code.
+- **Open questions:** none that block the setup. Assumptions are in section 15 of the spec; the Gift pot ($920 or $850 total saved) matters from T4.
 
 ## History
 
