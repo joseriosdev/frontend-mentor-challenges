@@ -99,3 +99,8 @@ export interface Ledger {
   expenses: Expense[];
   settlements: Settlement[];
 }
+
+export interface GroupData {
+  group: Group;
+  ledger: Ledger;
+}
