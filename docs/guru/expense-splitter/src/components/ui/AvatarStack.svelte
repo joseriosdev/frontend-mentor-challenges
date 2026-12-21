@@ -8,7 +8,7 @@
   const hidden = $derived(members.length - shown.length);
 </script>
 
-<span class="inline-flex items-center -space-x-1.5">
+<span class="inline-flex items-center -space-x-1">
   {#each shown as member (member.id)}
     <Avatar {member} class="ring-2 ring-surface" />
   {/each}
