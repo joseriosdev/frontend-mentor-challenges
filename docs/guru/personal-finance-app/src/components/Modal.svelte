@@ -61,7 +61,7 @@
   class="fixed inset-0 size-full max-h-none max-w-none overflow-y-auto bg-transparent text-grey-900 backdrop:bg-[hsl(0_0%_0%/0.5)]"
 >
   <div role="presentation" {onmousedown} {onmouseup} class="flex min-h-full items-center justify-center p-5">
-    <div class="flex w-full max-w-140 flex-col gap-5 rounded-xl bg-white p-5 md:p-8">
+    <div class="flex w-full max-w-140 flex-col gap-5 rounded-xl bg-white p-5 md:p-8 forced-colors:border">
       <div class="flex items-center justify-between gap-4">
         <h2 id={`${id}-title`} class="type-2 min-w-0 wrap-anywhere md:type-1">{title}</h2>
         <button

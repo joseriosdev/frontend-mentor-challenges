@@ -17,6 +17,8 @@ test('create a budget, keep it after a reload, see its transactions, edit and de
 
   // Used categories can't be chosen, so the first free one is already selected
   await expect(dialog.getByRole('combobox', { name: 'Budget Category' })).toHaveText('Groceries');
+  await maximum.fill('1,000,000,000');
+  await expect(maximum).toHaveAccessibleDescription('Enter an amount of $999,999,999.99 or less.');
   await maximum.fill('200');
   await maximum.press('Enter');
   await expect(dialog).toHaveCount(0);

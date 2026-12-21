@@ -17,8 +17,9 @@ export function parseAmount(text: string): Cents | null {
   if (!match) return null;
 
   const [, whole, decimals = ''] = match;
+  // Not limited here: how much is too much depends on the field, see validate.ts
   const cents = Number(whole.replaceAll(',', '') + decimals.padEnd(2, '0'));
-  return cents > 0 && Number.isSafeInteger(cents) ? cents : null;
+  return cents > 0 ? cents : null;
 }
 
 const full = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });

@@ -2,8 +2,14 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
 
-  type Props = { name: string; description: string; onconfirm: () => void; onclose: () => void };
-  let { name, description, onconfirm, onclose }: Props = $props();
+  type Props = {
+    title: string;
+    description: string;
+    confirmLabel: string;
+    onconfirm: () => void;
+    onclose: () => void;
+  };
+  let { title, description, confirmLabel, onconfirm, onclose }: Props = $props();
 
   let modal: Modal;
 
@@ -13,9 +19,9 @@
   }
 </script>
 
-<Modal bind:this={modal} title={`Delete ‘${name}’?`} {description} {onclose}>
+<Modal bind:this={modal} {title} {description} {onclose}>
   <div class="flex flex-col gap-5">
-    <Button variant="destructive" onclick={confirm}>Yes, Confirm Deletion</Button>
+    <Button variant="destructive" onclick={confirm}>{confirmLabel}</Button>
     <button
       type="button"
       onclick={() => modal.close()}

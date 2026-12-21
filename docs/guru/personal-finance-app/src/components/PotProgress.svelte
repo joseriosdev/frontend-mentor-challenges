@@ -36,7 +36,7 @@
     aria-valuemax="100"
     aria-valuenow={Math.round(percent)}
     aria-valuetext={`${formatMoney(total)} of ${formatMoney(target)}`}
-    class="mb-3.25 flex h-2 gap-0.5 overflow-hidden rounded-sm bg-beige-100"
+    class="mb-3.25 flex h-2 gap-0.5 overflow-hidden rounded-sm bg-beige-100 forced-color-adjust-none"
   >
     {#each bars as { percent: width, color }, index (index)}
       {#if width > 0}

@@ -83,7 +83,7 @@
             class={[
               box,
               'w-9 min-[23.4375rem]:w-10',
-              item === page ? 'border-grey-900 bg-grey-900 text-white' : [idle, hover],
+              item === page ? 'border-grey-900 bg-grey-900 text-white forced-color-adjust-none forced-colors:border-[Highlight] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]' : [idle, hover],
             ]}
           >
             {item}

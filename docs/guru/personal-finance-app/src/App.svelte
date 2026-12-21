@@ -5,6 +5,7 @@
   import { router } from './lib/router.svelte';
   import { routeTitle } from './lib/routes';
   import Budgets from './pages/Budgets.svelte';
+  import Overview from './pages/Overview.svelte';
   import Pots from './pages/Pots.svelte';
   import RecurringBills from './pages/RecurringBills.svelte';
   import Transactions from './pages/Transactions.svelte';
@@ -48,9 +49,9 @@
     <BottomNav current={route.page} />
   </header>
 
-  <!-- Bottom padding = height of the fixed bottom nav, so it never covers the footer -->
+  <!-- The padding keeps the fixed bottom nav from covering the footer -->
   <div
-    class="flex min-h-dvh min-w-0 flex-1 flex-col pb-[calc(3.25rem+env(safe-area-inset-bottom))] md:pb-[calc(4.625rem+env(safe-area-inset-bottom))] lg:pb-0"
+    class="flex min-h-dvh min-w-0 flex-1 flex-col pb-(--bottom-nav)"
   >
     <main
       bind:this={main}
@@ -58,7 +59,9 @@
       tabindex="-1"
       class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 outline-none md:px-10 md:py-8"
     >
-      {#if route.page === 'transactions'}
+      {#if route.page === 'overview'}
+        <Overview />
+      {:else if route.page === 'transactions'}
         <Transactions query={route.query} />
       {:else if route.page === 'budgets'}
         <Budgets />

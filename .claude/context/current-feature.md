@@ -2,7 +2,7 @@
 
 ## Status
 
-Not Started
+In Progress
 
 ## Project
 
@@ -27,11 +27,12 @@ Not Started
 
 ## Steps
 
-- [ ] T5.1 `personal finance (T5): overview page as the home route` · check: matches the design at all three widths (with Total Saved $920); every link opens its page
-- [ ] T5.2 `personal finance (T5): reset demo data` · check: after a confirmation, budgets, pots and balance return to the seed
-- [ ] T5.3 `personal finance (T5): responsive and accessibility polish` · check: no horizontal scroll at 320, 375, 768, 1024, 1280 and 1440px, sidebar open and minimized; a full keyboard-only run works
-- [ ] T5.4 `personal finance (T5): check the balance in the pots browser test` · check: all 7 unit tests and 3 browser tests pass
-- [ ] T5.5 `personal finance (T5): build, showcase card and readme row` · check: with `npx serve docs`, the Guru tab shows the card, and it opens the app with working deep links
+- [x] T5.1 `personal finance (T5): overview page as the home route` · check: matches the design at all three widths (with Total Saved $920); every link opens its page
+- [x] T5.2 `personal finance (T5): reset demo data` · check: after a confirmation, budgets, pots and balance return to the seed
+- [x] T5.3 `personal finance (T5): upper limit for budgets and pot targets` · check: an amount above $999,999,999.99 shows its own message; stored data above it is refused
+- [x] T5.4 `personal finance (T5): responsive and accessibility polish` · check: no horizontal scroll at 320, 375, 768, 1024, 1280 and 1440px, sidebar open and minimized; a full keyboard-only run works
+- [x] T5.5 `personal finance (T5): check the balance in the pots browser test` · check: all 7 unit tests and 3 browser tests pass
+- [x] T5.6 `personal finance (T5): build, showcase card and readme row` · check: with `npx serve docs`, the Guru tab shows the card, and it opens the app with working deep links
 
 ## Commands
 
@@ -75,7 +76,8 @@ Node.js 24 LTS or newer assumed. In the order they are run:
 - **Preview and Playwright port:** 4285.
 - **Showcase:** the card exists since T1; T5 checks it, adds the README row (replacing "Coming soon" under Guru) and updates `.claude/CLAUDE.md`, because Guru now has a project.
 - **Premium challenge:** never commit design files. The `.gitignore` rules don't cover PDFs.
-- **Open questions:** whether amounts need an upper limit (from the T3 review: around $90 trillion the text spills over the donut and cents lose precision). It is not in the spec; it was left for T5.
+- **Amount limit (decided 2026-12-21):** budget maximums and pot targets go up to $999,999,999.99, with their own message. Added to the spec as step T5.3.
+- **Work mode:** Claude implements and explains.
 
 ## History
 

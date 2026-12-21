@@ -20,4 +20,5 @@ test('parseRoute accepts any hash and toHash writes it back in its canonical for
 
   // An unknown page goes home
   expect(parseRoute('#/nope').page).toBe(PAGES[0].id);
+  expect(toHash(parseRoute('#/nope'))).toBe('#/');
 });

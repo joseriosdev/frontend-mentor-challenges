@@ -124,7 +124,7 @@
 </script>
 
 {#snippet dot(color: string, faded = false)}
-  <span class={['size-4 shrink-0 rounded-full', faded && 'opacity-25']} style:background-color={color}></span>
+  <span class={['size-4 shrink-0 rounded-full forced-color-adjust-none', faded && 'opacity-25']} style:background-color={color}></span>
 {/snippet}
 
 <div class={['relative flex', icon ? 'items-center gap-2' : 'flex-col gap-1']}>
@@ -179,7 +179,7 @@
       role="presentation"
       onmousedown={(event) => event.preventDefault()}
       class={[
-        'absolute top-full z-20 mt-4 max-h-75 overflow-y-auto rounded-lg bg-white shadow-dropdown',
+        'absolute top-full z-20 mt-4 max-h-75 overflow-y-auto rounded-lg bg-white shadow-dropdown forced-colors:border',
         icon ? 'right-3 min-w-28 md:right-0' : 'inset-x-0',
       ]}
     >

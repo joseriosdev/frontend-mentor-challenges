@@ -2,10 +2,11 @@ import { CATEGORIES, SORTS } from './constants';
 import type { Category, ListPageId, ListQuery, PageId, Route } from './types';
 
 /**
- * Finished pages, in menu order. Each ticket adds its own.
+ * The pages, in menu order.
  * The first one is the home page: an empty or unknown hash goes there.
  */
 export const PAGES: readonly { id: PageId; label: string }[] = [
+  { id: 'overview', label: 'Overview' },
   { id: 'transactions', label: 'Transactions' },
   { id: 'budgets', label: 'Budgets' },
   { id: 'pots', label: 'Pots' },

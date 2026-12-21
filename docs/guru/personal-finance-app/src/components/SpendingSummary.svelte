@@ -12,7 +12,7 @@
     {#each budgets as { category, theme, maximum, spent } (category)}
       <!-- The color bar is a pseudo-element: a div in a dl may only hold dt and dd -->
       <div
-        class="flex items-center gap-4 border-grey-100 py-4 not-last:border-b before:h-5.5 before:w-1 before:shrink-0 before:rounded-sm before:bg-(--bar) last:pb-0"
+        class="flex items-center gap-4 border-grey-100 py-4 not-last:border-b before:h-5.5 before:w-1 before:shrink-0 before:rounded-sm before:bg-(--bar) before:forced-color-adjust-none last:pb-0"
         style:--bar={themeColor(theme)}
       >
         <dt class="text-grey-500">{category}</dt>

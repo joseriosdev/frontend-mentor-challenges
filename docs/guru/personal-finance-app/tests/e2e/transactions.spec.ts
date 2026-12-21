@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('page through, filter with the keyboard and search transactions, then reload', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./#/transactions');
 
   const table = page.getByRole('table', { name: 'Transactions' });
   const rows = table.getByRole('row').filter({ has: page.getByRole('cell') });

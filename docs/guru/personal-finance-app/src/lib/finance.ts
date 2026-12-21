@@ -1,5 +1,6 @@
-import { CATEGORIES, THEMES } from './constants';
+import { CATEGORIES, MAX_AMOUNT, THEMES } from './constants';
 import { sameName } from './pots';
+import { initialState } from './seed';
 import type { Action, Budget, FinanceState, Pot } from './types';
 
 /** A category and a theme can each be used by one budget only. */
@@ -21,7 +22,7 @@ function replacePot(pots: readonly Pot[], changed: Pot): Pot[] {
  * An impossible action returns the same state object. The forms validate first,
  * so that only guards against bugs.
  *
- * Money only moves: no action changes the balance plus the total of all pots.
+ * Money only moves: apart from reset, no action changes the balance plus the total of all pots.
  */
 export function financeReducer(state: FinanceState, action: Action): FinanceState {
   const { balance, budgets, pots } = state;
@@ -93,6 +94,9 @@ export function financeReducer(state: FinanceState, action: Action): FinanceStat
         pots: replacePot(pots, { ...pot, total: pot.total - amount }),
       };
     }
+
+    case 'reset':
+      return initialState;
   }
 }
 
@@ -106,6 +110,11 @@ function isCents(value: unknown, minimum: number): value is number {
   return Number.isSafeInteger(value) && (value as number) >= minimum;
 }
 
+/** A budget's maximum or a pot's target: the same limits as in the forms. */
+function isLimit(value: unknown): value is number {
+  return isCents(value, 1) && value <= MAX_AMOUNT;
+}
+
 function hasTheme({ theme }: Json): boolean {
   return THEMES.some(({ id }) => id === theme);
 }
@@ -114,7 +123,7 @@ function isBudget(value: unknown): value is Budget {
   return (
     isObject(value) &&
     CATEGORIES.some((name) => name === value.category) &&
-    isCents(value.maximum, 1) &&
+    isLimit(value.maximum) &&
     hasTheme(value)
   );
 }
@@ -124,7 +133,7 @@ function isPot(value: unknown): value is Pot {
     isObject(value) &&
     typeof value.id === 'string' &&
     typeof value.name === 'string' &&
-    isCents(value.target, 1) &&
+    isLimit(value.target) &&
     isCents(value.total, 0) &&
     value.total <= value.target &&
     hasTheme(value)
