@@ -657,19 +657,31 @@ $explain-border: #dcdcdc;
   padding: .2rem .3rem;
   border-radius: 4px;
   font-size: .9rem;
-  cursor: default;
 
   &:hover,
-  &:focus-visible {
-    outline: none;
+  &:has(:focus-visible) {
     background-color: #e4e4e4;
 
     .report-tip {
       display: block;
     }
   }
-  &:focus-visible {
+  &:has(:focus-visible) {
     box-shadow: inset 0 0 0 2px $black;
+  }
+}
+
+// Covers the whole row, so the row is the click target.
+.report-bar-btn {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none; // the row draws the focus ring
   }
 }
 
@@ -715,6 +727,62 @@ $explain-border: #dcdcdc;
   }
   .explain-modal-body & li {
     margin: 0;
+  }
+}
+
+.tech-modal {
+  width: min(520px, 92vw);
+  max-height: 80vh;
+}
+
+.tech-body {
+  .tech-about {
+    margin: .4rem 0 0;
+  }
+  .tech-heading {
+    font-size: 1rem;
+  }
+  .tech-projects {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      margin: 0;
+      border-top: 1px solid $explain-border;
+    }
+  }
+  .tech-project {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .6rem .4rem;
+    font-size: .95rem;
+    text-decoration: none;
+    color: $black;
+
+    &:hover {
+      background-color: #e4e4e4;
+    }
+    &:focus-visible {
+      outline: 2px solid $black;
+      outline-offset: -2px;
+    }
+    .report-swatch {
+      flex: none;
+      margin: 0;
+    }
+    .fa {
+      font-size: .85rem;
+      color: #555;
+    }
+  }
+  .tech-project-name {
+    flex: 1;
+  }
+  .tech-project-level {
+    font-size: .8rem;
+    color: #555;
   }
 }
 

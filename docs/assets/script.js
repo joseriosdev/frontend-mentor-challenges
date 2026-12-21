@@ -13,6 +13,7 @@ const explainBody = explainModal.querySelector('.explain-modal-body');
 const explanationCache = {};
 let markdownLibs = null;
 let projectsData = [];
+let techInfo = {};
 
 const fillGridContentObj = (projectsTypeArray) => {
   projectsTypeArray.forEach(projectType => {
@@ -62,6 +63,12 @@ document.addEventListener('DOMContentLoaded', () => {
       switchBetweenTabs(checkedBtn.id);
     })
     .catch(error => console.error('Error fetching JSON:', error));
+
+  // Optional: without it, the tech modal just shows the project links.
+  fetch('./assets/techInfo.json')
+    .then(response => (response.ok ? response.json() : Promise.reject(new Error(`Status: ${response.status}`))))
+    .then(info => { techInfo = info; })
+    .catch(error => console.error('Error fetching the tech descriptions:', error));
 });
 
 function switchBetweenTabs(projectType) {
@@ -450,12 +457,12 @@ reportModal.addEventListener('click', (event) => {
 
 // Pure: turns the showcase JSON into the numbers the report shows.
 function buildReport(levels) {
-  const projects = levels.flatMap(level => level.projects);
+  const projects = levels.flatMap(level => level.projects.map(proj => ({ ...proj, level: level.level })));
   const techs = new Map();
   const tools = new Map();
   const count = (map, key, name, proj) => {
     if (!map.has(key)) map.set(key, { name, projects: [] });
-    map.get(key).projects.push(proj.name);
+    map.get(key).projects.push(proj);
   };
 
   projects.forEach(proj => {
@@ -560,7 +567,7 @@ function buildTechChart(techs) {
     chart.append(toggle);
   }
 
-  chart.append(el('figcaption', 'report-caption', 'HTML/CSS and JavaScript are left out: they are the base of every project. A project counts once for each technology it uses, so the bars add up to more than the total. Hover or focus a bar to see its projects.'));
+  chart.append(el('figcaption', 'report-caption', 'HTML/CSS and JavaScript are intentionally left out because they are the base of the web. A project counts once for each technology it uses, so the bars add up to more than the total. Select a bar to see what the technology is for and open its projects.'));
   return chart;
 }
 
@@ -575,8 +582,13 @@ function buildBars(techs, labelId) {
     const count = tech.projects.length;
     const row = el('li', tech.extra ? 'report-bar-row is-extra' : 'report-bar-row');
     if (tech.extra) row.style.setProperty('--order', extras++); // staggers the animation
-    row.tabIndex = 0;
-    row.setAttribute('aria-label', `${tech.name}: ${count} project${count === 1 ? '' : 's'} (${tech.projects.join(', ')})`);
+
+    // A real button stretched over the row: click, Enter and Space open the tech modal.
+    const open = el('button', 'report-bar-btn');
+    open.type = 'button';
+    open.setAttribute('aria-haspopup', 'dialog');
+    open.setAttribute('aria-label', `${tech.name}: ${projectCount(count)}, see details`);
+    open.addEventListener('click', () => showTech(tech));
 
     const track = el('span', 'report-bar-track');
     const bar = el('span', 'report-bar');
@@ -587,13 +599,52 @@ function buildBars(techs, labelId) {
     tip.setAttribute('aria-hidden', 'true');
     tip.append(el('strong', '', `${tech.name} · ${count}`));
     const tipList = el('ul');
-    tech.projects.forEach(name => tipList.append(el('li', '', name)));
+    tech.projects.forEach(proj => tipList.append(el('li', '', proj.name)));
     tip.append(tipList);
 
-    row.append(el('span', 'report-bar-label', tech.name), track, el('span', 'report-bar-value', count), tip);
+    const label = el('span', 'report-bar-label', tech.name);
+    const value = el('span', 'report-bar-value', count);
+    [label, value].forEach(node => node.setAttribute('aria-hidden', 'true')); // the button already says it
+    row.append(open, label, track, value, tip);
     bars.append(row);
   });
   return bars;
+}
+
+/* ---------- Tech modal (opens on top of the report) ---------- */
+
+const techModal = document.querySelector('.tech-modal');
+const techTitle = techModal.querySelector('.explain-modal-title');
+const techBody = techModal.querySelector('.tech-body');
+const projectCount = (count) => `${count} project${count === 1 ? '' : 's'}`;
+
+techModal.addEventListener('click', (event) => {
+  if (event.target === techModal) techModal.close();
+});
+
+function showTech(tech) {
+  techTitle.textContent = tech.name;
+  techBody.replaceChildren();
+  if (techInfo[tech.name]) techBody.append(el('p', 'tech-about', techInfo[tech.name]));
+
+  const list = el('ul', 'tech-projects');
+  tech.projects.forEach(proj => {
+    const link = el('a', 'tech-project');
+    link.href = proj.url;
+    link.target = '_blank'; // keeps the report open
+    link.rel = 'noopener';
+    const icon = el('i', 'fa fa-external-link');
+    icon.setAttribute('aria-hidden', 'true');
+    link.append(el('span', `report-swatch ${proj.level}-swatch`), el('span', 'tech-project-name', proj.name),
+      el('span', 'tech-project-level', capitalize(proj.level)), icon);
+    const item = el('li');
+    item.append(link);
+    list.append(item);
+  });
+
+  techBody.append(el('h3', 'tech-heading', `Used in ${projectCount(tech.projects.length)}`), list);
+  techModal.showModal();
+  techBody.scrollTop = 0;
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';

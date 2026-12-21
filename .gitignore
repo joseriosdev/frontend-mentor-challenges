@@ -2,6 +2,8 @@ node_modules/
 *.json
 # Do not ignore rawProjectsData.json in the root directory
 !docs/assets/rawProjectsData.json
+# Tech descriptions shown in the projects report
+!docs/assets/techInfo.json
 
 # typing-speed-test (React + Vite): keep config and source data, build output in dist/ is committed
 !docs/junior/typing-speed-test/package.json

@@ -18,6 +18,7 @@ docs/                     # Deploy root (Netlify / GitHub Pages)
 ├── assets/
 │   ├── script.js         # Fetches rawProjectsData.json and renders the cards grid
 │   ├── rawProjectsData.json  # Source of truth for the showcase cards
+│   ├── techInfo.json     # One general description per tech, shown when a report bar is clicked
 │   ├── main.min.css      # COMPILED from /scss, do not edit by hand
 │   └── bg-tile.gif, favicon.png, site-preview.png
 ├── newbie/<project>/
@@ -84,14 +85,14 @@ It writes `.claude/specs/<level>_<project_name>.md` (snake_case), with mandatory
    }
    ```
    - `title` = tech stack shown on the card; `subtitle` = optional tag such as `Collaborative`.
-   - `tools` = optional list of everything else the project uses (npm, Vite, Vitest, Playwright, Oxlint, libraries...), in its usual spelling. It is not shown on the card; the projects report lists it behind "Show all". HTML/CSS and JS are left out of the report.
+   - `tools` = optional list of everything else the project uses (npm, Vite, Vitest, Playwright, Oxlint, libraries...), in its usual spelling. It is not shown on the card; the projects report lists it behind "Show all". HTML/CSS and JS are left out of the report. A tech that is new to the repo also needs a 1-2 sentence general description (why it exists, not how the project uses it) in `docs/assets/techInfo.json`, keyed by the name shown in the report.
    - External projects use an absolute `url`.
    - Optional `"explanation": "./explanations/<PREFIX>_<project>.md"` (`NW`, `JR`, `IN`, `AD`, `GU`): the saved `/feature explain` output in `docs/explanations/`. When set, the card shows a `?` button that opens it in a modal (rendered with marked + DOMPurify, loaded from a CDN on first open; links relative to the repo root are rewritten to GitHub). A file with several `#` (H1) headings, written for projects built in several tickets, opens as pages with a pill navigation: `# Overview` (hero, ticket cards, summary cards), one `# T<n> · ...` page per ticket, `# Tooling & Commands` and `# Wrap-up` (format in the explain action of `/feature`).
 3. Add the project to the table in the root `README.md`.
 
 ## Gotchas
 
-- `.gitignore` ignores **all** `*.json` files except `docs/assets/rawProjectsData.json`. Any new JSON file (including `.claude/settings.json`, a project's `package.json`, `package-lock.json`, `tsconfig*.json` and data files) must be explicitly un-ignored with a `!path` rule to be committed. `node_modules/` is ignored at any depth. Check a path with `git check-ignore -v --no-index <path>` and read the printed rule (`!` = committed); the exit code is 0 either way.
+- `.gitignore` ignores **all** `*.json` files except `docs/assets/rawProjectsData.json` and `docs/assets/techInfo.json`. Any new JSON file (including `.claude/settings.json`, a project's `package.json`, `package-lock.json`, `tsconfig*.json` and data files) must be explicitly un-ignored with a `!path` rule to be committed. `node_modules/` is ignored at any depth. Check a path with `git check-ignore -v --no-index <path>` and read the printed rule (`!` = committed); the exit code is 0 either way.
 - `docs/assets/main.min.css` is generated; changes made only there will be lost on the next SCSS compile.
 - The showcase grid is rendered with `innerHTML` from the JSON file; keep JSON values free of unescaped HTML.
 
