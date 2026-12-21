@@ -23,8 +23,8 @@ docs/                     # Deploy root (Netlify / GitHub Pages)
 ├── newbie/<project>/
 ├── junior/<project>/         # build-step projects: source here, build output in <project>/dist/
 ├── intermediate/<project>/
-├── advanced/             # (no projects yet; its showcase tab already exists)
-└── guru/                 # (no projects yet; its showcase tab already exists)
+├── advanced/<project>/
+└── guru/<project>/
 scss/                     # Sources for the showcase page only
 ├── main.scss             # imports _variables, _media
 ├── _variables.scss       # level colors, fonts

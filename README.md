@@ -61,7 +61,9 @@ A collection of my solutions to [Frontend Mentor](https://www.frontendmentor.io/
 
 ### 🟥 Guru
 
-Coming soon 🧰
+| Project | Stack | Links |
+| --- | --- | --- |
+| Personal Finance App | Svelte · TypeScript · Tailwind | [Code](docs/guru/personal-finance-app/) · [Live](https://josechallenges.netlify.app/guru/personal-finance-app/dist/) |
 
 ---
 
@@ -76,7 +78,9 @@ docs/                        # Deployed site root
 │   └── main.min.css         # Compiled from /scss
 ├── newbie/
 ├── junior/
-└── intermediate/
+├── intermediate/
+├── advanced/
+└── guru/
 scss/                        # Showcase page styles (SASS)
 ```
 

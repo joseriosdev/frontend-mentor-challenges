@@ -288,7 +288,7 @@ Details:
 - **SpendingSummary:** "Spending Summary", then for each budget a 4px color bar, its name, "**$15.00** of $50.00".
 - **BudgetCard:** color dot and name (`<h2>`), menu, "Maximum of $50.00", a 32px bar (full when overspent), "Spent" and "Remaining" ($0.00 when overspent), and the "Latest Spending" panel with three transactions and a "See All" link to `#/transactions?category=…`.
 - **BudgetForm:** title "Add New Budget" / "Edit Budget", the starter's descriptions, fields "Budget Category", "Maximum Spend" (placeholder "e.g. 2000") and "Theme", and the button "Add Budget" / "Save Changes". A new budget preselects the first unused category and theme.
-- **ConfirmDelete** (shared with pots): "Delete ‘Entertainment’?", the starter's warning text, "Yes, Confirm Deletion" (red, 80% opacity on hover) and "No, Go Back" (grey text, `grey-900` on hover).
+- **ConfirmModal** (shared with pots and the demo data reset; called ConfirmDelete until T5): "Delete ‘Entertainment’?", the starter's warning text, "Yes, Confirm Deletion" (red, 80% opacity on hover) and "No, Go Back" (grey text, `grey-900` on hover).
 - **Empty state:** "No budgets yet. Add one to start tracking your spending."
 
 ### Pots page
