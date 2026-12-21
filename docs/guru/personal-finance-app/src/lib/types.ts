@@ -29,3 +29,11 @@ export type FinanceState = { balance: Cents; budgets: Budget[]; pots: Pot[] };
 
 /** The filters of a list page, as kept in the URL. */
 export type ListQuery = { search: string; sort: SortId; category: Category | null; page: number };
+
+export type PageId = 'overview' | 'transactions' | 'budgets' | 'pots' | 'recurring-bills';
+export type ListPageId = 'transactions' | 'recurring-bills';
+
+/** What the URL says: a page and, on list pages, its filters. */
+export type Route =
+  | { page: Exclude<PageId, ListPageId> }
+  | { page: ListPageId; query: ListQuery };

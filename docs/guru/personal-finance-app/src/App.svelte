@@ -1,3 +1,7 @@
+<script lang="ts">
+  import { router } from './lib/router.svelte';
+</script>
+
 <main>
-  <h1 class="text-3xl font-bold">Personal finance app</h1>
+  <h1>{router.route.page}</h1>
 </main>
