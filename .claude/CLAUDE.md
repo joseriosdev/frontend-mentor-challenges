@@ -30,7 +30,7 @@ docs/                     # Deploy root (Netlify / GitHub Pages)
 scss/                     # Sources for the showcase page only
 ├── main.scss             # imports _variables, _media
 ├── _variables.scss       # level colors, fonts
-└── _media.scss           # breakpoints: 900px, 600px
+└── _media.scss           # breakpoints: 1000px, 768px, 700px, 600px
 ```
 
 Folders under `docs/<level>/` match the Frontend Mentor difficulty levels: `newbie`, `junior`, `intermediate`, `advanced`, `guru`.

@@ -1,4 +1,5 @@
-@media (max-width: 900px) {
+// Three 300px cards plus gaps and padding need 996px.
+@media (max-width: 1000px) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -30,12 +31,15 @@
   }
 }
 
-@media (max-width: 600px) {
+// Two 300px cards plus gap and padding need 680px, and a scrollbar can take up to 17px more.
+@media (max-width: 700px) {
   .grid {
     grid-template-columns: 1fr;
     padding-inline: .5rem; // room for a 300px card on a 320px screen
   }
+}
 
+@media (max-width: 600px) {
   .report-tiles {
     grid-template-columns: repeat(2, 1fr);
   }
