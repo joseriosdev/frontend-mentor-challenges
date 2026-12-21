@@ -1,4 +1,4 @@
-# Current Feature: Expense Splitter · T3 Expense entry, currencies and group management
+# Current Feature: Expense Splitter · T4 Accounts and database
 
 ## Status
 
@@ -7,39 +7,37 @@ Not Started
 ## Project
 
 - Spec: `.claude/specs/guru_expense_splitter.md`
-- Ticket: T3 of 6 · Branch: `feature/expense-splitter-t3-expense-entry`
+- Ticket: T4 of 6 · Branch: `feature/expense-splitter-t4-accounts`
 - Source folder: `docs/guru/expense-splitter/`
 - Deploy folder: `docs/guru/expense-splitter/dist/` (committed)
 - Tech: Svelte 5 · TypeScript · Tailwind CSS v4 (Supabase from T4) · Category: Build step
 
 ## Goals
 
-**Adding expenses**
-- An expense can be added with only amount and description (Enter saves, split equally); a sheet at 375px and a dialog at 768px; Back closes it
-- Exact, percentage and share splits: switching types keeps the members; "Currently: 95%" appears; saving is refused until it adds up
-- Every split sums to its total in both currencies, and every group's balances still sum to 0
+**Database**
+- Tables with row level security: reading `groups` with only the publishable key is refused
+- Balance views, save functions and activity triggers: `save_expense` refuses splits that don't add up; deleting a group leaves no trigger error; currency change keeps the T3 rules (anyone at 0 stays at 0)
 
-**Currencies**
-- A ¥ expense shows both amounts, from live rates kept in a cache
-- Offline shows the date of the saved rates; with no saved rates the rate field opens for typing
-- The app stays usable when the rates service is down
+**Accounts**
+- Sign up, sign in, sign out; the session survives closing the browser; a protected URL returns after sign-in; guest mode doesn't download the Supabase library
+- Password reset by email: the email reaches an address outside the team; the link works on another device; an old link offers a new one
 
-**Editing and groups**
-- Editing the ryokan updates balances at once; delete asks first; unsaved changes are protected
-- Groups, members and custom categories can be created and edited; a member with a balance can't be removed and the reason is shown
-- A custom category works in the filters; changing the group currency converts everything and still sums to 0
+**Data on Supabase**
+- Every T2-T3 action works on Supabase and survives a reload; going offline while saving restores the balance and keeps the form
+- Guest groups are kept on sign up (imported balances match spec section 9); a second account can't open the first one's group
 
 **Tests and ship**
-- Browser tests 1 and 2 pass (`npm run test:e2e`); build clean and `dist/` committed
+- Manual database checks pass (spec section 15); browser test 3 passes and `npm run test:e2e` passes all 3; no secret key in `dist/`; Supabase in the card's title and in `techInfo.json`
 
 ## Steps
 
-- [ ] T3.1 `expense splitter (T3): expense form with the equal split fast path` · check: amount + description + Enter saves; a sheet at 375px and a dialog at 768px; Back closes it
-- [ ] T3.2 `expense splitter (T3): exact, percentage and share splits` · check: switching types keeps the members; "Currently: 95%" appears; saving is refused until it adds up
-- [ ] T3.3 `expense splitter (T3): live exchange rates with cache, fallback and manual override` · check: a ¥ expense shows both amounts; offline shows the date of the saved rates; with no saved rates the field opens for typing
-- [ ] T3.4 `expense splitter (T3): edit and delete expenses` · check: editing the ryokan updates balances at once; delete asks first; unsaved changes are protected
-- [ ] T3.5 `expense splitter (T3): create and edit groups, members and custom categories` · check: a member with a balance can't be removed and the reason is shown; a custom category works in the filters; changing the currency converts everything and still sums to 0
-- [ ] T3.6 `expense splitter (T3): expense entry browser test and build` · check: `npm run test:e2e` passes tests 1-2; build clean
+- [ ] T4.1 `expense splitter (T4): database tables with row level security` · check: dry run lists it and the push succeeds; reading `groups` with only the publishable key is refused
+- [ ] T4.2 `expense splitter (T4): balance views, save functions and activity triggers` · check: in the SQL editor, `save_expense` refuses splits that don't add up; deleting a group leaves no error from the triggers
+- [ ] T4.3 `expense splitter (T4): sign up, sign in, sign out and protected routes` · check: the session survives closing the browser; a protected URL returns after sign-in; guest mode doesn't download the Supabase library
+- [ ] T4.4 `expense splitter (T4): supabase repository with optimistic updates and rollback` · check: every T2-T3 action works and survives a reload; going offline while saving restores the balance and keeps the form
+- [ ] T4.5 `expense splitter (T4): keep guest groups on sign up, guest prompts and account page` · check: imported balances match section 9; a second account can't open the first one's group
+- [ ] T4.6 `expense splitter (T4): password reset by email` · check: the email reaches an address outside the team; the link works on another device; an old link offers a new one
+- [ ] T4.7 `expense splitter (T4): accounts browser test, landing sign up and build` · check: `npm run test:e2e` passes all 3 tests; no secret key in `dist/`
 
 ## Commands
 
@@ -121,6 +119,12 @@ Project folder is `docs/guru/expense-splitter/`. Rows 13-19 (Supabase) are not u
 - Toasts close when the group page unmounts: their Undo acts on that page's store
 - Form errors appear from the first submit, not on blur: a line inserted on blur moves the submit button under the mouse, and the click is lost
 
+**Carried over from T3**
+- Changing the group currency converts each item's group-currency amount with one rate (old → new), never from its own currency again: who owes whom stays the same. Rounding drift is moved so anyone at exactly 0 stays at 0 (`keepZerosAtZero`); the repo refuses a conversion that leaves a removed member off 0. T4's database function must keep the same rules
+- Decided with the owner: an item already in the new currency keeps the rate it carries (¥120,000 counts as ¥121,886), shown with both amounts; "Use current rate" in the form brings it back to 1 and revalues it
+- Errors in the expense form show on blur (its Save bar is fixed, so nothing moves under the mouse); the other forms show them from the first submit
+- Still open: the currency field in `PaymentForm` (payments are in the group's currency); two `DESCRIPTION_MAX` constants (groups 200, expenses 80); `createGroup` doesn't check the currency
+
 ## History
 
 <!-- Completed features, append only -->
@@ -150,3 +154,4 @@ Project folder is `docs/guru/expense-splitter/`. Rows 13-19 (Supabase) are not u
 - 2026-12-21 personal finance app T5 overview, challenge complete (Svelte 5 · TypeScript · Tailwind v4, build step): a summary page that only reads what the other pages derive, container queries (@container, cqi) because the sidebar changes how much room a card has, minmax(15rem, 1fr) vs minmax(0, 1fr) for a fixed-size item, reset as one more reducer action, shared ModalState class extracted at the third repetition (generic over a discriminated union, arrow-function onclose), reading digits kept apart from limiting amounts, scroll-padding so focus never stops under the fixed bottom nav (WCAG 2.4.11), forced-colors support found by screenshots and not by axe (forced-color-adjust for data colors, system colors for the rest), aria-label that starts with the visible text, the three browser tests extended to the balance, the reset and the limit, whole-project explanation with a page per ticket
 - 2026-12-21 expense splitter T1 foundation (Svelte 5 · TypeScript · Tailwind v4, build step): integer money in minor units, one allocate() with largest remainders and the payer winning ties (BigInt so amount × weight never loses digits), half-up conversion from the rate's decimal digits instead of floats (¥275 at 0.0062 → 171 cents), splits that add up in both currencies by weighting the converted total, Result types with errors that carry the numbers, fewest payments by dynamic programming over subsets (members − zero-sum groups) with greedy inside each group, checked against brute force, brand tokens in Tailwind @theme with one dark override block, no-flash theme from an inline head script, Latin-only WOFF2 fonts with a preload, pure parseRoute/toHash hash router, Repo interface with a guest implementation in sessionStorage, stored data accepted only if the domain functions can read it, $effect vs onMount (an effect that reads the state it writes loops forever), focus to the h1 on page change, landing visual built from real components, touch targets by pointer instead of width
 - 2026-12-21 expense splitter T2 group page (Svelte 5 · TypeScript · Tailwind v4, build step): app shell with a permanent sidebar and a native <dialog> drawer, hash routes with parsed query filters kept in the URL (replace, so reload and Back keep them), timeline derived from the ledger with disclosure rows, balances and direct vs simplified debts derived and never stored, optimistic payments with rollback by id and an Undo toast paused on hover and focus (one timer, cleared when replaced, closed when its page unmounts), partial payments refused with the reason and the maximum, errors shown from the first submit so the button never moves under the mouse, a store created once with untrack instead of derived from props, sorting kept in the view that needs it, focus moved when the focused element leaves, Vitest + Playwright with mocked network and a fixed clock on the dist/ build
+- 2026-12-21 expense splitter T3 expense entry, currencies and group management (Svelte 5 · TypeScript · Tailwind v4, build step): one buildExpense for adding and editing, splits by equal/exact/percent/shares that keep their members when switching type and add up in both currencies, what was typed kept for percent and shares, live rates from open.er-api.com cached in localStorage until their next update (one request in flight, 8 s timeout, stale and missing states, a typed rate as the last way out), native <dialog> with a controlled close and a "Discard your changes?" guard on Escape and Back (history.pushState marker, re-push on popstate), md:h-fit against the modal dialog stretching, optimistic save and delete with rollback of only that expense and Undo through $state.raw (structuredClone can't copy a $state proxy), focus to the first error, a currency box with an invisible native select over it, aria-disabled with a described reason for blocked actions (remove a member who owes, delete an unsettled group), members archived instead of deleted when they appear in history, custom categories as tone names mapped to CSS variables, settings that wait for the repo and read it back, a currency change that only changes units (one old → new rate on the group amounts, then stray cents routed along a chain of items so anyone at 0 stays at 0, found by a review probe on settled groups), Playwright add-expense story on the dist/ build
