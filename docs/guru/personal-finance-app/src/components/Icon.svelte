@@ -2,6 +2,8 @@
   import caretDown from '../assets/icons/icon-caret-down.svg';
   import caretLeft from '../assets/icons/icon-caret-left.svg';
   import caretRight from '../assets/icons/icon-caret-right.svg';
+  import closeModal from '../assets/icons/icon-close-modal.svg';
+  import ellipsis from '../assets/icons/icon-ellipsis.svg';
   import filterMobile from '../assets/icons/icon-filter-mobile.svg';
   import minimizeMenu from '../assets/icons/icon-minimize-menu.svg';
   import navBudgets from '../assets/icons/icon-nav-budgets.svg';
@@ -17,6 +19,8 @@
     'caret-down': [caretDown, 12, 6],
     'caret-left': [caretLeft, 6, 11],
     'caret-right': [caretRight, 6, 11],
+    'close-modal': [closeModal, 26, 26],
+    ellipsis: [ellipsis, 14, 4],
     'filter-mobile': [filterMobile, 18, 16],
     'minimize-menu': [minimizeMenu, 20, 20],
     'nav-budgets': [navBudgets, 20, 20],
