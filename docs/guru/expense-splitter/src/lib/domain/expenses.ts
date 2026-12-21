@@ -1,3 +1,4 @@
+import { allocate } from './allocate';
 import { toBase } from './rates';
 import { computeSplits, withBaseAmounts, type SplitError, type SplitInput } from './splits';
 import { err, ok, type CategoryRef, type Currency, type Day, type Expense, type Group, type Ledger, type Minor, type Result } from './types';
@@ -93,6 +94,33 @@ export function isValidExpense(expense: Expense, group: Group): boolean {
     sum('baseAmount') === expense.baseAmount
   );
 }
+
+/**
+ * A saved expense back into what the form edits. Percent and shares come from what was
+ * typed; amounts and equal splits from the parts themselves.
+ */
+export function splitInputOf(expense: Expense): SplitInput {
+  const values = (value: (split: Expense['splits'][number], i: number) => number) =>
+    expense.splits.map((split, i) => ({ memberId: split.memberId, value: value(split, i) }));
+  switch (expense.splitType) {
+    case 'equal':
+      return { type: 'equal', memberIds: expense.splits.map(({ memberId }) => memberId) };
+    case 'exact':
+      return { type: 'exact', values: values(({ amount }) => amount) };
+    case 'percent': {
+      // Data without the typed percentages: they are worked out from the amounts
+      const fallback = allocate(100_00, expense.splits.map(({ amount }) => amount));
+      return { type: 'percent', values: values(({ input }, i) => input ?? fallback[i]) };
+    }
+    case 'shares':
+      return { type: 'shares', values: values(({ input, amount }) => input ?? (amount > 0 ? 1 : 0)) };
+  }
+}
+
+export const removeExpense = (ledger: Ledger, expenseId: string): Ledger => ({
+  ...ledger,
+  expenses: ledger.expenses.filter(({ id }) => id !== expenseId),
+});
 
 /** Adds the expense, or replaces the one with the same id: saving twice changes nothing */
 export const putExpense = (ledger: Ledger, expense: Expense): Ledger => ({

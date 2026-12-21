@@ -2,8 +2,8 @@
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import { tick, untrack } from 'svelte';
   import { categoryKey } from '../../lib/domain/filters';
-  import { buildExpense, DESCRIPTION_MAX, expenseErrorText } from '../../lib/domain/expenses';
-  import { amountErrorText, decimalSeparator, decimalsOf, formatMoney, parseAmount } from '../../lib/domain/money';
+  import { buildExpense, DESCRIPTION_MAX, expenseErrorText, splitInputOf } from '../../lib/domain/expenses';
+  import { amountErrorText, decimalSeparator, decimalsOf, formatMoney, parseAmount, toInputText } from '../../lib/domain/money';
   import { crossRate, parseRate, toBase } from '../../lib/domain/rates';
   import { computeSplits, membersIn, splitErrorText } from '../../lib/domain/splits';
   import {
@@ -21,7 +21,7 @@
     type SplitType,
   } from '../../lib/domain/types';
   import { memberOf } from '../../lib/members';
-  import { readSplit, type SplitDraft } from '../../lib/split-draft';
+  import { readSplit, toDraft, type SplitDraft } from '../../lib/split-draft';
   import type { SaveError } from '../../lib/stores/group.svelte';
   import { prefs } from '../../lib/stores/prefs.svelte';
   import { rates } from '../../lib/stores/rates.svelte';
@@ -34,49 +34,71 @@
   interface Props {
     group: Group;
     today: Day;
+    /** The expense being edited; without it, the form adds a new one */
+    expense?: Expense;
     onsave: (expense: Expense) => Promise<Result<unknown, SaveError>>;
     /** Asks to close: the page decides (it changes the address) */
     oncancel: () => void;
-    /** True once something was typed or changed: closing then asks first */
+    /** True once anything differs from how the form opened: closing then asks first */
     dirty?: boolean;
   }
-  let { group, today, onsave, oncancel, dirty = $bindable(false) }: Props = $props();
+  let { group, today, expense, onsave, oncancel, dirty = $bindable(false) }: Props = $props();
 
   const id = $props.id();
+  const editing = untrack(() => expense !== undefined);
+  const selfId = untrack(() => (group.members.find(({ isSelf }) => isSelf) ?? group.members[0]).id);
 
-  // Read once: the form starts from these, then belongs to the person typing
+  /** `0.00659631`, with the separator of the person's number format */
+  const rateToText = (rate: number) =>
+    rate.toLocaleString('en-US', { maximumSignificantDigits: 6, useGrouping: false }).replace('.', decimalSeparator(prefs.numberFormat));
+
+  // Read once: the form starts from these (a blank expense, or the one being edited), then
+  // belongs to the person typing. They are also what "unsaved changes" is measured against.
   const start = untrack(() => {
-    const self = group.members.find(({ isSelf }) => isSelf) ?? group.members[0];
-    return { payer: self.id, members: group.members.map((member) => member.id), today, currency: group.currency };
+    const everyone: SplitDraft = { type: 'equal', included: group.members.map(({ id: m }) => m), texts: {}, shares: {} };
+    if (!expense) {
+      return {
+        amountText: '',
+        currency: group.currency,
+        rateMode: 'auto' as RateMode,
+        rateText: '',
+        description: '',
+        category: 'Other',
+        paidBy: selfId,
+        splitDraft: everyone,
+        spentOn: today,
+        notes: '',
+      };
+    }
+    const foreign = expense.currency !== group.currency;
+    return {
+      amountText: toInputText(expense.amount, decimalsOf(expense.currency), prefs.numberFormat),
+      currency: expense.currency,
+      // An old expense keeps the rate it was saved with until someone changes it
+      rateMode: (!foreign ? 'auto' : expense.rateIsCustom ? 'custom' : 'stored') as RateMode,
+      rateText: foreign && expense.rateIsCustom ? rateToText(expense.rate) : '',
+      description: expense.description,
+      category: categoryKey(expense.category),
+      paidBy: expense.paidBy,
+      splitDraft: toDraft(splitInputOf(expense), expense.currency, prefs.numberFormat, everyone),
+      spentOn: expense.spentOn,
+      notes: expense.notes ?? '',
+    };
   });
 
   // ---- What is typed --------------------------------------------------------------------
 
-  let amountText = $state('');
+  let amountText = $state(start.amountText);
   let currency = $state<Currency>(start.currency);
-  let rateMode = $state<RateMode>('auto');
-  let rateText = $state('');
-  let description = $state('');
-  let category = $state<string>('Other');
-  let paidBy = $state(start.payer);
-  let splitDraft = $state<SplitDraft>({ type: 'equal', included: start.members, texts: {}, shares: {} });
-  let spentOn = $state(start.today);
-  let notes = $state('');
+  let rateMode = $state<RateMode>(start.rateMode);
+  let rateText = $state(start.rateText);
+  let description = $state(start.description);
+  let category = $state<string>(start.category);
+  let paidBy = $state(start.paidBy);
+  let splitDraft = $state<SplitDraft>(structuredClone(start.splitDraft));
+  let spentOn = $state(start.spentOn);
+  let notes = $state(start.notes);
   let moreOpen = $state(false);
-
-  $effect(() => {
-    dirty =
-      amountText !== '' ||
-      currency !== start.currency ||
-      rateMode !== 'auto' ||
-      description !== '' ||
-      category !== 'Other' ||
-      paidBy !== start.payer ||
-      splitDraft.type !== 'equal' ||
-      splitDraft.included.length !== start.members.length ||
-      spentOn !== start.today ||
-      notes !== '';
-  });
 
   // ---- What it means ----------------------------------------------------------------------
 
@@ -86,6 +108,18 @@
   const read = $derived(readSplit(splitDraft, memberIds, currency, prefs.numberFormat));
   const split = $derived(read.input);
   const parts = $derived(amount.ok ? computeSplits(amount.value, split, paidBy) : null);
+
+  /**
+   * Unsaved changes: everything compared with how the form opened. The split is compared as
+   * numbers, not text, so typing a part and deleting it again doesn't count as a change.
+   */
+  const snapshot = () =>
+    JSON.stringify([amountText, currency, rateMode, rateText, description, category, paidBy, spentOn, notes]);
+  const startSnapshot = snapshot();
+  const startSplit = untrack(() => JSON.stringify(read.input));
+  $effect(() => {
+    dirty = snapshot() !== startSnapshot || JSON.stringify(read.input) !== startSplit;
+  });
 
   // ---- Currency and rate --------------------------------------------------------------------
 
@@ -106,6 +140,7 @@
       if (typed.ok) return typed;
       return err(rateText.trim() === '' ? 'Enter the exchange rate.' : 'Enter a rate above 0, like 0.0067.');
     }
+    if (mode === 'stored' && expense) return ok(expense.rate);
     return currentRate !== null ? ok(currentRate) : err("Wait for today's rate, or type it with Edit.");
   });
   // Both amounts, live: what the expense costs in the group's currency
@@ -125,9 +160,9 @@
   let rateInput = $state<HTMLInputElement>();
 
   async function editRate() {
-    const separator = decimalSeparator(prefs.numberFormat);
-    rateText =
-      currentRate === null ? '' : currentRate.toLocaleString('en-US', { maximumSignificantDigits: 6, useGrouping: false }).replace('.', separator);
+    // Starts from the rate on screen, so a small correction is a small edit
+    const shown = mode === 'stored' && expense ? expense.rate : currentRate;
+    rateText = shown === null ? '' : rateToText(shown);
     rateMode = 'custom';
     await tick();
     rateInput?.focus();
@@ -166,12 +201,12 @@
           : null,
   );
   const dateError = $derived(
-    spentOn === '' ? 'Enter the date of the expense.' : spentOn > start.today ? "The date can't be in the future." : null,
+    spentOn === '' ? 'Enter the date of the expense.' : spentOn > today ? "The date can't be in the future." : null,
   );
 
   // ---- The sentence that says what will happen --------------------------------------------
 
-  const payerName = $derived(paidBy === start.payer ? 'you' : memberOf(group, paidBy).name);
+  const payerName = $derived(paidBy === selfId ? 'you' : memberOf(group, paidBy).name);
   const SPLIT_WORDS: Record<SplitType, string> = {
     equal: 'equally',
     exact: 'by amounts',
@@ -200,6 +235,8 @@
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     if (saving) return;
+    // Nothing changed: saving would only recalculate the same expense
+    if (editing && !dirty) return oncancel();
     submitted = true;
     saveError = null;
 
@@ -224,8 +261,9 @@
 
     const built = buildExpense(
       {
-        id: crypto.randomUUID(),
-        createdAt: new Date().toISOString(),
+        // An edit keeps its id and its place in the timeline
+        id: expense?.id ?? crypto.randomUUID(),
+        createdAt: expense?.createdAt ?? new Date().toISOString(),
         description,
         amount: amount.value,
         currency,
@@ -319,7 +357,8 @@
         bind:text={rateText}
         bind:input={rateInput}
         current={currentRate}
-        past={spentOn !== '' && spentOn < start.today}
+        stored={expense?.rate}
+        past={spentOn !== '' && spentOn < today}
         error={(submitted || touched.rate) && !rate.ok ? rate.error : null}
         onedit={editRate}
         onusecurrent={() => (rateMode = 'auto')}
@@ -395,7 +434,7 @@
     <details bind:open={moreOpen} class="group rounded-md border border-border">
       <summary class="flex min-h-11 cursor-pointer items-center justify-between px-3 text-sm font-medium">
         More: date and notes
-        <span class="font-mono text-xs font-normal text-text-tertiary">{spentOn === start.today ? 'today' : spentOn}</span>
+        <span class="font-mono text-xs font-normal text-text-tertiary">{spentOn === today ? 'today' : spentOn}</span>
       </summary>
       <div class="space-y-4 border-t border-border-subtle p-3">
         <div>
@@ -406,7 +445,7 @@
             onblur={() => (touched.date = true)}
             id="{id}-date"
             type="date"
-            max={start.today}
+            max={today}
             aria-invalid={shows('date') && dateError ? 'true' : undefined}
             aria-describedby={shows('date') && dateError ? `${id}-date-error` : undefined}
             class={field}
@@ -426,6 +465,6 @@
   <!-- Outside the scrolling area: on a phone's full-height sheet, Save is always in reach -->
   <div class="flex justify-end gap-3 border-t border-border-subtle bg-surface px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
     <Button onclick={oncancel}>Cancel</Button>
-    <Button type="submit" variant="primary" aria-disabled={saving}>Save expense</Button>
+    <Button type="submit" variant="primary" aria-disabled={saving}>{editing ? 'Save changes' : 'Save expense'}</Button>
   </div>
 </form>

@@ -1,5 +1,5 @@
 import { directDebts, memberBalances } from '../domain/balances';
-import { isValidExpense, putExpense } from '../domain/expenses';
+import { isValidExpense, putExpense, removeExpense } from '../domain/expenses';
 import { checkPayment } from '../domain/payments';
 import { summarize, type GroupSummary } from '../domain/summary';
 import { err, ok, type Expense, type Group, type GroupData, type Ledger, type Result, type Settlement } from '../domain/types';
@@ -62,6 +62,16 @@ export class GuestRepo implements Repo {
     found.value.ledger = putExpense(found.value.ledger, structuredClone(expense));
     this.#save();
     return ok(expense);
+  }
+
+  async deleteExpense(groupId: string, expenseId: string): Promise<Result<void, RepoError>> {
+    const found = await this.#find(groupId);
+    if (!found.ok) return found;
+    if (!found.value.ledger.expenses.some(({ id }) => id === expenseId)) return err('notFound');
+
+    found.value.ledger = removeExpense(found.value.ledger, expenseId);
+    this.#save();
+    return ok(undefined);
   }
 
   /** Enforces the same rules as the database will: members of the group, and never more than is owed */

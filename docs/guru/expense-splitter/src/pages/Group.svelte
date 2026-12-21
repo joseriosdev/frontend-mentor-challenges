@@ -73,9 +73,65 @@
 
   // ---- Expense form: opened and closed through the address ------------------------------
 
+  const listRoute = () => ({ page: 'group' as const, groupId, tab: 'expenses' as const, filters });
   /** Pushed, so Back closes it; the filters stay, so closing shows the same list */
-  const openAdd = () => router.push({ page: 'group', groupId, tab: 'expenses', filters, form: { mode: 'add' } });
-  const closeForm = () => router.back({ page: 'group', groupId, tab: 'expenses', filters });
+  const openForm = (next: ExpenseFormRoute) => router.push({ ...listRoute(), form: next });
+  const openAdd = () => openForm({ mode: 'add' });
+  const openEdit = (expense: Expense) => openForm({ mode: 'edit', expenseId: expense.id });
+
+  let formDirty = $state(false);
+  let discardOpen = $state(false);
+  /** Set when the form closes on purpose (saved, discarded, nothing changed) */
+  let leaving = false;
+
+  /**
+   * What the dialog shows. It follows the address, with one exception: Back with unsaved
+   * changes. The address has already changed by then, so the form stays on screen, its
+   * address is put back, and the person is asked. Nothing typed is lost to a stray Back.
+   */
+  let shownForm = $state(untrack(() => form));
+  $effect.pre(() => {
+    const next = form;
+    untrack(() => {
+      if (shownForm && !next && formDirty && !leaving) {
+        openForm(shownForm);
+        discardOpen = true;
+        return;
+      }
+      leaving = false;
+      shownForm = next;
+    });
+  });
+
+  function leaveForm() {
+    leaving = true;
+    discardOpen = false;
+    router.back(listRoute());
+  }
+
+  /** Escape, the close button, the backdrop and Cancel all come here */
+  function requestCloseForm() {
+    if (formDirty) discardOpen = true;
+    else leaveForm();
+  }
+
+  const editing = $derived.by(() => {
+    // A const keeps the narrowing inside the callback; a `let` could change before it runs
+    const shown = shownForm;
+    if (shown?.mode !== 'edit' || view.status !== 'ready') return undefined;
+    return view.ledger.expenses.find(({ id }) => id === shown.expenseId);
+  });
+
+  // A link to an expense that was deleted (or never existed): close the form and say why
+  $effect(() => {
+    if (shownForm?.mode === 'edit' && view.status === 'ready' && !editing) {
+      untrack(() => {
+        leaving = true;
+        router.replace(listRoute());
+        toasts.show({ message: "That expense doesn't exist anymore." });
+      });
+    }
+  });
 
   const money = (amount: Minor, currency = view.status === 'ready' ? view.group.currency : 'USD') =>
     formatMoney(amount, currency, prefs.numberFormat);
@@ -83,10 +139,51 @@
   async function saveExpense(expense: Expense) {
     const result = await store.saveExpense(expense);
     if (result.ok) {
-      closeForm();
+      leaveForm();
       toasts.show({ message: `Saved: ${expense.description}, ${money(expense.amount, expense.currency)}`, detail: balanceNow() });
     }
     return result;
+  }
+
+  // ---- Deleting an expense: asked first, then Undo ---------------------------------------
+
+  // Raw: a deep $state proxy can't go through structuredClone, which the repo uses on Undo
+  let deletingExpense = $state.raw<Expense | null>(null);
+  let deleteExpenseOpen = $state(false);
+
+  function askDeleteExpense(expense: Expense) {
+    deletingExpense = expense;
+    deleteExpenseOpen = true;
+  }
+
+  async function confirmDeleteExpense() {
+    const expense = deletingExpense;
+    deleteExpenseOpen = false;
+    if (!expense) return;
+    const result = await store.deleteExpense(expense.id);
+    // Its row has gone, and with it the button the dialog would give focus back to
+    await tick();
+    document.getElementById('timeline-heading')?.focus();
+    if (!result.ok) {
+      toasts.show({ message: "The expense couldn't be deleted. Check your connection and try again." });
+      return;
+    }
+    toasts.show({
+      message: `Deleted: ${expense.description}`,
+      detail: balanceNow(),
+      action: { label: 'Undo', run: () => void undoDelete(expense) },
+      returnFocus: () => document.getElementById('timeline-heading'),
+    });
+  }
+
+  /** The same expense again, with its id and date: it returns to its place in the timeline */
+  async function undoDelete(expense: Expense) {
+    const result = await store.saveExpense(expense);
+    toasts.show(
+      result.ok
+        ? { message: `Restored: ${expense.description}`, detail: balanceNow() }
+        : { message: "The expense couldn't be restored. Check your connection and try again." },
+    );
   }
 
   // ---- Payments -------------------------------------------------------------------------
@@ -289,6 +386,8 @@
               entries={toTimeline(filtered ?? view.ledger)}
               {today}
               ondeletepayment={askDelete}
+              oneditexpense={openEdit}
+              ondeleteexpense={askDeleteExpense}
               onclearfilters={hasFilters(filters) ? () => setFilters(NO_FILTERS) : undefined}
             />
           {/key}
@@ -303,8 +402,48 @@
       </p>
     {/if}
 
-    <Dialog open={form !== undefined} title="Add an expense" size="large" flush onrequestclose={closeForm}>
-      <ExpenseForm group={view.group} {today} onsave={saveExpense} oncancel={closeForm} />
+    <Dialog
+      open={shownForm !== undefined && (shownForm.mode === 'add' || editing !== undefined)}
+      title={shownForm?.mode === 'edit' ? 'Edit expense' : 'Add an expense'}
+      size="large"
+      flush
+      onrequestclose={requestCloseForm}
+    >
+      <!-- A new form for each expense: nothing typed for one can show up in another -->
+      {#key shownForm?.mode === 'edit' ? shownForm.expenseId : 'add'}
+        <ExpenseForm
+          group={view.group}
+          {today}
+          expense={editing}
+          onsave={saveExpense}
+          oncancel={requestCloseForm}
+          bind:dirty={formDirty}
+        />
+      {/key}
+    </Dialog>
+
+    <Dialog bind:open={discardOpen} title="Discard your changes?" size="small">
+      <p class="text-text-secondary">What you typed in this expense will be lost.</p>
+      <div class="mt-6 flex justify-end gap-3">
+        <!-- svelte-ignore a11y_autofocus: the safe choice gets focus in a destructive confirmation -->
+        <Button onclick={() => (discardOpen = false)} autofocus>Keep editing</Button>
+        <Button variant="danger" onclick={leaveForm}>Discard</Button>
+      </div>
+    </Dialog>
+
+    <Dialog bind:open={deleteExpenseOpen} title="Delete this expense?" size="small">
+      {#if deletingExpense}
+        <p class="text-text-secondary">
+          {deletingExpense.description}, {money(deletingExpense.amount, deletingExpense.currency)}, paid by
+          {memberOf(view.group, deletingExpense.paidBy).name} on {formatDay(deletingExpense.spentOn)}. Balances will
+          change as if it never happened.
+        </p>
+        <div class="mt-6 flex justify-end gap-3">
+          <!-- svelte-ignore a11y_autofocus: the safe choice gets focus in a destructive confirmation -->
+          <Button onclick={() => (deleteExpenseOpen = false)} autofocus>Cancel</Button>
+          <Button variant="danger" onclick={confirmDeleteExpense}>Delete expense</Button>
+        </div>
+      {/if}
     </Dialog>
 
     <!-- Phones and tablets: always in reach of the thumb. The footer and toasts make room for it. -->

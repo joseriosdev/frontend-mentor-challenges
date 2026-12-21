@@ -20,6 +20,7 @@ export interface Repo {
   getLedger(groupId: string): Promise<Result<Ledger, RepoError>>;
   /** Adds the expense, or replaces the one with its id. The id is made by the caller. */
   saveExpense(groupId: string, expense: Expense): Promise<Result<Expense, RepoError>>;
+  deleteExpense(groupId: string, expenseId: string): Promise<Result<void, RepoError>>;
   /** The id is made by the caller, so sending the same payment twice can't save it twice */
   addSettlement(groupId: string, settlement: Settlement): Promise<Result<Settlement, RepoError>>;
   deleteSettlement(groupId: string, settlementId: string): Promise<Result<void, RepoError>>;

@@ -1,5 +1,7 @@
 <script lang="ts">
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
+  import Pencil from '@lucide/svelte/icons/pencil';
+  import Trash from '@lucide/svelte/icons/trash-2';
   import { categoryLook } from '../../lib/categories';
   import { formatFullDay, relativeDay } from '../../lib/domain/dates';
   import { formatRate } from '../../lib/domain/rates';
@@ -8,7 +10,15 @@
   import Money from '../ui/Money.svelte';
   import ExpenseSummary from './ExpenseSummary.svelte';
 
-  let { expense, group, today }: { expense: Expense; group: Group; today: Day } = $props();
+  interface Props {
+    expense: Expense;
+    group: Group;
+    today: Day;
+    onedit?: (expense: Expense) => void;
+    /** Asks first: the page shows the confirmation */
+    ondelete?: (expense: Expense) => void;
+  }
+  let { expense, group, today, onedit, ondelete }: Props = $props();
 
   let expanded = $state(false);
   const panelId = $props.id();
@@ -129,6 +139,34 @@
 
     {#if expense.notes}
       <p class="mt-4 text-text-secondary"><span class="text-text-tertiary">Notes:</span> {expense.notes}</p>
+    {/if}
+
+    {#if onedit || ondelete}
+      <!-- The name says which expense: "Edit" alone is one of many in a screen reader's list of buttons -->
+      <div class="mt-4 flex flex-wrap gap-2">
+        {#if onedit}
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            class="inline-flex min-h-11 items-center gap-2 rounded-md border border-border bg-surface px-3 font-semibold hover:bg-bg-tertiary"
+            onclick={() => onedit(expense)}
+          >
+            <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
+            Edit<span class="sr-only"> {expense.description}</span>
+          </button>
+        {/if}
+        {#if ondelete}
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            class="inline-flex min-h-11 items-center gap-2 rounded-md border border-error/60 px-3 font-semibold text-error hover:bg-owe-subtle"
+            onclick={() => ondelete(expense)}
+          >
+            <Trash size={16} strokeWidth={1.75} aria-hidden="true" />
+            Delete<span class="sr-only"> {expense.description}</span>
+          </button>
+        {/if}
+      </div>
     {/if}
   </div>
 </li>

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import type { TimelineEntry } from '../../lib/domain/timeline';
-  import type { Day, Group, Settlement } from '../../lib/domain/types';
+  import type { Day, Expense, Group, Settlement } from '../../lib/domain/types';
   import ExpenseRow from './ExpenseRow.svelte';
   import SettlementRow from './SettlementRow.svelte';
 
@@ -10,10 +10,12 @@
     entries: TimelineEntry[];
     today: Day;
     ondeletepayment?: (settlement: Settlement) => void;
+    oneditexpense?: (expense: Expense) => void;
+    ondeleteexpense?: (expense: Expense) => void;
     /** Set when filters are active: an empty list then means "no match", not "no expenses" */
     onclearfilters?: () => void;
   }
-  let { group, entries, today, ondeletepayment, onclearfilters }: Props = $props();
+  let { group, entries, today, ondeletepayment, oneditexpense, ondeleteexpense, onclearfilters }: Props = $props();
 
   const PAGE = 30;
   let shown = $state(PAGE);
@@ -60,7 +62,7 @@
     >
       {#each visible as entry (entry.id)}
         {#if entry.kind === 'expense'}
-          <ExpenseRow expense={entry.expense} {group} {today} />
+          <ExpenseRow expense={entry.expense} {group} {today} onedit={oneditexpense} ondelete={ondeleteexpense} />
         {:else}
           <SettlementRow settlement={entry.settlement} {group} {today} ondelete={ondeletepayment} />
         {/if}

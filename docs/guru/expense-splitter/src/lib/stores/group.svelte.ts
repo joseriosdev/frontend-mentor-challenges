@@ -1,6 +1,6 @@
 import type { Repo, RepoError } from '../data/repo';
 import { directDebts, isSettled, memberBalances, type MemberBalance } from '../domain/balances';
-import { putExpense } from '../domain/expenses';
+import { putExpense, removeExpense } from '../domain/expenses';
 import { checkPayment, type PaymentError } from '../domain/payments';
 import { simplifyDebts } from '../domain/simplify';
 import { err, ok, type Day, type Expense, type Group, type Ledger, type Minor, type Result, type Settlement } from '../domain/types';
@@ -110,6 +110,22 @@ export class GroupStore {
     }
     void groups.load(this.#repo);
     return ok(expense);
+  }
+
+  /** Optimistic too. The expense comes back if the repo can't remove it. */
+  async deleteExpense(expenseId: string): Promise<Result<Expense, SaveError>> {
+    if (this.#state.status !== 'ready') return err({ kind: 'repo', error: 'unavailable' });
+    const removed = this.#state.ledger.expenses.find(({ id }) => id === expenseId);
+    if (!removed) return err({ kind: 'repo', error: 'notFound' });
+
+    this.#updateLedger((ledger) => removeExpense(ledger, expenseId));
+    const result = await this.#repo.deleteExpense(this.#groupId, expenseId).catch(() => err('unavailable' as const));
+    if (!result.ok && result.error !== 'notFound') {
+      this.#updateLedger((ledger) => putExpense(ledger, removed));
+      return err({ kind: 'repo', error: result.error });
+    }
+    void groups.load(this.#repo);
+    return ok(removed);
   }
 
   /** Undo and delete. The payment comes back if the repo can't remove it. */
