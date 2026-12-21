@@ -1,4 +1,4 @@
-# Current Feature: Expense Splitter · T2 Group page
+# Current Feature: Expense Splitter · T3 Expense entry, currencies and group management
 
 ## Status
 
@@ -7,45 +7,43 @@ Not Started
 ## Project
 
 - Spec: `.claude/specs/guru_expense_splitter.md`
-- Ticket: T2 of 6 · Branch: `feature/expense-splitter-t2-group-page`
+- Ticket: T3 of 6 · Branch: `feature/expense-splitter-t3-expense-entry`
 - Source folder: `docs/guru/expense-splitter/`
 - Deploy folder: `docs/guru/expense-splitter/dist/` (committed)
 - Tech: Svelte 5 · TypeScript · Tailwind CSS v4 (Supabase from T4) · Category: Build step
 
 ## Goals
 
-**Group page (as in the preview)**
-- Permanent sidebar from 1024px and a drawer below it; Escape closes the drawer and focus returns; the active group and tab are marked with `aria-current`
-- Trip to Japan shows 13 expenses and 2 payments, newest first; the izakaya row expands to show each share in ¥ and $
-- At 1280px the group page matches the preview; your balance is visible without scrolling at 375×667
+**Adding expenses**
+- An expense can be added with only amount and description (Enter saves, split equally); a sheet at 375px and a dialog at 768px; Back closes it
+- Exact, percentage and share splits: switching types keeps the members; "Currently: 95%" appears; saving is refused until it adds up
+- Every split sums to its total in both currencies, and every group's balances still sum to 0
 
-**Balances and settling up**
-- Balances read as text ("You are owed $216.46"), with "You paid" and "Your share"; "All settled up!" when every net is 0
-- Japan shows "3 payments instead of 6", with a Simplified / Direct switch
-- Record saves the full amount at once, every balance updates, and Undo (8 s, paused on hover and focus) restores it
-- Other amount records a partial payment; an amount above the maximum, or a debt that doesn't exist, is refused with the reason
-- Settling Sarah's Birthday Present shows "All settled up!"
+**Currencies**
+- A ¥ expense shows both amounts, from live rates kept in a cache
+- Offline shows the date of the saved rates; with no saved rates the rate field opens for typing
+- The app stays usable when the rates service is down
 
-**Filters**
-- Category, date range and member filters combine, show as removable chips, and survive reload and Back (they live in the URL)
+**Editing and groups**
+- Editing the ryokan updates balances at once; delete asks first; unsaved changes are protected
+- Groups, members and custom categories can be created and edited; a member with a balance can't be removed and the reason is shown
+- A custom category works in the filters; changing the group currency converts everything and still sums to 0
 
 **Tests and ship**
-- Unit test 7 (`filterTimeline`) passes: Food & Drink + March 2024 + paid by Jordan gives only Sushi Dai and Fushimi Inari
-- Browser test 2 passes: Record $0.00 → Undo $216.46 → Other amount 100 gives $116.46; a too-high amount is refused with the maximum
-- Build clean and `dist/` committed
+- Browser tests 1 and 2 pass (`npm run test:e2e`); build clean and `dist/` committed
 
 ## Steps
 
-- [ ] T2.1 `expense splitter (T2): app shell with sidebar, mobile drawer and group tabs` · check: permanent sidebar from 1024px, drawer below; Escape closes it and focus returns; active group and tab marked
-- [ ] T2.2 `expense splitter (T2): timeline with expandable expenses and payments` · check: Trip to Japan shows 13 expenses and 2 payments, newest first; the izakaya shows its shares in ¥ and $
-- [ ] T2.3 `expense splitter (T2): balance card, suggestions and direct vs simplified debts` · check: matches the preview at 1280px; Japan shows "3 payments instead of 6"; no scroll needed for your balance at 375×667
-- [ ] T2.4 `expense splitter (T2): one tap payments with undo and partial payment form` · check: Record and Undo update every balance; an amount that is too high is refused; settling Sarah's Birthday Present shows "All settled up!"
-- [ ] T2.5 `expense splitter (T2): combined filters kept in the url` · check: unit test 7 passes; filters survive reload and Back
-- [ ] T2.6 `expense splitter (T2): settle up browser test and build` · check: `npm run test:e2e` passes; build clean
+- [ ] T3.1 `expense splitter (T3): expense form with the equal split fast path` · check: amount + description + Enter saves; a sheet at 375px and a dialog at 768px; Back closes it
+- [ ] T3.2 `expense splitter (T3): exact, percentage and share splits` · check: switching types keeps the members; "Currently: 95%" appears; saving is refused until it adds up
+- [ ] T3.3 `expense splitter (T3): live exchange rates with cache, fallback and manual override` · check: a ¥ expense shows both amounts; offline shows the date of the saved rates; with no saved rates the field opens for typing
+- [ ] T3.4 `expense splitter (T3): edit and delete expenses` · check: editing the ryokan updates balances at once; delete asks first; unsaved changes are protected
+- [ ] T3.5 `expense splitter (T3): create and edit groups, members and custom categories` · check: a member with a balance can't be removed and the reason is shown; a custom category works in the filters; changing the currency converts everything and still sums to 0
+- [ ] T3.6 `expense splitter (T3): expense entry browser test and build` · check: `npm run test:e2e` passes tests 1-2; build clean
 
 ## Commands
 
-Project folder is `docs/guru/expense-splitter/`. Rows 13-19 (Supabase) are not used until T4, and row 20 (browser tests) until T2.
+Project folder is `docs/guru/expense-splitter/`. Rows 13-19 (Supabase) are not used until T4, and row 20 (browser tests) runs from T2.
 
 | # | Command | Run from | What it does |
 | --- | --- | --- | --- |
@@ -82,7 +80,7 @@ Project folder is `docs/guru/expense-splitter/`. Rows 13-19 (Supabase) are not u
 **Differences from the spec (the repo changed after it was written)**
 - Port: 4285 is taken by `personal-finance-app`, so this project uses **4286** (the spec was corrected during the T1 review)
 - Guru is no longer empty: put the showcase card before Personal Finance App, and the README row in the existing table (nothing to replace). `.claude/CLAUDE.md` no longer says `guru/` has no projects
-- The spec's card has no `tools` list, and `techInfo.json` has no Supabase entry: add both with the card
+- The card now has a `tools` list; `techInfo.json` still has no Supabase entry: add it in T4, with Supabase in the card's title
 
 **Constraints**
 - Money is integers in minor units; `src/lib/domain/` stays pure (no DOM, no fetch, no Svelte)
@@ -109,6 +107,19 @@ Project folder is `docs/guru/expense-splitter/`. Rows 13-19 (Supabase) are not u
 - Stored guest data is accepted only if `summarize()` can read it: keep that check in step with the new methods
 - `Groups.svelte` loads in `onMount`, so a different `repo` (after sign-in, T4) won't reload it
 - Run Vitest from a `C:\` path: with a lowercase `c:\` it loads twice and finds no suites
+
+**Carried over from T2**
+- `getTimeline` was not added: in guest mode the whole ledger is in memory, and the timeline, filters and balances all derive from it. Add it in T4 if Supabase needs paging
+- `AppShell` now loads the groups (sidebar + overview), not `Groups.svelte`; `GroupStore.addPayment/removePayment` reload them after a change
+- Not built yet, for T3: **Add expense** (header + sticky mobile button), **New group** in the sidebar, the settings button, the currency field in `PaymentForm` (it uses the group's currency)
+- Not built, for T6 polish: sidebar collapsing to icons at `lg`; the side column is not sticky (Camping's suggestions + members are taller than the screen)
+- Tab links drop the timeline filters (Expenses → Insights → Expenses starts unfiltered)
+- Showcase card and README row were added at the end of T2 as work in progress ("Expense Splitter (in progress)" in the README, no Supabase in the card's title yet). T4 adds Supabase to the title and to `techInfo.json`; T6.5 removes "(in progress)" and adds the explanation
+- Declaration tags (`{const x = $derived(...)}`) replace the deprecated `{@const}` in this Svelte version
+- Don't derive a store from props (`$derived(new Store(prop))`): a prop read can depend on the parent's whole object and rebuild it. Pages remounted with `{#key}` create it once with `untrack`
+- The `groups` store keeps the repo's order (the sidebar must not reshuffle); only `Groups.svelte` puts settled groups last
+- Toasts close when the group page unmounts: their Undo acts on that page's store
+- Form errors appear from the first submit, not on blur: a line inserted on blur moves the submit button under the mouse, and the click is lost
 
 ## History
 
@@ -138,3 +149,4 @@ Project folder is `docs/guru/expense-splitter/`. Rows 13-19 (Supabase) are not u
 - 2026-12-21 personal finance app T4 pots (Svelte 5 · TypeScript · Tailwind v4, build step): money only moves (balance and pot change in one returned object, sum kept constant and tested), a guard that states what is valid (isCents) instead of listing what is not, so NaN and half cents are refused, stored data held to the same rules as the app, id made in the page to keep the reducer pure, one validation result shared by the live preview and submit, only the tighter of two limits reported, one form for both directions with its texts as data, a progress component that takes a list of bars instead of flags, live character counter through aria-describedby, percentages that never round up to 100% early, focus fallback when the opener is disabled, Vitest on pure lib + Playwright at 375px on the dist/ build
 - 2026-12-21 personal finance app T5 overview, challenge complete (Svelte 5 · TypeScript · Tailwind v4, build step): a summary page that only reads what the other pages derive, container queries (@container, cqi) because the sidebar changes how much room a card has, minmax(15rem, 1fr) vs minmax(0, 1fr) for a fixed-size item, reset as one more reducer action, shared ModalState class extracted at the third repetition (generic over a discriminated union, arrow-function onclose), reading digits kept apart from limiting amounts, scroll-padding so focus never stops under the fixed bottom nav (WCAG 2.4.11), forced-colors support found by screenshots and not by axe (forced-color-adjust for data colors, system colors for the rest), aria-label that starts with the visible text, the three browser tests extended to the balance, the reset and the limit, whole-project explanation with a page per ticket
 - 2026-12-21 expense splitter T1 foundation (Svelte 5 · TypeScript · Tailwind v4, build step): integer money in minor units, one allocate() with largest remainders and the payer winning ties (BigInt so amount × weight never loses digits), half-up conversion from the rate's decimal digits instead of floats (¥275 at 0.0062 → 171 cents), splits that add up in both currencies by weighting the converted total, Result types with errors that carry the numbers, fewest payments by dynamic programming over subsets (members − zero-sum groups) with greedy inside each group, checked against brute force, brand tokens in Tailwind @theme with one dark override block, no-flash theme from an inline head script, Latin-only WOFF2 fonts with a preload, pure parseRoute/toHash hash router, Repo interface with a guest implementation in sessionStorage, stored data accepted only if the domain functions can read it, $effect vs onMount (an effect that reads the state it writes loops forever), focus to the h1 on page change, landing visual built from real components, touch targets by pointer instead of width
+- 2026-12-21 expense splitter T2 group page (Svelte 5 · TypeScript · Tailwind v4, build step): app shell with a permanent sidebar and a native <dialog> drawer, hash routes with parsed query filters kept in the URL (replace, so reload and Back keep them), timeline derived from the ledger with disclosure rows, balances and direct vs simplified debts derived and never stored, optimistic payments with rollback by id and an Undo toast paused on hover and focus (one timer, cleared when replaced, closed when its page unmounts), partial payments refused with the reason and the maximum, errors shown from the first submit so the button never moves under the mouse, a store created once with untrack instead of derived from props, sorting kept in the view that needs it, focus moved when the focused element leaves, Vitest + Playwright with mocked network and a fixed clock on the dist/ build
