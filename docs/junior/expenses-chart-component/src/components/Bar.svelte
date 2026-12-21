@@ -12,7 +12,10 @@
     style:--bar-height="{bar.height}%"
     aria-label="{bar.dayName}, {bar.amount}"
     aria-current={bar.isToday ? 'date' : undefined}
-  ></button>
+  >
+    <!-- Always in the DOM; CSS shows it on hover and keyboard focus -->
+    <span class="tooltip" aria-hidden="true">{bar.amount}</span>
+  </button>
   <!-- Hidden from screen readers: the button's name already says the day -->
   <span class="label" aria-hidden="true">{bar.day}</span>
 </li>
@@ -27,7 +30,9 @@
 
   .bar {
     --color: var(--red-500);
+    --color-hover: var(--red-500-hover);
 
+    position: relative;
     align-self: end;
     width: 100%;
     height: var(--bar-height);
@@ -35,10 +40,45 @@
     border: 0;
     border-radius: 0.25rem;
     background-color: var(--color);
+    cursor: pointer;
+    transition: background-color 0.15s;
   }
 
   .bar.today {
     --color: var(--blue-300);
+    --color-hover: var(--blue-300-hover);
+  }
+
+  /* No @media (hover: hover) here: on touch screens a tap triggers :hover, which shows the amount */
+  .bar:hover,
+  .bar:focus-visible {
+    background-color: var(--color-hover);
+  }
+
+  .tooltip {
+    position: absolute;
+    bottom: calc(100% + 0.5rem);
+    left: 50%;
+    z-index: 1;
+    padding: 0.5rem;
+    border-radius: 0.3125rem;
+    background-color: var(--brown-950);
+    color: var(--white);
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-50%);
+    transition:
+      opacity 0.15s,
+      visibility 0.15s;
+  }
+
+  .bar:hover .tooltip,
+  .bar:focus-visible .tooltip {
+    opacity: 1;
+    visibility: visible;
   }
 
   .label {
@@ -54,6 +94,17 @@
 
     .label {
       font-size: 0.9375rem;
+    }
+
+    .tooltip {
+      font-size: 1.125rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar,
+    .tooltip {
+      transition: none;
     }
   }
 </style>

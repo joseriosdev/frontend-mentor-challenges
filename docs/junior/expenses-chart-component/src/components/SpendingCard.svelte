@@ -10,15 +10,32 @@
   // on the live site, where the page lives in a sub-folder.
   const DATA_URL = `${import.meta.env.BASE_URL}data.json`;
 
+  // Reassigned by "Try again", so it has to be reactive
   let request = $state(loadExpenses(DATA_URL));
+
+  /** @type {HTMLDivElement} */
+  let chartArea;
+
+  function retry() {
+    request = loadExpenses(DATA_URL);
+    // The clicked button is about to disappear; without this, keyboard focus would be lost
+    chartArea.focus();
+  }
 </script>
 
 <section class="card" aria-labelledby="spending-title">
   <h1 id="spending-title">Spending - Last 7 days</h1>
 
-  <div class="chart-area">
-    {#await request then expenses}
+  <div class="chart-area" tabindex="-1" bind:this={chartArea}>
+    {#await request}
+      <p class="message muted">Loading chart…</p>
+    {:then expenses}
       <Chart bars={toBars(expenses, new Date())} />
+    {:catch}
+      <div class="message">
+        <p role="alert">We couldn't load your spending.</p>
+        <button type="button" onclick={retry}>Try again</button>
+      </div>
     {/await}
   </div>
 
@@ -52,6 +69,31 @@
     display: grid;
     min-height: 11.0625rem;
     margin-top: 3.25rem;
+  }
+
+  /* Only focused from code, to keep the keyboard position; it isn't a control */
+  .chart-area:focus {
+    outline: none;
+  }
+
+  .message {
+    place-self: center;
+    text-align: center;
+  }
+
+  .message button {
+    margin-top: 1rem;
+    padding: 0.625rem 1.25rem;
+    border: 0;
+    border-radius: 0.3125rem;
+    background-color: var(--brown-950);
+    color: var(--white);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .message button:hover {
+    background-color: hsl(from var(--brown-950) h s l / 0.85);
   }
 
   .summary {
