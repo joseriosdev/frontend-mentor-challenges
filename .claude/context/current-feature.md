@@ -1,4 +1,4 @@
-# Current Feature
+# Current Feature: Expense Splitter · T2 Group page
 
 ## Status
 
@@ -6,28 +6,109 @@ Not Started
 
 ## Project
 
-<!-- Spec: .claude/specs/<level>_<project_name>.md -->
-<!-- Ticket: T<n> of <total> · Branch: feature/<project-name>[-t<n>-<slug>] -->
-<!-- Source folder: docs/<level>/<project-name>/ (or "main app" for the showcase page) -->
-<!-- Deploy folder: same as source for static projects, docs/<level>/<project-name>/dist/ for build-step projects -->
-<!-- Starter: absolute path to the Frontend Mentor starter folder (local only, never commit it) -->
-<!-- Tech: <tech> · Category: Static | Static + SASS | Build step -->
+- Spec: `.claude/specs/guru_expense_splitter.md`
+- Ticket: T2 of 6 · Branch: `feature/expense-splitter-t2-group-page`
+- Source folder: `docs/guru/expense-splitter/`
+- Deploy folder: `docs/guru/expense-splitter/dist/` (committed)
+- Tech: Svelte 5 · TypeScript · Tailwind CSS v4 (Supabase from T4) · Category: Build step
 
 ## Goals
 
-<!-- Bullet points of what success looks like for the current ticket -->
+**Group page (as in the preview)**
+- Permanent sidebar from 1024px and a drawer below it; Escape closes the drawer and focus returns; the active group and tab are marked with `aria-current`
+- Trip to Japan shows 13 expenses and 2 payments, newest first; the izakaya row expands to show each share in ¥ and $
+- At 1280px the group page matches the preview; your balance is visible without scrolling at 375×667
+
+**Balances and settling up**
+- Balances read as text ("You are owed $216.46"), with "You paid" and "Your share"; "All settled up!" when every net is 0
+- Japan shows "3 payments instead of 6", with a Simplified / Direct switch
+- Record saves the full amount at once, every balance updates, and Undo (8 s, paused on hover and focus) restores it
+- Other amount records a partial payment; an amount above the maximum, or a debt that doesn't exist, is refused with the reason
+- Settling Sarah's Birthday Present shows "All settled up!"
+
+**Filters**
+- Category, date range and member filters combine, show as removable chips, and survive reload and Back (they live in the URL)
+
+**Tests and ship**
+- Unit test 7 (`filterTimeline`) passes: Food & Drink + March 2024 + paid by Jordan gives only Sushi Dai and Fushimi Inari
+- Browser test 2 passes: Record $0.00 → Undo $216.46 → Other amount 100 gives $116.46; a too-high amount is refused with the maximum
+- Build clean and `dist/` committed
 
 ## Steps
 
-<!-- The current ticket's steps from the spec's Implementation plan, one commit each: - [ ] T1.1 <commit message> -->
+- [ ] T2.1 `expense splitter (T2): app shell with sidebar, mobile drawer and group tabs` · check: permanent sidebar from 1024px, drawer below; Escape closes it and focus returns; active group and tab marked
+- [ ] T2.2 `expense splitter (T2): timeline with expandable expenses and payments` · check: Trip to Japan shows 13 expenses and 2 payments, newest first; the izakaya shows its shares in ¥ and $
+- [ ] T2.3 `expense splitter (T2): balance card, suggestions and direct vs simplified debts` · check: matches the preview at 1280px; Japan shows "3 payments instead of 6"; no scroll needed for your balance at 375×667
+- [ ] T2.4 `expense splitter (T2): one tap payments with undo and partial payment form` · check: Record and Undo update every balance; an amount that is too high is refused; settling Sarah's Birthday Present shows "All settled up!"
+- [ ] T2.5 `expense splitter (T2): combined filters kept in the url` · check: unit test 7 passes; filters survive reload and Back
+- [ ] T2.6 `expense splitter (T2): settle up browser test and build` · check: `npm run test:e2e` passes; build clean
 
 ## Commands
 
-<!-- From the spec's Commands section: command, folder to run it from, what it does -->
+Project folder is `docs/guru/expense-splitter/`. Rows 13-19 (Supabase) are not used until T4, and row 20 (browser tests) until T2.
+
+| # | Command | Run from | What it does |
+| --- | --- | --- | --- |
+| 1 | `npm create vite@latest expense-splitter -- --template svelte-ts --no-interactive --no-immediate` | `docs/guru/` (create it first) | Scaffolds Svelte + TypeScript. `--` passes the flags through npm; the flags stop it asking questions and starting the dev server. Then do the clean-up in section 4. |
+| 2 | `npm install` | project folder | Installs the template's dependencies into `node_modules/` (git-ignored). Run again after every clone. |
+| 3 | `npm install @supabase/supabase-js @lucide/svelte @fontsource-variable/manrope @fontsource/ibm-plex-mono` | project folder | Runtime libraries: database and auth client, icons, and the two self-hosted fonts. |
+| 4 | `npm install -D tailwindcss @tailwindcss/vite` | project folder | Tailwind v4 and its Vite plugin. No separate CSS command is needed. |
+| 5 | `npm install -D vitest @playwright/test oxlint @types/node` | project folder | Unit tests, browser tests, linter, and Node types for the config files. |
+| 6 | `npx oxlint --init` | project folder | Creates `.oxlintrc.json` if the template has none. Then apply section 4's settings. |
+| 7 | `npx playwright install chromium` | project folder | Downloads the browser Playwright drives. Once per machine, stored outside the repo. |
+| 8 | Edit the config files and the root `.gitignore` | project folder / repo root | Applies section 4. Not a command, but needed before the first build. |
+| 9 | Copy the starter files | project folder | Files listed under "Assets" (`/feature load` asks for the starter path). |
+| 10 | `npm run dev` | project folder | Dev server with hot reload at `http://localhost:5173/`. |
+| 11 | `npm run lint` / `npm run check` | project folder | Reports likely bugs / checks the types in `.svelte` and `.ts` files. |
+| 12 | `npm test` / `npm run test:run` | project folder | Unit tests in watch mode / once. |
+| 13 | `npx supabase@latest login` | project folder | Signs the Supabase command-line tool in to your account through the browser. Once per machine. |
+| 14 | `npx supabase@latest init` | project folder | Creates `supabase/config.jsonc`. |
+| 15 | `npx supabase@latest link --project-ref <ref>` | project folder | Connects this folder to the hosted project. `<ref>` is the 20-letter ID in the dashboard URL. |
+| 16 | `npx supabase@latest migration new <name>` | project folder | Creates an empty, dated SQL file in `supabase/migrations/`. One per database change. |
+| 17 | `npx supabase@latest db push --remote --dry-run` | project folder | Lists the migrations that would run on the hosted database, without running them. |
+| 18 | `npx supabase@latest db push --remote` | project folder | Runs the pending migrations on the hosted database. Asks for the database password. |
+| 19 | `npx supabase@latest gen types typescript --remote > src/lib/data/database.types.ts` | project folder | Generates TypeScript types from the real tables. Run after every push. |
+| 20 | `npm run test:e2e` | project folder | Builds, starts the preview on port 4286 and runs the browser tests in Chromium, with every outside request mocked. |
+| 21 | `npm run build` | project folder | Type check, then the production build into `dist/`. This is what gets committed. |
+| 22 | `npm run preview` | project folder | Serves `dist/` at `http://localhost:4286/` for a last look. |
+| 23 | `npx serve docs` | repo root | Serves the whole showcase. Open the Guru card and check the app at `/guru/expense-splitter/dist/`. |
+| 24 | `git check-ignore -v --no-index <path>` | repo root | Shows which rule decides a path. Run it for the paths in section 4. |
+| 25 | `npx lighthouse http://localhost:4286/ --only-categories=performance,accessibility,best-practices,seo --view` | project folder, with row 22 running | Audits the landing page. Repeat for `#/guest` and for the live URL; record the scores in the project README. |
 
 ## Notes
 
-<!-- Additional context, constraints, or details from the spec -->
+**Work mode:** Claude implements and explains
+
+**Differences from the spec (the repo changed after it was written)**
+- Port: 4285 is taken by `personal-finance-app`, so this project uses **4286** (the spec was corrected during the T1 review)
+- Guru is no longer empty: put the showcase card before Personal Finance App, and the README row in the existing table (nothing to replace). `.claude/CLAUDE.md` no longer says `guru/` has no projects
+- The spec's card has no `tools` list, and `techInfo.json` has no Supabase entry: add both with the card
+
+**Constraints**
+- Money is integers in minor units; `src/lib/domain/` stays pure (no DOM, no fetch, no Svelte)
+- Leftover units in a split go to the largest remainders; ties go to the payer first, then in member order
+- Sample dates: the day is the first 10 characters, so it never shifts with the time zone
+- Stored sample splits are used as they are, not recalculated. "You" is the first member of each group
+- One-cent differences from the preview image are expected (spec section 9)
+- Balances are derived, never stored; different currencies are never added together
+- `base: './'`; Tailwind uses `source(none)` + `@source`, so `dist/` is never scanned; its default palette is removed
+- Delete the scaffolded `.gitignore` (it ignores `dist`)
+- Tokens marked **adj.** or **new** in spec section 6 replace the brand kit's values
+- No router, chart, form or state library. No exchange rates bundled in the repo
+
+**Breakpoints (mobile first)**
+- base 375px · `md` 48rem · `lg` 64rem · `wide` 75rem (custom) · content stops at 80rem
+
+**Later tickets**
+- T4 needs a Supabase project and an SMTP service, both created by the owner (spec section 4)
+
+**Carried over from T1**
+- Reuse `BalanceCard` and `ExpenseSummary` (made for the landing page); `ExpenseRow` wraps `ExpenseSummary` in a disclosure
+- The `Repo` interface only has `listGroups`; T2 adds `getGroup`, `getTimeline`, `getLedger`, `addSettlement` and `deleteSettlement` to it and to `GuestRepo`
+- Group cards don't link anywhere yet: they link to `#/app/g/<id>` once the route exists
+- Stored guest data is accepted only if `summarize()` can read it: keep that check in step with the new methods
+- `Groups.svelte` loads in `onMount`, so a different `repo` (after sign-in, T4) won't reload it
+- Run Vitest from a `C:\` path: with a lowercase `c:\` it loads twice and finds no suites
 
 ## History
 
@@ -56,3 +137,4 @@ Not Started
 - 2026-12-21 personal finance app T3 budgets (Svelte 5 · TypeScript · Tailwind v4, build step): pure reducer where an impossible action returns the same object, $state.raw because state is replaced and never mutated, localStorage parsed from unknown with type guards and a seed fallback, spending derived from transactions instead of stored, SVG donut from dashed circles with pathLength="1", native <dialog> with one way out (close()) so the browser returns the focus, a transparent full-screen dialog so dropdowns can leave the panel, scroll lock with padding in place of the scrollbar, menu button with real focus on its items vs the Select's aria-activedescendant, Result-type validation with errors derived from the fields and one submitted flag, one discriminated modal variable, messages announced after the modal closes, focus fallback to the heading when the opener is deleted or disabled, theme colors as data through style: and custom properties, valid dl markup with pseudo-element bars found by an axe audit, Vitest on pure lib + Playwright on the dist/ build
 - 2026-12-21 personal finance app T4 pots (Svelte 5 · TypeScript · Tailwind v4, build step): money only moves (balance and pot change in one returned object, sum kept constant and tested), a guard that states what is valid (isCents) instead of listing what is not, so NaN and half cents are refused, stored data held to the same rules as the app, id made in the page to keep the reducer pure, one validation result shared by the live preview and submit, only the tighter of two limits reported, one form for both directions with its texts as data, a progress component that takes a list of bars instead of flags, live character counter through aria-describedby, percentages that never round up to 100% early, focus fallback when the opener is disabled, Vitest on pure lib + Playwright at 375px on the dist/ build
 - 2026-12-21 personal finance app T5 overview, challenge complete (Svelte 5 · TypeScript · Tailwind v4, build step): a summary page that only reads what the other pages derive, container queries (@container, cqi) because the sidebar changes how much room a card has, minmax(15rem, 1fr) vs minmax(0, 1fr) for a fixed-size item, reset as one more reducer action, shared ModalState class extracted at the third repetition (generic over a discriminated union, arrow-function onclose), reading digits kept apart from limiting amounts, scroll-padding so focus never stops under the fixed bottom nav (WCAG 2.4.11), forced-colors support found by screenshots and not by axe (forced-color-adjust for data colors, system colors for the rest), aria-label that starts with the visible text, the three browser tests extended to the balance, the reset and the limit, whole-project explanation with a page per ticket
+- 2026-12-21 expense splitter T1 foundation (Svelte 5 · TypeScript · Tailwind v4, build step): integer money in minor units, one allocate() with largest remainders and the payer winning ties (BigInt so amount × weight never loses digits), half-up conversion from the rate's decimal digits instead of floats (¥275 at 0.0062 → 171 cents), splits that add up in both currencies by weighting the converted total, Result types with errors that carry the numbers, fewest payments by dynamic programming over subsets (members − zero-sum groups) with greedy inside each group, checked against brute force, brand tokens in Tailwind @theme with one dark override block, no-flash theme from an inline head script, Latin-only WOFF2 fonts with a preload, pure parseRoute/toHash hash router, Repo interface with a guest implementation in sessionStorage, stored data accepted only if the domain functions can read it, $effect vs onMount (an effect that reads the state it writes loops forever), focus to the h1 on page change, landing visual built from real components, touch targets by pointer instead of width
