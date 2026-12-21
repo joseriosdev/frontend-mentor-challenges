@@ -703,7 +703,7 @@ Entry to insert at the **start** of the `projects` array for level `guru` in `do
   "url": "./guru/expense-splitter/dist/",
   "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/jevrqwe64mqi5lqob6sa.jpg",
   "name": "Expense Splitter",
-  "title": "SVELTE - TS - TAILWIND - SUPABASE",
+  "title": "Svelte - TS - Tailwind - SUPABASE",
   "subtitle": "Product Challenge"
 }
 ```

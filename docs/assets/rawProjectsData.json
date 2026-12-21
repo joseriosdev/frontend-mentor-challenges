@@ -15,7 +15,7 @@
                 "explanation": "./explanations/NW_faq-component.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/q_auto:good,w_900/Challenges/y4zn9ukalew5zbnodrjs.jpg",
                 "name": "FAQ component",
-                "title": "REACT",
+                "title": "React",
                 "tools": ["npm", "Create React App", "Jest", "Testing Library", "ESLint"],
                 "subtitle": ""
             },
@@ -88,7 +88,7 @@
                 "explanation": "./explanations/JR_expenses-chart-component.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/qqz8vfg0jzmrtk2liteo.jpg",
                 "name": "Expenses Chart Component",
-                "title": "SVELTE",
+                "title": "Svelte",
                 "tools": ["npm", "Vite", "Vitest", "Playwright", "Oxlint"],
                 "subtitle": ""
             },
@@ -97,7 +97,7 @@
                 "explanation": "./explanations/JR_product-list.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/hnwdoqpec5hxujjl1nj7.jpg",
                 "name": "Product List with Cart",
-                "title": "SolidJS - TS - TAILWIND - SASS",
+                "title": "SolidJS - TS - Tailwind - SASS",
                 "tools": ["npm", "Vite", "Vitest", "Playwright", "Oxlint"],
                 "subtitle": ""
             },
@@ -106,7 +106,7 @@
                 "explanation": "./explanations/JR_sunnyside.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/wqzotbyfysz9pbfk9jus.jpg",
                 "name": "Sunnyside Agency Landing Page",
-                "title": "ANGULAR - TS - SASS",
+                "title": "Angular - TS - SASS",
                 "tools": ["npm", "Angular CLI", "Vitest", "Playwright", "Oxlint"],
                 "subtitle": ""
             },
@@ -115,7 +115,7 @@
                 "explanation": "./explanations/JR_typing-test.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/urgzptajdim2zmd4eume.jpg",
                 "name": "Typing Speed Test",
-                "title": "REACT - TS",
+                "title": "React - TS",
                 "tools": ["npm", "Vite", "Vitest", "Playwright", "Oxlint", "CSS Modules"],
                 "subtitle": ""
             },
@@ -162,7 +162,7 @@
               "explanation": "./explanations/IN_ip-address-tracker.md",
               "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/ld4kxbjoxpqpjenak8w6.jpg",
               "name": "IP Address Tracker",
-              "title": "REACT - TS - TAILWIND - API",
+              "title": "React - TS - Tailwind - API",
               "tools": ["npm", "Vite", "Vitest", "Playwright", "Oxlint", "Leaflet"],
               "subtitle": ""
             },
@@ -171,7 +171,7 @@
                 "explanation": "./explanations/IN_space-tourism.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/x8skdsukkmwiwxejthio.jpg",
                 "name": "Space Tourism Website",
-                "title": "SVELTE - TS - TAILWIND",
+                "title": "Svelte - TS - Tailwind",
                 "tools": ["npm", "Vite", "Vitest", "Playwright", "Oxlint"],
                 "subtitle": ""
             },
@@ -180,7 +180,7 @@
                 "explanation": "./explanations/IN_weather-app.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/go73d9rjvzc8fsw13hy8.jpg",
                 "name": "Weather App",
-                "title": "REACT - TS - SASS - API",
+                "title": "React - TS - SASS - API",
                 "tools": ["npm", "Vite", "Vitest", "Playwright", "Oxlint", "CSS Modules"],
                 "subtitle": ""
             },
@@ -189,7 +189,7 @@
                 "explanation": "./explanations/IN_url-shortening-api.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/erg4fyzl3bu0r4kwcvvq.jpg",
                 "name": "URL Shortening API",
-                "title": "SVELTE - TS - TAILWIND - API",
+                "title": "Svelte - TS - Tailwind - API",
                 "tools": ["npm", "Vite", "Vitest", "Playwright", "Oxlint"],
                 "subtitle": ""
             },
@@ -198,7 +198,7 @@
                 "explanation": "./explanations/IN_calculator.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/kbiajeinu576ltgcclbt.jpg",
                 "name": "Calculator App",
-                "title": "ANGULAR - TS",
+                "title": "Angular - TS",
                 "tools": ["npm", "Angular CLI", "Vitest", "Playwright", "Oxlint"],
                 "subtitle": ""
             },
@@ -220,7 +220,7 @@
                 "url": "./advanced/rock-paper-scissors/dist/",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/fnzuxyyl1wwyscqgaiyc.jpg",
                 "name": "Rock, Paper, Scissors",
-                "title": "REACT - TS - TAILWIND",
+                "title": "React - TS - Tailwind",
                 "tools": ["npm", "Vite", "Vitest", "Playwright", "Oxlint"],
                 "subtitle": "",
                 "explanation": "./explanations/AD_rock-paper-scissors.md"
@@ -229,7 +229,7 @@
                 "url": "./advanced/rest-countries-api/dist/",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/yhq5ihanseyinzwblaw1.jpg",
                 "name": "REST Countries API",
-                "title": "REACT - TS - TAILWIND - API",
+                "title": "React - TS - Tailwind - API",
                 "tools": ["npm", "Vite", "Vitest", "Playwright", "Oxlint", "React Router", "Lucide"],
                 "subtitle": "",
                 "explanation": "./explanations/AD_rest-countries-api.md"
@@ -239,7 +239,7 @@
                 "explanation": "./explanations/AD_frontpage-feed-reader.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/i7jadhxqxallmkdkm4yc.jpg",
                 "name": "Frontpage Feed Reader",
-                "title": "REACT - TS - SASS",
+                "title": "React - TS - SASS",
                 "tools": ["npm", "Vite", "Vitest", "Playwright", "Oxlint", "React Router", "Lucide", "DOMPurify", "IndexedDB", "CSS Modules", "Netlify Functions"],
                 "subtitle": "Product Challenge"
             },
@@ -248,7 +248,7 @@
                 "explanation": "./explanations/AD_multi-step-form.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/v1676299213/Challenges/tn6hip0khjvu4qrhww7r.jpg",
                 "name": "Multi-step Form",
-                "title": "VUE - TS - SASS",
+                "title": "Vue - TS - SASS",
                 "tools": ["npm", "Vite", "Vitest", "Playwright", "Oxlint"],
                 "subtitle": ""
             }
@@ -262,7 +262,7 @@
                 "url": "./guru/personal-finance-app/dist/",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/dwt5ev1gzfkpc9opax77.jpg",
                 "name": "Personal Finance App",
-                "title": "SVELTE - TS - TAILWIND",
+                "title": "Svelte - TS - Tailwind",
                 "tools": ["npm", "Vite", "Vitest", "Playwright", "Oxlint"],
                 "subtitle": "",
                 "explanation": "./explanations/GU_personal-finance-app.md"

@@ -124,6 +124,7 @@ nav {
       padding: .5rem;
       height: 4.5rem;
       font-size: 1rem;
+      font-weight: 400; // Titan One has no bold: the h3 default (700) makes the browser fake it
       text-align: center;
       letter-spacing: .1rem;
       color: $black;
@@ -207,6 +208,7 @@ nav {
 
   .explain-modal-title {
     font-size: 1.2rem;
+    font-weight: 400; // no fake bold, like .card-title
     letter-spacing: .05rem;
   }
 }
