@@ -568,7 +568,7 @@ function buildTechChart(techs) {
     chart.append(toggle);
   }
 
-  chart.append(el('figcaption', 'report-caption', 'HTML/CSS and JavaScript are the base of the web, so they are intentionally left out of the first 10 bars and only appear in "Show all", counting the projects that list them on their card. A project counts once for each technology it uses, so the bars add up to more than the total. Select a bar to see what the technology is for and open its projects.'));
+  chart.append(el('figcaption', 'report-caption', 'A project counts once for each technology it uses, so the bars add up to more than the total. Select a bar to see what the technology is for and open its projects.'));
   return chart;
 }
 
