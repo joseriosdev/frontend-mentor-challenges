@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest';
-import { buildBills, summariseBills } from './bills';
+import { buildBills, queryBills, summariseBills } from './bills';
 import { TODAY, transactions } from './seed';
+import type { BillStatus } from './types';
 
-test('buildBills keeps one bill per vendor with its status, and summariseBills totals them', () => {
+test('bills: one per vendor with its status, totalled, searched and sorted', () => {
   const bills = buildBills(transactions, TODAY);
-  const vendorsWith = (status: string) =>
+  const vendorsWith = (status: BillStatus) =>
     bills.filter((bill) => bill.status === status).map(({ name }) => name).sort();
 
   expect(bills).toHaveLength(8);
@@ -26,4 +27,15 @@ test('buildBills keeps one bill per vendor with its status, and summariseBills t
     upcoming: { count: 4, amount: 19498 }, // includes the bills due soon
     dueSoon: { count: 2, amount: 5998 },
   });
+
+  // Unlike transactions, "Latest" starts with the earliest day of the month
+  const latest = queryBills(bills, { search: '', sort: 'latest' });
+  expect(latest.map(({ day }) => day)).toEqual([2, 3, 4, 11, 21, 23, 29, 30]);
+
+  // Sizes, not signed amounts: the smallest bill comes first
+  expect(queryBills(bills, { search: '', sort: 'lowest' })[0].name).toBe('Nimbus Data Storage');
+
+  // The search ignores case and surrounding spaces
+  const found = queryBills(bills, { search: ' ENERGY ', sort: 'latest' });
+  expect(found.map(({ name }) => name)).toEqual(['EcoFuel Energy']);
 });
