@@ -379,7 +379,7 @@ Entry to insert at the **start** of the `projects` array for level `junior` in `
   "url": "./junior/expenses-chart-component/dist/",
   "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/qqz8vfg0jzmrtk2liteo.jpg",
   "name": "Expenses Chart Component",
-  "title": "SVELTE - JS",
+  "title": "SVELTE",
   "subtitle": ""
 }
 ```

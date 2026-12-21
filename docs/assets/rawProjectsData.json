@@ -82,9 +82,10 @@
         "projects": [
             {
                 "url": "./junior/expenses-chart-component/dist/",
+                "explanation": "./explanations/JR_expenses-chart-component.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/qqz8vfg0jzmrtk2liteo.jpg",
                 "name": "Expenses Chart Component",
-                "title": "SVELTE - JS",
+                "title": "SVELTE",
                 "subtitle": ""
             },
             {
