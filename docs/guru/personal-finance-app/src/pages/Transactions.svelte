@@ -24,6 +24,14 @@
   const results = $derived(queryTransactions(transactions, query));
   const current = $derived(paginate(results, query.page, PAGE_SIZE));
 
+  let searchField: SearchField;
+  let list: HTMLElement;
+
+  // On a phone the pagination is a screen below the first row
+  function showListTop() {
+    if (list.getBoundingClientRect().top < 0) list.scrollIntoView({ block: 'start' });
+  }
+
   function hrefFor(page: number): string {
     return toHash({ page: 'transactions', query: { ...query, page } });
   }
@@ -34,6 +42,7 @@
 <Card class="flex flex-col gap-6">
   <div class="flex items-center gap-3 md:gap-6">
     <SearchField
+      bind:this={searchField}
       label="Search transaction"
       value={query.search}
       onsearch={(search) => router.filter({ search })}
@@ -66,14 +75,17 @@
   </p>
 
   {#if results.length > 0}
-    <TransactionTable transactions={current.items} />
+    <div bind:this={list} class="scroll-mt-6">
+      <TransactionTable transactions={current.items} />
+    </div>
     <div class="pt-6">
-      <Pagination page={current.page} pageCount={current.pageCount} {hrefFor} />
+      <Pagination page={current.page} pageCount={current.pageCount} {hrefFor} onpointerchange={showListTop} />
     </div>
   {:else}
     <div class="py-10 text-center text-grey-500">
       <p>No transactions match your search.</p>
-      <a href={toHash(routeTo('transactions'))} class="mt-2 inline-block font-bold text-grey-900 underline hover:no-underline">
+      <!-- This link disappears with the empty state, so the focus moves to the search field -->
+      <a href={toHash(routeTo('transactions'))} onclick={() => searchField.focus()} class="mt-2 inline-block font-bold text-grey-900 underline hover:no-underline">
         Clear filters
       </a>
     </div>

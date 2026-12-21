@@ -13,14 +13,14 @@ test('page through, filter with the keyboard and search transactions, then reloa
   await expect(currentPage).toHaveText('2');
   await expect(page).toHaveURL(/#\/transactions\?page=2$/);
 
-  // Keyboard only: Tab from the search field to the category filter, open it and pick an option
+  // Keyboard only: Tab from the search field to the category filter, open it and type to pick an option
   const category = page.getByRole('combobox', { name: 'Category' });
   await page.getByRole('searchbox', { name: 'Search transaction' }).focus();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await expect(category).toBeFocused();
   await page.keyboard.press('Enter');
-  for (let press = 0; press < 4; press++) await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('d');
   await page.keyboard.press('Enter');
 
   await expect(category).toHaveText('Dining Out');

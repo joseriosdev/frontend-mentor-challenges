@@ -3,11 +3,18 @@
 
   type Props = { label: string; value: string; onsearch: (text: string) => void };
   let { label, value, onsearch }: Props = $props();
+
+  let input: HTMLInputElement;
+
+  export function focus() {
+    input.focus();
+  }
 </script>
 
 <label class="relative block min-w-0 flex-1 md:max-w-80">
   <span class="sr-only">{label}</span>
   <input
+    bind:this={input}
     type="search"
     {value}
     placeholder={label}

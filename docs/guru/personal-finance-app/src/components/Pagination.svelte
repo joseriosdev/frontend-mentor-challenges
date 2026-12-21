@@ -2,8 +2,40 @@
   import { pageWindow } from '../lib/transactions';
   import Icon from './Icon.svelte';
 
-  type Props = { page: number; pageCount: number; hrefFor: (page: number) => string };
-  let { page, pageCount, hrefFor }: Props = $props();
+  type Props = {
+    page: number;
+    pageCount: number;
+    hrefFor: (page: number) => string;
+    /** Called after a mouse click or a tap changed the page, to scroll the list into view. */
+    onpointerchange?: () => void;
+  };
+  let { page, pageCount, hrefFor, onpointerchange }: Props = $props();
+
+  let nav: HTMLElement;
+  // How the user asked for the next page. Stays null for Back and Forward, which must not move anything.
+  let requestedBy: 'pointer' | 'keyboard' | null = null;
+
+  function request(event: MouseEvent, target: number) {
+    const opensElsewhere = event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
+    if (opensElsewhere || target === page) return;
+    requestedBy = event.detail === 0 ? 'keyboard' : 'pointer'; // Enter on a link is a click with detail 0
+  }
+
+  // Runs once the new page is in the DOM
+  $effect(() => {
+    void page;
+    if (requestedBy === null) return;
+    const pointer = requestedBy === 'pointer';
+    requestedBy = null;
+
+    // Prev and Next stop being links at the ends, and removing a focused link loses the focus
+    if (document.activeElement === document.body) {
+      const links = nav.querySelectorAll<HTMLElement>('[aria-current="page"]');
+      [...links].find((link) => link.offsetParent !== null)?.focus({ preventScroll: true });
+    }
+    // Only for the pointer: scrolling away would push the keyboard's focus off the screen
+    if (pointer) onpointerchange?.();
+  });
 
   const everyPage = $derived(Array.from({ length: pageCount }, (_, index) => index + 1));
 
@@ -23,6 +55,7 @@
   {#if target >= 1 && target <= pageCount}
     <a
       href={hrefFor(target)}
+      onclick={(event) => request(event, target)}
       aria-label={direction === 'prev' ? 'Previous page' : 'Next page'}
       class={['group', box, arrowBox, idle, hover]}
     >
@@ -44,6 +77,7 @@
         {:else}
           <a
             href={hrefFor(item)}
+            onclick={(event) => request(event, item)}
             aria-label={`Page ${item}`}
             aria-current={item === page ? 'page' : undefined}
             class={[
@@ -60,7 +94,7 @@
   </ul>
 {/snippet}
 
-<nav aria-label="Pagination" class="flex items-center justify-between gap-1">
+<nav bind:this={nav} aria-label="Pagination" class="flex items-center justify-between gap-1">
   {@render arrow('prev', page - 1)}
   <!-- Only one of the two lists is displayed, so only one is read and focused -->
   {@render pages(pageWindow(page, pageCount), 'flex md:hidden')}
