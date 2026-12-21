@@ -1074,4 +1074,191 @@ footer {
   }
 }
 
+/* ---------- Guided tour (first visit from the CV site) ---------- */
+
+.tour {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: none;
+  overflow: hidden;
+  color: $black;
+  background: transparent;
+  opacity: 0;
+  // allow-discrete keeps the dialog painted while it fades out.
+  transition: opacity 250ms ease, display 250ms allow-discrete, overlay 250ms allow-discrete;
+
+  &[open] {
+    opacity: 1;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  &::backdrop {
+    background: transparent; // the spotlight's shadow dims the page
+  }
+}
+
+.tour-spotlight {
+  position: absolute;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: 0 0 0 200vmax rgba(25, 25, 25, .75);
+  cursor: pointer;
+  transition: left 400ms ease, top 400ms ease, width 400ms ease, height 400ms ease;
+
+  &:disabled {
+    cursor: default;
+  }
+  // Pulsing ring around the highlighted element.
+  &:not(:disabled)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 3px solid $intermediate-color;
+    border-radius: inherit;
+    animation: tour-pulse 1.4s ease-in-out infinite;
+  }
+  &:focus-visible {
+    outline: 3px solid $white;
+    outline-offset: 4px;
+  }
+}
+
+.tour-card {
+  position: absolute;
+  width: min(350px, calc(100% - 24px));
+  padding: 1.1rem 1.2rem 1rem;
+  border-radius: 8px;
+  font-family: $secondary-font;
+  line-height: 1.5;
+  background-color: $white;
+  transition: left 400ms ease, top 400ms ease;
+
+  // Arrow pointing at the highlighted element.
+  &[data-side]::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--arrow-x) - 9px);
+    width: 18px;
+    height: 10px;
+    background-color: $white;
+    animation: tour-nudge 900ms ease-in-out infinite alternate;
+  }
+  &[data-side="below"]::before {
+    top: -9px;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  &[data-side="above"]::before {
+    bottom: -9px;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    animation-direction: alternate-reverse;
+  }
+}
+
+.tour-title {
+  margin-bottom: .3rem;
+  font-family: $font-stack;
+  font-size: 1.2rem;
+  font-weight: 400;
+}
+
+.tour-wave {
+  display: inline-block;
+  transform-origin: 70% 70%;
+  animation: tour-wave 1.6s ease-in-out 2;
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-top: 1rem;
+}
+
+.tour-dots {
+  display: flex;
+  gap: .35rem;
+  margin-right: auto;
+
+  span {
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background-color: $gray;
+    transition: background-color 250ms linear;
+  }
+  .is-active {
+    background-color: $black;
+  }
+}
+
+.tour-btn {
+  padding: .45rem .8rem;
+  border: none;
+  border-radius: 4px;
+  font: inherit;
+  font-size: .95rem;
+  color: $black;
+  background: transparent;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #e4e4e4;
+  }
+  &.is-main {
+    font-weight: 600;
+    color: $white;
+    background-color: $black;
+    &:hover {
+      background-color: #3a3a3a;
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid $black;
+    outline-offset: 2px;
+  }
+}
+
+// The "?" button is normally hidden until its card is hovered.
+.explain-btn.is-tour-target {
+  opacity: 1;
+}
+
+@keyframes tour-pulse {
+  50% {
+    transform: scale(1.08);
+    opacity: .5;
+  }
+}
+
+@keyframes tour-nudge {
+  to {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes tour-wave {
+  25%, 75% {
+    transform: rotate(18deg);
+  }
+  50% {
+    transform: rotate(-12deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour,
+  .tour *,
+  .tour *::before,
+  .tour *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 @import "media";

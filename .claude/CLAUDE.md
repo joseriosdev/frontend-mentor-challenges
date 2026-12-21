@@ -17,6 +17,7 @@ docs/                     # Deploy root (Netlify / GitHub Pages)
 ├── index.html            # Showcase page (tabs per difficulty level)
 ├── assets/
 │   ├── script.js         # Fetches rawProjectsData.json and renders the cards grid
+│   ├── tour.js           # Guided tour: only when document.referrer is the CV site, once (localStorage `tour-seen`)
 │   ├── rawProjectsData.json  # Source of truth for the showcase cards
 │   ├── techInfo.json     # One general description per tech, shown when a report bar is clicked
 │   ├── main.min.css      # COMPILED from /scss, do not edit by hand
