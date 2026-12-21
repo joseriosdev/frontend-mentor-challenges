@@ -16,8 +16,9 @@ class GroupsStore {
     // Groups already on screen stay there while they refresh
     if (this.#state.status === 'failed') this.#state = { status: 'loading' };
 
-    const result = await repo.listGroups();
-    if (!result.ok) {
+    // Any failure ends in "failed", never in a page that loads forever
+    const result = await repo.listGroups().catch(() => null);
+    if (!result?.ok) {
       this.#state = { status: 'failed' };
       return;
     }

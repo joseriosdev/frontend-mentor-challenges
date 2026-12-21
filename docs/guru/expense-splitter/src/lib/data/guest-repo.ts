@@ -5,11 +5,20 @@ import type { Repo, RepoError } from './repo';
 /** The version changes when the stored shape does, so old copies are ignored */
 const STORAGE_KEY = 'expense-splitter:guest-groups:v1';
 
-/** sessionStorage: a reload keeps the guest's changes, closing the tab discards them */
+/**
+ * sessionStorage: a reload keeps the guest's changes, closing the tab discards them.
+ *
+ * Storage is outside the app, like a network answer: a tab can still hold data saved by an
+ * older version. So the copy is only accepted if the functions that will use it can read it;
+ * otherwise it is thrown away and the guest starts again from the sample.
+ */
 function readStored(): GroupData[] | null {
   try {
     const stored: unknown = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
-    return Array.isArray(stored) ? (stored as GroupData[]) : null;
+    if (!Array.isArray(stored)) return null;
+    const groups = stored as GroupData[];
+    groups.forEach(summarize); // throws on a shape it can't read
+    return groups;
   } catch {
     return null;
   }

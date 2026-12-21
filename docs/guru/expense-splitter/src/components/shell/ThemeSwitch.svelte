@@ -18,7 +18,7 @@
   {#each options as { value, label, Icon } (value)}
     <label
       title={label}
-      class="grid size-11 cursor-pointer place-items-center rounded-md text-text-tertiary transition-colors hover:text-text-primary has-checked:bg-accent-subtle has-checked:text-accent has-focus-visible:outline-2 has-focus-visible:outline-focus lg:size-8 forced-colors:has-checked:outline-1"
+      class="grid size-11 cursor-pointer place-items-center rounded-md text-text-tertiary transition-colors hover:text-text-primary has-checked:bg-accent-subtle has-checked:text-accent has-focus-visible:outline-2 has-focus-visible:outline-focus pointer-fine:size-8 forced-colors:has-checked:outline-1"
     >
       <input type="radio" name={id} {value} bind:group={prefs.theme} class="sr-only" />
       <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
