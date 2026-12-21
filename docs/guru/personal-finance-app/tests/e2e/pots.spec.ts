@@ -35,6 +35,16 @@ test('move money between a pot and the balance on a phone', async ({ page }) => 
     await expect(page.getByText('27.95%')).toBeVisible();
   }
 
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
+  const expectNoSideScroll = async () => {
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  };
+  await expectNoSideScroll();
+
+  // The money left the balance: Overview reads the same state as Pots
+  await page.getByRole('link', { name: 'Overview' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeFocused();
+  await expect(page.getByText('Current Balance').locator('xpath=following-sibling::dd')).toHaveText('$4,436.00');
+  await expect(page.getByText('Total Saved').locator('xpath=following-sibling::p')).toHaveText('$1,320');
+  await expectNoSideScroll();
 });
