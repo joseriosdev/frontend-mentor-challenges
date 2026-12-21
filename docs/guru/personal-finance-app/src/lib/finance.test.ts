@@ -47,6 +47,8 @@ test('money only moves between the balance and the pots', () => {
   expect(deleted.balance).toBe(499500);
   expect(deleted.pots).toHaveLength(initialState.pots.length - 1);
 
+  expect(financeReducer(deleted, { type: 'reset' })).toEqual(initialState);
+
   // Impossible actions return the very same object
   const unchanged = (action: Parameters<typeof financeReducer>[1]) =>
     expect(financeReducer(initialState, action)).toBe(initialState);

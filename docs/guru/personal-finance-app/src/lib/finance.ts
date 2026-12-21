@@ -1,5 +1,6 @@
 import { CATEGORIES, THEMES } from './constants';
 import { sameName } from './pots';
+import { initialState } from './seed';
 import type { Action, Budget, FinanceState, Pot } from './types';
 
 /** A category and a theme can each be used by one budget only. */
@@ -21,7 +22,7 @@ function replacePot(pots: readonly Pot[], changed: Pot): Pot[] {
  * An impossible action returns the same state object. The forms validate first,
  * so that only guards against bugs.
  *
- * Money only moves: no action changes the balance plus the total of all pots.
+ * Money only moves: apart from reset, no action changes the balance plus the total of all pots.
  */
 export function financeReducer(state: FinanceState, action: Action): FinanceState {
   const { balance, budgets, pots } = state;
@@ -93,6 +94,9 @@ export function financeReducer(state: FinanceState, action: Action): FinanceStat
         pots: replacePot(pots, { ...pot, total: pot.total - amount }),
       };
     }
+
+    case 'reset':
+      return initialState;
   }
 }
 

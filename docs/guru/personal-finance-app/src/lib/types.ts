@@ -57,4 +57,5 @@ export type Action =
   | { type: 'pot/add'; pot: Pot }
   | { type: 'pot/edit'; id: string; name: string; target: Cents; theme: ThemeId }
   | { type: 'pot/delete'; id: string }
-  | { type: 'pot/deposit' | 'pot/withdraw'; id: string; amount: Cents };
+  | { type: 'pot/deposit' | 'pot/withdraw'; id: string; amount: Cents }
+  | { type: 'reset' };
