@@ -35,6 +35,7 @@
     align-self: end;
     width: 100%;
     height: var(--bar-height);
+    min-height: 0.25rem; /* a $0 day still needs something to hover */
     padding: 0;
     border: 0;
     border-radius: 0.25rem;
@@ -97,6 +98,28 @@
 
     .tooltip {
       font-size: 1.125rem;
+    }
+  }
+
+  /* High-contrast mode replaces background colors, and here the background is the data.
+     System colors keep the bars visible on whatever theme the user picked. */
+  @media (forced-colors: active) {
+    .bar {
+      --color: CanvasText;
+      --color-hover: CanvasText;
+
+      outline-color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .bar.today {
+      --color: Highlight;
+      --color-hover: Highlight;
+    }
+
+    .tooltip {
+      border: 1px solid;
+      forced-color-adjust: auto;
     }
   }
 

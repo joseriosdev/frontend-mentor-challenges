@@ -25,7 +25,10 @@ const moneyFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency
  * @returns {Expense[]}
  */
 export function parseExpenses(json) {
-  if (!Array.isArray(json)) throw new Error('Expenses must be an array');
+  // A week without spending is seven days at 0, so an empty list means broken data
+  if (!Array.isArray(json) || json.length === 0) {
+    throw new Error('Expenses must be a non-empty array');
+  }
 
   for (const item of json) {
     if (!DAY_NAMES.has(item?.day)) throw new Error(`Unknown day: ${item?.day}`);

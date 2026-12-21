@@ -43,6 +43,7 @@ describe('toBars', () => {
 describe('parseExpenses', () => {
   it('throws on data that is not a list of expenses', () => {
     expect(() => parseExpenses({})).toThrow();
+    expect(() => parseExpenses([])).toThrow();
     expect(() => parseExpenses([{ day: 'someday', amount: 1 }])).toThrow();
     expect(() => parseExpenses([{ day: 'mon', amount: '17' }])).toThrow();
   });
