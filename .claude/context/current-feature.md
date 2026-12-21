@@ -29,7 +29,7 @@ In Progress
 
 - [x] T5.1 `personal finance (T5): overview page as the home route` · check: matches the design at all three widths (with Total Saved $920); every link opens its page
 - [x] T5.2 `personal finance (T5): reset demo data` · check: after a confirmation, budgets, pots and balance return to the seed
-- [ ] T5.3 `personal finance (T5): upper limit for budgets and pot targets` · check: an amount above $999,999,999.99 shows its own message; stored data above it is refused
+- [x] T5.3 `personal finance (T5): upper limit for budgets and pot targets` · check: an amount above $999,999,999.99 shows its own message; stored data above it is refused
 - [ ] T5.4 `personal finance (T5): responsive and accessibility polish` · check: no horizontal scroll at 320, 375, 768, 1024, 1280 and 1440px, sidebar open and minimized; a full keyboard-only run works
 - [ ] T5.5 `personal finance (T5): check the balance in the pots browser test` · check: all 7 unit tests and 3 browser tests pass
 - [ ] T5.6 `personal finance (T5): build, showcase card and readme row` · check: with `npx serve docs`, the Guru tab shows the card, and it opens the app with working deep links

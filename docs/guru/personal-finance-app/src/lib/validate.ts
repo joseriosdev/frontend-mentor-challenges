@@ -1,3 +1,4 @@
+import { MAX_AMOUNT } from './constants';
 import { formatMoney, parseAmount } from './money';
 import { sameName } from './pots';
 import type { Budget, Category, Cents, Pot, ThemeId } from './types';
@@ -8,6 +9,7 @@ export type Validation<Value, Field extends string> =
   | { ok: false; errors: Partial<Record<Field, string>> };
 
 export const AMOUNT_ERROR = 'Enter an amount greater than 0, for example 50 or 49.99.';
+const LIMIT_ERROR = `Enter an amount of ${formatMoney(MAX_AMOUNT)} or less.`;
 
 /** The fields as the user left them: the amount is still text. */
 export type BudgetFields = { category: Category; maximum: string; theme: ThemeId };
@@ -18,17 +20,18 @@ export function validateBudget(
   others: readonly Budget[],
 ): Validation<Budget, keyof BudgetFields> {
   const cents = parseAmount(maximum);
+  const tooHigh = cents !== null && cents > MAX_AMOUNT;
   const categoryTaken = others.some((budget) => budget.category === category);
   const themeTaken = others.some((budget) => budget.theme === theme);
 
-  if (cents !== null && !categoryTaken && !themeTaken) {
+  if (cents !== null && !tooHigh && !categoryTaken && !themeTaken) {
     return { ok: true, value: { category, maximum: cents, theme } };
   }
   return {
     ok: false,
     errors: {
       category: categoryTaken ? 'This category already has a budget.' : undefined,
-      maximum: cents === null ? AMOUNT_ERROR : undefined,
+      maximum: cents === null ? AMOUNT_ERROR : tooHigh ? LIMIT_ERROR : undefined,
       theme: themeTaken ? 'Another budget already uses this theme.' : undefined,
     },
   };
@@ -39,6 +42,12 @@ export type PotFields = { name: string; target: string; theme: ThemeId };
 function potNameError(name: string, others: readonly Pot[]): string | undefined {
   if (name === '') return 'Enter a name for this pot.';
   if (others.some((pot) => sameName(pot.name, name))) return 'You already have a pot with this name.';
+}
+
+function potTargetError(target: Cents | null, saved: Cents): string | undefined {
+  if (target === null) return AMOUNT_ERROR;
+  if (target > MAX_AMOUNT) return LIMIT_ERROR;
+  if (target < saved) return `The target can't be lower than the ${formatMoney(saved)} already saved.`;
 }
 
 /** Others are the pots that aren't being edited. Saved is what the edited pot already holds. */
@@ -52,21 +61,17 @@ export function validatePot(
   const target = parseAmount(fields.target);
 
   const nameError = potNameError(name, others);
+  const targetError = potTargetError(target, saved);
   const themeTaken = others.some((pot) => pot.theme === theme);
 
-  if (target !== null && target >= saved && !nameError && !themeTaken) {
+  if (target !== null && !targetError && !nameError && !themeTaken) {
     return { ok: true, value: { name, target, theme } };
   }
   return {
     ok: false,
     errors: {
       name: nameError,
-      target:
-        target === null
-          ? AMOUNT_ERROR
-          : target < saved
-            ? `The target can't be lower than the ${formatMoney(saved)} already saved.`
-            : undefined,
+      target: targetError,
       theme: themeTaken ? 'Another pot already uses this theme.' : undefined,
     },
   };

@@ -43,6 +43,9 @@ export const SORTS = [
 
 export const PAGE_SIZE = 10;
 
+/** The highest budget or pot target, in cents: $999,999,999.99. More breaks the layout, and in the end the cents. */
+export const MAX_AMOUNT = 99_999_999_999;
+
 export const STORAGE_KEY = 'personal-finance-app:v1';
 export const SIDEBAR_KEY = 'personal-finance-app:sidebar';
 

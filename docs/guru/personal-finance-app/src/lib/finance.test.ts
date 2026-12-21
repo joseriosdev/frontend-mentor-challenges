@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { MAX_AMOUNT } from './constants';
 import { financeReducer, parseStored } from './finance';
 import { initialState } from './seed';
 import type { FinanceState } from './types';
@@ -18,6 +19,8 @@ test('stored state: a valid one is used, anything else is refused', () => {
   const withBudget = (changes: object) =>
     parse({ ...initialState, budgets: [{ ...budget, ...changes }, ...otherBudgets] });
   expect(withBudget({ maximum: 49.99 })).toBeNull(); // cents are integers
+  expect(withBudget({ maximum: MAX_AMOUNT })).not.toBeNull();
+  expect(withBudget({ maximum: MAX_AMOUNT + 1 })).toBeNull();
   expect(withBudget({ category: 'Holidays' })).toBeNull();
   expect(withBudget({ theme: '#277C78' })).toBeNull();
   expect(withBudget({ category: 'Bills' })).toBeNull(); // two budgets for one category
