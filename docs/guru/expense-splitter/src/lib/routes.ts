@@ -11,6 +11,8 @@ export type Route =
   /** Starts guest mode, then goes to the groups: the link to share */
   | { page: 'guest' }
   | { page: 'groups' }
+  | { page: 'newGroup' }
+  | { page: 'groupSettings'; groupId: string }
   /** The timeline's filters live in the address, so reload and Back keep them */
   | { page: 'group'; groupId: string; tab: GroupTab; filters: TimelineFilters; form?: ExpenseFormRoute }
   | { page: 'notFound' };
@@ -42,6 +44,7 @@ function parseGroupPath(path: string, query: string): Route | null {
   if (expenseId !== null) {
     return { page: 'group', groupId, tab: 'expenses', filters: filters(), form: { mode: 'edit', expenseId } };
   }
+  if (segment === 'settings' && extra === undefined) return { page: 'groupSettings', groupId };
   const tab = GROUP_TABS.find((known) => known === segment && known !== 'expenses');
   // Only the Expenses tab has a timeline to filter
   if (tab && extra === undefined) return { page: 'group', groupId, tab, filters: NO_FILTERS };
@@ -59,6 +62,8 @@ export function parseRoute(hash: string): Route {
       return { page: 'guest' };
     case '/app':
       return { page: 'groups' };
+    case '/app/new':
+      return { page: 'newGroup' };
   }
   return parseGroupPath(path, query) ?? { page: 'notFound' };
 }
@@ -77,6 +82,10 @@ export function toHash(route: LinkableRoute): string {
       return '#/guest';
     case 'groups':
       return '#/app';
+    case 'newGroup':
+      return '#/app/new';
+    case 'groupSettings':
+      return `#/app/g/${encodeURIComponent(route.groupId)}/settings`;
     case 'group': {
       const base = `#/app/g/${encodeURIComponent(route.groupId)}`;
       if (route.tab !== 'expenses') return `${base}/${route.tab}`;
@@ -96,5 +105,7 @@ export function toHash(route: LinkableRoute): string {
  * and so is the expense form over it: changing tabs keeps the scroll position.
  */
 export function pageKey(route: Route): string {
-  return route.page === 'group' ? `group:${route.groupId}` : route.page;
+  if (route.page === 'group') return `group:${route.groupId}`;
+  if (route.page === 'groupSettings') return `settings:${route.groupId}`;
+  return route.page;
 }

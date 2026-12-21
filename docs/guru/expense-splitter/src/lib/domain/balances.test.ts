@@ -2,6 +2,8 @@ import { expect, test } from 'vitest';
 import sample from '../../data/sample-groups.json';
 import { fromSample } from '../data/sample';
 import { directDebts, memberBalances } from './balances';
+import { convertLedger } from './groups';
+import type { UsdRates } from './rates';
 import { simplifyDebts, type Net } from './simplify';
 
 const groups = fromSample(sample);
@@ -29,6 +31,16 @@ test('memberBalances matches the expected totals of the sample groups and always
 
   const [japan] = groups;
   expect(memberBalances(japan.group.members, japan.ledger)[0]).toMatchObject({ paid: 112304, share: 75658 });
+
+  // Changing a group's currency converts everything again, and nothing stops adding up
+  const usd = { USD: 1, EUR: 0.926, GBP: 0.792, JPY: 151.6, CAD: 1.357, AUD: 1.534 } as UsdRates;
+  for (const { group, ledger } of groups) {
+    const converted = convertLedger(ledger, 'EUR', usd);
+    expect(sum(memberBalances(group.members, converted).map(({ net }) => net))).toBe(0);
+    for (const expense of converted.expenses) {
+      expect(sum(expense.splits.map((split) => split.baseAmount))).toBe(expense.baseAmount);
+    }
+  }
 });
 
 test('simplifyDebts finds the fewest payments, and paying them leaves everyone at 0', () => {

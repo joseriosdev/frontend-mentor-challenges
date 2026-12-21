@@ -1,9 +1,11 @@
 import type { Repo, RepoError } from '../data/repo';
 import { directDebts, isSettled, memberBalances, type MemberBalance } from '../domain/balances';
 import { putExpense, removeExpense } from '../domain/expenses';
+import { convertLedger } from '../domain/groups';
 import { checkPayment, type PaymentError } from '../domain/payments';
 import { simplifyDebts } from '../domain/simplify';
-import { err, ok, type Day, type Expense, type Group, type Ledger, type Minor, type Result, type Settlement } from '../domain/types';
+import type { UsdRates } from '../domain/rates';
+import { err, ok, type Currency, type CustomCategory, type Day, type Expense, type Group, type Ledger, type Member, type Minor, type Result, type Settlement } from '../domain/types';
 import { groups } from './groups.svelte';
 
 export interface PaymentInput {
@@ -142,6 +144,42 @@ export class GroupStore {
     }
     void groups.load(this.#repo);
     return ok(undefined);
+  }
+
+  // ---- Settings: rare and deliberate, so they wait for the repo instead of being optimistic --
+
+  updateDetails = (details: Pick<Group, 'name' | 'description'>) =>
+    this.#afterRepo(() => this.#repo.updateGroup(this.#groupId, details));
+
+  /** Converts every amount here, with the domain's functions; the repo saves it all at once */
+  changeCurrency(currency: Currency, usd: UsdRates): Promise<Result<void, RepoError>> {
+    if (this.#state.status !== 'ready') return Promise.resolve(err('unavailable'));
+    const ledger = convertLedger(this.#state.ledger, currency, usd);
+    return this.#afterRepo(() => this.#repo.changeCurrency(this.#groupId, currency, ledger));
+  }
+
+  saveMember = (member: Member) => this.#afterRepo(() => this.#repo.saveMember(this.#groupId, member));
+  removeMember = (memberId: string) => this.#afterRepo(() => this.#repo.removeMember(this.#groupId, memberId));
+  saveCategory = (category: CustomCategory) => this.#afterRepo(() => this.#repo.saveCategory(this.#groupId, category));
+  deleteCategory = (categoryId: string) => this.#afterRepo(() => this.#repo.deleteCategory(this.#groupId, categoryId));
+
+  async deleteGroup(): Promise<Result<void, RepoError>> {
+    const result = await this.#repo.deleteGroup(this.#groupId).catch(() => err('unavailable' as const));
+    if (result.ok) void groups.load(this.#repo);
+    return result;
+  }
+
+  /**
+   * Runs a change, then reads the group again from the repo: what is shown is what was
+   * saved, including what the repo decided (a member deleted or only marked as removed).
+   */
+  async #afterRepo<T>(change: () => Promise<Result<T, RepoError>>): Promise<Result<T, RepoError>> {
+    const result = await change().catch(() => err('unavailable' as const));
+    if (!result.ok) return result;
+    const [group, ledger] = await Promise.all([this.#repo.getGroup(this.#groupId), this.#repo.getLedger(this.#groupId)]);
+    if (group.ok && ledger.ok) this.#state = { status: 'ready', group: group.value, ledger: ledger.value };
+    void groups.load(this.#repo);
+    return result;
   }
 
   #updateLedger(change: (ledger: Ledger) => Ledger): void {

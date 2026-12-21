@@ -1,6 +1,7 @@
 <script lang="ts">
   import Handshake from '@lucide/svelte/icons/handshake';
   import Plus from '@lucide/svelte/icons/plus';
+  import Settings from '@lucide/svelte/icons/settings';
   import { onMount, tick, untrack } from 'svelte';
   import BalanceCard from '../components/balances/BalanceCard.svelte';
   import MemberBalances from '../components/balances/MemberBalances.svelte';
@@ -323,6 +324,10 @@
         <Button onclick={settleUp} aria-haspopup="dialog">
           <Handshake size={18} strokeWidth={1.75} aria-hidden="true" />
           Settle up
+        </Button>
+        <Button href={toHash({ page: 'groupSettings', groupId })} class="px-3">
+          <Settings size={18} strokeWidth={1.75} aria-hidden="true" />
+          <span class="sr-only">Group settings</span>
         </Button>
       </div>
     {/if}

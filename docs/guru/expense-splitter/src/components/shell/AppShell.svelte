@@ -25,7 +25,7 @@
   // The top bar names the group being viewed, as the sidebar does on desktop
   const title = $derived.by(() => {
     const route = router.route;
-    if (route.page !== 'group' || groups.state.status !== 'ready') return null;
+    if ((route.page !== 'group' && route.page !== 'groupSettings') || groups.state.status !== 'ready') return null;
     return groups.state.groups.find(({ id }) => id === route.groupId)?.name ?? null;
   });
 

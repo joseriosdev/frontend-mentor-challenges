@@ -36,9 +36,26 @@ export const CATEGORY_LOOK: Record<PresetCategory, CategoryLook> = {
   Other: preset('Other', CircleEllipsis, 'other'),
 };
 
+/**
+ * The colors a custom category can take: the preset ones, saved by name ("transport"), not
+ * as a hex value. The name becomes a token, so a custom category follows the theme too.
+ */
+export const CATEGORY_TONES = [
+  'food', 'transport', 'accommodation', 'housing', 'entertainment', 'shopping', 'utilities', 'groceries', 'other',
+] as const;
+
+/** What a screen reader says for each swatch: the color, as the eye sees it */
+export const TONE_NAMES: Record<(typeof CATEGORY_TONES)[number], string> = {
+  food: 'Orange', transport: 'Blue', accommodation: 'Violet', housing: 'Teal', entertainment: 'Pink',
+  shopping: 'Amber', utilities: 'Lime', groceries: 'Green', other: 'Gray',
+};
+
+export const toneColor = (tone: string): string =>
+  CATEGORY_TONES.some((known) => known === tone) ? `var(--color-category-${tone})` : 'var(--color-category-other)';
+
 /** Custom categories use the tag icon and the color picked for them */
 export function categoryLook(ref: CategoryRef, custom: readonly CustomCategory[]): CategoryLook {
   if (ref.kind === 'preset') return CATEGORY_LOOK[ref.name];
   const found = custom.find(({ id }) => id === ref.id);
-  return found ? { name: found.name, Icon: Tag, color: found.color } : CATEGORY_LOOK.Other;
+  return found ? { name: found.name, Icon: Tag, color: toneColor(found.color) } : CATEGORY_LOOK.Other;
 }

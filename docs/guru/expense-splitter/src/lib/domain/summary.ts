@@ -24,7 +24,8 @@ export function summarize({ group, ledger }: GroupData): GroupSummary {
     name: group.name,
     description: group.description,
     currency: group.currency,
-    members: group.members,
+    // The card shows who is in the group now
+    members: group.members.filter(({ removedAt }) => !removedAt),
     expenseCount: ledger.expenses.length,
     total: ledger.expenses.reduce((sum, { baseAmount }) => sum + baseAmount, 0),
     net: balances.find(({ memberId }) => memberId === self?.id)?.net ?? 0,

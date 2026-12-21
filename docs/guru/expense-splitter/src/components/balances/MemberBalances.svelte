@@ -10,7 +10,9 @@
   const LIMIT = 8;
   let showAll = $state(false);
 
-  const shown = $derived(showAll ? balances : balances.slice(0, LIMIT));
+  // Removed members are always at 0: listing them would only add noise
+  const current = $derived(balances.filter(({ memberId }) => !memberOf(group, memberId).removedAt));
+  const shown = $derived(showAll ? current : current.slice(0, LIMIT));
   // Bars are sized against the largest balance, so the biggest one reaches the edge
   const largest = $derived(Math.max(1, ...balances.map(({ net }) => Math.abs(net))));
 </script>

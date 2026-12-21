@@ -4,6 +4,7 @@
   import { amountErrorText, decimalsOf, formatMoney, parseAmount } from '../../lib/domain/money';
   import { checkPayment, paymentErrorText } from '../../lib/domain/payments';
   import type { Day, Group, Minor, Result } from '../../lib/domain/types';
+  import { activeMembers } from '../../lib/domain/groups';
   import { memberOf } from '../../lib/members';
   import type { PaymentInput, SaveError } from '../../lib/stores/group.svelte';
   import { prefs } from '../../lib/stores/prefs.svelte';
@@ -40,6 +41,8 @@
   let saving = $state(false);
   let saveError = $state<string | null>(null);
 
+  // Removed members are settled by definition: there is nothing to pay them
+  const members = $derived(activeMembers(group));
   const name = (memberId: string, start = false) => {
     const member = memberOf(group, memberId);
     return member.isSelf ? (start ? 'You' : 'you') : member.name;
@@ -111,7 +114,7 @@
     <label class="block text-sm font-medium">
       From
       <select bind:value={from} class={field}>
-        {#each group.members as member (member.id)}
+        {#each members as member (member.id)}
           <option value={member.id}>{member.isSelf ? `${member.name} (you)` : member.name}</option>
         {/each}
       </select>
@@ -125,7 +128,7 @@
         aria-invalid={pairError ? 'true' : undefined}
         aria-describedby={pairError ? `${id}-pair` : undefined}
       >
-        {#each group.members as member (member.id)}
+        {#each members as member (member.id)}
           <option value={member.id}>{member.isSelf ? `${member.name} (you)` : member.name}</option>
         {/each}
       </select>

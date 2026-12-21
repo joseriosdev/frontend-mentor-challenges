@@ -47,6 +47,15 @@
   const id = $props.id();
   const editing = untrack(() => expense !== undefined);
   const selfId = untrack(() => (group.members.find(({ isSelf }) => isSelf) ?? group.members[0]).id);
+  /**
+   * Removed members aren't offered for new expenses. An old expense still shows the ones it
+   * has, so editing it never drops someone silently.
+   */
+  const members = untrack(() =>
+    group.members.filter(
+      ({ id: m, removedAt }) => !removedAt || expense?.paidBy === m || expense?.splits.some((split) => split.memberId === m),
+    ),
+  );
 
   /** `0.00659631`, with the separator of the person's number format */
   const rateToText = (rate: number) =>
@@ -55,7 +64,7 @@
   // Read once: the form starts from these (a blank expense, or the one being edited), then
   // belongs to the person typing. They are also what "unsaved changes" is measured against.
   const start = untrack(() => {
-    const everyone: SplitDraft = { type: 'equal', included: group.members.map(({ id: m }) => m), texts: {}, shares: {} };
+    const everyone: SplitDraft = { type: 'equal', included: members.map(({ id: m }) => m), texts: {}, shares: {} };
     if (!expense) {
       return {
         amountText: '',
@@ -104,7 +113,7 @@
 
   const money = (value: Minor) => formatMoney(value, currency, prefs.numberFormat);
   const amount = $derived(parseAmount(amountText, currency, prefs.numberFormat));
-  const memberIds = $derived(group.members.map((member) => member.id));
+  const memberIds = members.map((member) => member.id);
   const read = $derived(readSplit(splitDraft, memberIds, currency, prefs.numberFormat));
   const split = $derived(read.input);
   const parts = $derived(amount.ok ? computeSplits(amount.value, split, paidBy) : null);
@@ -410,12 +419,12 @@
     </p>
 
     <!-- 5. Paid by -->
-    <MemberPicker mode="radio" legend="Paid by" members={group.members} value={paidBy} onchange={(next) => (paidBy = next)} />
+    <MemberPicker mode="radio" legend="Paid by" {members} value={paidBy} onchange={(next) => (paidBy = next)} />
 
     <!-- 6. Split: switching types keeps the members and starts from the current result -->
     <div bind:this={splitBox} onfocusout={() => (touched.split = true)}>
       <SplitEditor
-        members={group.members}
+        {members}
         bind:draft={splitDraft}
         input={split}
         invalid={read.invalid}

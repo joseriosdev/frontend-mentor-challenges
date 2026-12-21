@@ -38,6 +38,8 @@ export interface Member {
   email?: string;
   color: string;
   isSelf: boolean;
+  /** Set when a member with history leaves: kept in past expenses, not offered for new ones */
+  removedAt?: string;
 }
 
 export type SplitType = 'equal' | 'exact' | 'percent' | 'shares';
