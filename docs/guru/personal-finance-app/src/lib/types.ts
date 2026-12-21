@@ -19,6 +19,17 @@ export type Transaction = {
   recurring: boolean;
 };
 
+export type BillStatus = 'paid' | 'due-soon' | 'upcoming';
+
+/** A monthly bill, worked out from a vendor's latest recurring transaction. */
+export type Bill = Pick<Transaction, 'id' | 'avatar' | 'name'> & {
+  /** Always positive: a bill has a size, not a direction. */
+  amount: Cents;
+  /** Day of the month it is due, 1 to 31. */
+  day: number;
+  status: BillStatus;
+};
+
 /** A category has at most one budget, so the category is its key. */
 export type Budget = { category: Category; maximum: Cents; theme: ThemeId };
 
