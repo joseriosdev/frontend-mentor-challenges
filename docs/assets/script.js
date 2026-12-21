@@ -479,6 +479,7 @@ function buildReport(levels) {
   return {
     total: projects.length,
     explained: projects.filter(proj => proj.explanation).length,
+    fullstack: projects.filter(proj => /full-?\s?stack/i.test(proj.subtitle)).length,
     collaborative: projects.filter(proj => /collaborative/i.test(proj.subtitle)).length,
     knowledgeSharing: projects.filter(proj => /knowledge sharing/i.test(proj.subtitle)).length,
     levels: levels.map(level => ({ level: level.level, count: level.projects.length })),
@@ -515,13 +516,14 @@ function renderReport(levels) {
   // Stat tiles
   const tiles = el('div', 'report-tiles');
   [
-    [report.total, 'Projects'],
-    [report.explained, 'With explanation'],
+    [report.total, 'Projects', `${report.explained} with explanation`],
+    [report.fullstack, 'Fullstack'],
     [report.collaborative, 'Collaborative'],
     [report.knowledgeSharing, 'Knowledge sharing'],
-  ].forEach(([value, label]) => {
+  ].forEach(([value, label, note]) => {
     const tile = el('div', 'report-tile');
     tile.append(el('strong', 'report-tile-value', value), el('span', 'report-tile-label', label));
+    if (note) tile.append(el('span', 'report-tile-note', note));
     tiles.append(tile);
   });
 

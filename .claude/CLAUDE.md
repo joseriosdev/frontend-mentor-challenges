@@ -84,7 +84,7 @@ It writes `.claude/specs/<level>_<project_name>.md` (snake_case), with mandatory
      "subtitle": ""
    }
    ```
-   - `title` = tech stack shown on the card; `subtitle` = optional tag such as `Collaborative`.
+   - `title` = tech stack shown on the card; `subtitle` = optional tag such as `Collaborative`. The projects report counts the `Fullstack`, `Collaborative` and `Knowledge Sharing` tags in its tiles.
    - `tools` = optional list of everything else the project uses (npm, Vite, Vitest, Playwright, Oxlint, libraries...), in its usual spelling. It is not shown on the card; the projects report lists it behind "Show all". HTML/CSS and JS are never in the report's first 10 bars, only behind "Show all". A tech that is new to the repo also needs a 1-2 sentence general description (why it exists, not how the project uses it) in `docs/assets/techInfo.json`, keyed by the name shown in the report.
    - External projects use an absolute `url`.
    - Optional `"explanation": "./explanations/<PREFIX>_<project>.md"` (`NW`, `JR`, `IN`, `AD`, `GU`): the saved `/feature explain` output in `docs/explanations/`. When set, the card shows a `?` button that opens it in a modal (rendered with marked + DOMPurify, loaded from a CDN on first open; links relative to the repo root are rewritten to GitHub). A file with several `#` (H1) headings, written for projects built in several tickets, opens as pages with a pill navigation: `# Overview` (hero, ticket cards, summary cards), one `# T<n> · ...` page per ticket, `# Tooling & Commands` and `# Wrap-up` (format in the explain action of `/feature`).
