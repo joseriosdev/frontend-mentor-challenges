@@ -1,0 +1,119 @@
+@import "tailwindcss";
+/* dist/ is committed: without this, Tailwind would scan its own old build */
+@source not "../dist";
+
+@font-face {
+  font-family: 'Public Sans';
+  src: url('./assets/fonts/PublicSans-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@theme {
+  /* Removes Tailwind's default palette: only the design's colors exist */
+  --color-*: initial;
+  --color-beige-500: #98908b;
+  --color-beige-100: #f8f4f0;
+  --color-grey-900: #201f24;
+  --color-grey-500: #696868;
+  --color-grey-300: #b3b3b3;
+  --color-grey-100: #f2f2f2;
+  --color-white: #ffffff;
+  --color-green: #277c78;
+  --color-red: #c94736;
+
+  --font-sans: 'Public Sans', Arial, sans-serif;
+  --shadow-dropdown: 0 4px 24px hsl(0 0% 0% / 0.25);
+}
+
+/* Text presets of the design */
+@utility type-1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+@utility type-2 {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+@utility type-3 {
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 700;
+}
+
+@utility type-4 {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+@utility type-5 {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+@layer base {
+  body {
+    @apply type-4 bg-beige-100 text-grey-900;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-green);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Verse tooltip: the verse text shows above the footer on hover and keyboard focus */
+:where(:has(> .verse)) {
+  position: relative;
+}
+
+.verse-tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 1100;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 32px));
+  padding: 10px 14px;
+  border: 1px solid hsl(0 0% 100% / 0.15);
+  border-radius: 8px;
+  background-color: hsl(222 24% 14%);
+  box-shadow: 0 8px 24px hsl(0 0% 0% / 0.25);
+  color: hsl(0 0% 100%);
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-align: center;
+  text-transform: none;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
+}
+
+.verse:hover .verse-tip,
+.verse:focus-visible .verse-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verse-tip {
+    transition: none;
+  }
+}

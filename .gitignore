@@ -100,3 +100,14 @@ blob-report/
 !docs/junior/expenses-chart-component/.oxlintrc.json
 !docs/junior/expenses-chart-component/public/data.json
 !docs/junior/expenses-chart-component/dist/data.json
+
+# personal-finance-app (Svelte + TS + Tailwind): keep config and seed data, build output in dist/ is committed
+!docs/guru/personal-finance-app/package.json
+!docs/guru/personal-finance-app/package-lock.json
+!docs/guru/personal-finance-app/tsconfig*.json
+!docs/guru/personal-finance-app/.oxlintrc.json
+!docs/guru/personal-finance-app/src/data/data.json
+# premium challenge design files must never be uploaded
+*.fig
+*.sketch
+*.xd
