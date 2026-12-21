@@ -1,5 +1,5 @@
 import { summarize, type GroupSummary } from '../domain/summary';
-import { err, ok, type GroupData, type Result } from '../domain/types';
+import { err, ok, type Group, type GroupData, type Ledger, type Result } from '../domain/types';
 import type { Repo, RepoError } from './repo';
 
 /** The version changes when the stored shape does, so old copies are ignored */
@@ -38,6 +38,24 @@ export class GuestRepo implements Repo {
   async listGroups(): Promise<Result<GroupSummary[], RepoError>> {
     const groups = await this.#load();
     return groups.ok ? ok(groups.value.map(summarize)) : groups;
+  }
+
+  // Copies, as a server would send: a store can never change the repo's data by accident
+  async getGroup(groupId: string): Promise<Result<Group, RepoError>> {
+    const found = await this.#find(groupId);
+    return found.ok ? ok(structuredClone(found.value.group)) : found;
+  }
+
+  async getLedger(groupId: string): Promise<Result<Ledger, RepoError>> {
+    const found = await this.#find(groupId);
+    return found.ok ? ok(structuredClone(found.value.ledger)) : found;
+  }
+
+  async #find(groupId: string): Promise<Result<GroupData, RepoError>> {
+    const groups = await this.#load();
+    if (!groups.ok) return groups;
+    const found = groups.value.find(({ group }) => group.id === groupId);
+    return found ? ok(found) : err('notFound');
   }
 
   async #load(): Promise<Result<GroupData[], RepoError>> {

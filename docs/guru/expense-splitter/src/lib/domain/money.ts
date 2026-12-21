@@ -101,6 +101,12 @@ export function formatSigned(amount: Minor, currency: Currency, format: NumberFo
   return (amount > 0 ? '+' : '') + formatMoney(amount, currency, format);
 }
 
+/** A balance in words, for screen readers: the sign alone is easy to miss when listening */
+export function spokenBalance(net: Minor, currency: Currency): string {
+  if (net === 0) return 'you are settled up';
+  return `${net > 0 ? 'you are owed' : 'you owe'} ${spokenMoney(net, currency)}`;
+}
+
 /** For screen readers: "216 dollars and 46 cents". The sign is left to the sentence around it. */
 export function spokenMoney(amount: Minor, currency: Currency): string {
   const info = CURRENCY_INFO[currency];
