@@ -13,6 +13,11 @@ test('parseRoute accepts any hash and toHash writes it back in its canonical for
   // Unknown values fall back to the defaults, and defaults are left out
   expect(toHash(parseRoute('#/transactions?sort=nope&page=-1'))).toBe('#/transactions');
 
+  // Bills have no category filter or pages
+  expect(toHash(parseRoute('#/recurring-bills?category=bills&page=2&sort=highest'))).toBe(
+    '#/recurring-bills?sort=highest',
+  );
+
   // An unknown page goes home
   expect(parseRoute('#/nope').page).toBe(PAGES[0].id);
 });

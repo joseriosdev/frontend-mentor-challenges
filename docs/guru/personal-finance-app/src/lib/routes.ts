@@ -7,6 +7,7 @@ import type { Category, ListPageId, ListQuery, PageId, Route } from './types';
  */
 export const PAGES: readonly { id: PageId; label: string }[] = [
   { id: 'transactions', label: 'Transactions' },
+  { id: 'recurring-bills', label: 'Recurring Bills' },
 ];
 
 export const DEFAULT_QUERY: ListQuery = {
@@ -30,15 +31,22 @@ export function routeTo(page: PageId): Route {
   return isListPage(page) ? { page, query: DEFAULT_QUERY } : { page };
 }
 
-function parseQuery(text: string): ListQuery {
+function parseQuery(listPage: ListPageId, text: string): ListQuery {
   const params = new URLSearchParams(text);
   const sort = params.get('sort');
   const category = params.get('category');
   const page = params.get('page') ?? '';
 
-  return {
+  const shared = {
+    ...DEFAULT_QUERY,
     search: params.get('search') ?? DEFAULT_QUERY.search,
     sort: SORTS.find(({ id }) => id === sort)?.id ?? DEFAULT_QUERY.sort,
+  };
+  // Bills have no category filter or pages, so those parameters are dropped from the URL
+  if (listPage === 'recurring-bills') return shared;
+
+  return {
+    ...shared,
     category: CATEGORIES.find((name) => categorySlug(name) === category) ?? DEFAULT_QUERY.category,
     page: /^[1-9]\d{0,5}$/.test(page) ? Number(page) : DEFAULT_QUERY.page,
   };
@@ -51,7 +59,7 @@ function parseQuery(text: string): ListQuery {
 export function parseRoute(hash: string): Route {
   const [path, ...rest] = hash.replace(/^#\/?/, '').split('?');
   const page = PAGES.find(({ id }) => id === path.toLowerCase())?.id ?? PAGES[0].id;
-  return isListPage(page) ? { page, query: parseQuery(rest.join('?')) } : { page };
+  return isListPage(page) ? { page, query: parseQuery(page, rest.join('?')) } : { page };
 }
 
 /** The one canonical hash of a route. Defaults are left out: '#/transactions'. */
