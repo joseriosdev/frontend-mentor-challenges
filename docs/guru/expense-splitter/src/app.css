@@ -1,0 +1,4 @@
+/* Sources are listed by hand: dist/ is committed, and Tailwind must not scan its own old build */
+@import "tailwindcss" source(none);
+@source "./";
+@source "../index.html";

@@ -113,3 +113,15 @@ blob-report/
 *.fig
 *.sketch
 *.xd
+
+# expense-splitter (Svelte + TS + Tailwind + Supabase): keep config and sample data, build output in dist/ is committed
+!docs/guru/expense-splitter/package.json
+!docs/guru/expense-splitter/package-lock.json
+!docs/guru/expense-splitter/tsconfig*.json
+!docs/guru/expense-splitter/.oxlintrc.json
+!docs/guru/expense-splitter/src/data/sample-groups.json
+# local values and Supabase CLI state, never committed
+docs/guru/expense-splitter/.env
+docs/guru/expense-splitter/.env.local
+docs/guru/expense-splitter/supabase/.temp/
+docs/guru/expense-splitter/supabase/.branches/
