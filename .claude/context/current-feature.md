@@ -1,43 +1,36 @@
-# Current Feature: Personal Finance App · T1 App shell and Transactions
+# Current Feature: Personal Finance App · T2 Recurring Bills
 
 ## Status
 
-In Progress
+Not Started
 
 ## Project
 
 - **Spec:** `.claude/specs/guru_personal_finance_app.md`
-- **Ticket:** T1 of 5 · **Branch:** `feature/personal-finance-app-t1-transactions`
+- **Ticket:** T2 of 5 · **Branch:** `feature/personal-finance-app-t2-recurring-bills`
 - **Source folder:** `docs/guru/personal-finance-app/`
 - **Deploy folder:** `docs/guru/personal-finance-app/dist/` (committed)
-- **Starter (local only, never commit):** `C:\Users\Jose.Rios\Documents\OWN\mentor_io_challenges\GU_personal-finance-app\personal-finance-app` (assets and `data.json` in `starter-code/`, designs in `Designs.pdf`)
 - **Tech:** Svelte 5 · TypeScript · Tailwind CSS v4 · Vite · **Category:** Build step
 
 ## Goals
 
-- The project is scaffolded in the source folder, with the config, scripts and root `.gitignore` rules from section 4 of the spec
-- Transactions shows the 49 transactions ten per page: 5 pages, 9 rows on the last
-- Search by name, six sort orders and the category filter work together, and changing any of them returns to page 1
-- "Latest" starts with Emma Richardson, then Savory Bites Bistro (sorted by day, data order within a day)
-- Search, sort, category and page live in the URL: a reload keeps them, Back/Forward moves between pages, and a bad hash is corrected
-- The `Select` works with the keyboard only (arrows, Home, End, typing, Enter, Escape, Tab)
-- A search with no matches shows the empty state with a "Clear filters" link
-- The shell matches the design: sidebar from 1024px (its minimized state survives a reload), bottom nav below, no horizontal scroll from 320 to 1440px
-- The nav lists only finished pages (Transactions for now, which is also the home route)
-- The footer shows Romans 8:1 with a working tooltip on hover and keyboard focus
-- Unit tests 1, 2 and 3 pass (`parseAmount`; `queryTransactions` + `paginate`; `parseRoute` / `toHash`)
-- Browser test 1 passes (page, filter by keyboard, search, reload)
+- Recurring Bills lists one row per vendor: 8 bills, each with its due day ("Monthly - 2nd") and amount
+- Each bill shows its status for August 2024 (today is the 19th): paid (Spark Electric, Serenity Spa, Elevate Education, Pixel Playground), due soon (Nimbus, ByteWise) or upcoming (EcoFuel, Aqua Flow), with an icon or color and visually hidden text
+- The total card shows $384.98
+- The summary shows Paid Bills 4 ($190.00), Total Upcoming 4 ($194.98) and Due Soon 2 ($59.98); "Total Upcoming" includes the bills due soon
+- Search by name and the six sort orders work, and live in the URL (`#/recurring-bills?search=…&sort=…`)
+- "Latest" is earliest in the month first (starts with the 2nd); "Highest" and "Lowest" ignore the sign
+- A search with no matches shows "No bills match your search."
+- The nav shows Transactions and Recurring Bills; changing page updates the title, scrolls to the top and focuses the heading
+- The layout matches the design at 375, 768 and 1440px, with no horizontal scroll from 320px
+- Unit test 4 passes (`buildBills` + `summariseBills`), and browser test 1 still passes
 - The production build works from `/guru/personal-finance-app/dist/` with `npx serve docs`
 
 ## Steps
 
-- [x] T1.1 `personal finance (T1): scaffold svelte ts with tailwind, test tools, assets and gitignore` · check: `npm run build`, `lint` and `check` are clean; the three `git check-ignore` results match section 4
-- [x] T1.2 `personal finance (T1): money, dates, seed and transaction queries with unit tests` · check: `npm run test:run` passes unit tests 1 and 2
-- [x] T1.3 `personal finance (T1): hash router with query parameters` · check: unit test 3 passes; a bad hash is corrected in the address bar
-- [x] T1.4 `personal finance (T1): theme tokens, sidebar, bottom nav and footer` · check: the nav changes at 1024px; the minimized sidebar survives a reload; the verse tooltip shows on hover and focus
-- [x] T1.5 `personal finance (T1): transactions table with pagination` · check: 5 pages, 9 rows on the last; matches the design at 375, 768 and 1440px
-- [x] T1.6 `personal finance (T1): accessible select, search, sort and category filter` · check: every key in section 8 works; the URL follows each change; the empty state appears
-- [x] T1.7 `personal finance (T1): transactions browser test and first build` · check: `npm run test:e2e` passes; the page loads from `/guru/personal-finance-app/dist/` with `npx serve docs`
+- [ ] T2.1 `personal finance (T2): recurring bill status and summary with unit test` · check: unit test 4 passes
+- [ ] T2.2 `personal finance (T2): recurring bills page with totals, summary and list` · check: the figures match the 1440px design; the list reads well at 375px
+- [ ] T2.3 `personal finance (T2): search and sort bills, new build` · check: "Latest" starts with the 2nd; search, sort and the empty state work; `npm run test:e2e` still passes
 
 ## Commands
 
@@ -65,18 +58,17 @@ Node.js 24 LTS or newer assumed. In the order they are run:
 
 ## Notes
 
-- **Pages in this ticket:** Transactions only. Recurring Bills is T2, Budgets T3, Pots T4, Overview T5.
-- **Styling:** Tailwind utilities only, no Svelte `<style>` blocks. Tokens, text presets, base layer and verse tooltip go in `src/app.css`. Add `@source not "../dist";` so the committed build isn't rescanned.
-- **Breakpoints:** mobile first, `md` 48rem (labels in the bottom nav, full table), `lg` 64rem (sidebar), `xl` 80rem (two-column pages, from T2). Design canvases: 375, 768 and 1440px.
-- **Money** is integer cents everywhere. Only `seed.ts` converts from dollars.
-- **Dates** use the UTC day. "Today" is 2024-08-19, taken from the data and not from the clock.
-- **Router:** page links and pagination push history; search, sort and category replace it.
+- **Pages in this ticket:** Recurring Bills only. Budgets is T3, Pots T4, Overview T5. The home route stays Transactions.
+- **Setup is done:** T1 copied the assets and installed the tools (commands 1 to 9). After a fresh clone, run `npm install`.
+- **Bills logic:** `bills.ts` is pure. Keep the latest transaction per vendor (Elevate Education is due on the 4th, not the 5th); due soon means 1 to 5 days after `TODAY`.
+- **Reuse from T1:** `ordinal()`, `SearchField`, `Select`, `Card`, `Avatar`, `router.filter()`. `parseQuery` reads `category` and `page` for every list page, but bills use only `search` and `sort`.
+- **Breakpoints:** mobile first, `md` 48rem, `lg` 64rem (sidebar), `xl` 80rem (337px left column beside the list). Design canvases: 375, 768 and 1440px.
+- **Styling:** Tailwind utilities only, tokens in `src/app.css`.
+- **Status is never color only:** each one also has visually hidden text.
 - **Preview and Playwright port:** 4285.
-- **Showcase card and README row** wait for T5. T1 only commits a first `dist/`.
-- **Premium challenge:** never commit `Designs.pdf` or other design files. The `.gitignore` rules don't cover PDFs.
-- **Reuse ideas, not code:** `space-tourism` has the same stack and a simpler hash router, but projects share no code.
-- **Work mode:** Claude implements and explains.
-- **Open questions:** none that block the setup. Assumptions are in section 15 of the spec; the Gift pot ($920 or $850 total saved) matters from T4.
+- **Showcase card:** already added in T1, on request, so the progress is visible. T5 updates it instead of inserting it; the README row still waits for T5.
+- **Premium challenge:** never commit design files. The `.gitignore` rules don't cover PDFs.
+- **Open questions:** none.
 
 ## History
 
@@ -100,3 +92,4 @@ Node.js 24 LTS or newer assumed. In the order they are run:
 - 2026-12-16 ip address tracker (React 19 · TypeScript · Vite · Tailwind v4 · Leaflet, build step): keyless APIs instead of a key baked into dist/ (ipwho.is geolocation + Google DNS-over-HTTPS for domains, first A record past CNAME hops), a promise held in useState read with use() under two Suspense boundaries and searches in useTransition (no fetch effect), lookups chained on the previous state so a repeat of the last good query is skipped without a ref, a fetch that never rejects (Result type, errors inside HTTP 200 mapped to kinds) with an exhaustive never switch, Extract<> so invalid queries cannot reach the API, adapters and type guards on unknown JSON, last good location kept on errors, plain Leaflet wrapped by hand (create once + map.remove() cleanup, props followed by a second effect, pin centred below the overlay with project/unproject, alt set before the first setView), Tailwind v4 @theme with the palette removed and unlayered Leaflet overrides that beat its unlayered CSS, group focus ring with has-[], same-height skeleton, Vitest on pure lib + Playwright on the build with page.route mocks
 - 2026-12-16 rock paper scissors (React 19 · TypeScript · Tailwind v4, build step): useReducer as a finite state machine (actions valid in one phase, same object returned otherwise, exhaustive never switch), data-driven rules (one BEATS table for both games, consistency test over every pair), randomness injected into pickHouseChoice and taken in the click handler so the reducer stays pure, phase timers in a custom hook with cleanup (StrictMode-safe, pacing kept under reduced motion), live region text derived from state, focus moved when the focused chip unmounts (round container, Play again, first chip via a mount-only effect), native <dialog> synced from React state with one close path and a padding-free backdrop check, md:h-fit vs the stretching h-auto trap, one --chip custom property sizing ring/face/icon/glow, a hover halo through a variable so it composes with the inset shade, chips placed on an SVG's vertices with aspect-ratio + offset image, grid-template-areas with a logical DOM order and an animated column-gap spread, glow on a z-index -1 pseudo inside an isolate stacking context (box-shadow is ink overflow, no scroll), Tailwind v4 palette removed + @utility + @source not dist, role=switch driven by aria-checked, ARIA naming of generic elements ignored (score as one paragraph), shared labels in a non-component module for Fast Refresh, Vitest on pure lib + Playwright with a fixed Math.random on the dist/ build
 - 2026-12-21 expenses chart component (Svelte 5 · JavaScript, build step): {#await} over a promise held in $state (loading, success and error in one block, retry = a new promise), fetch with a response.ok check and data validation that all land in {:catch}, pure core with the date and fetch injected, weekday matched by key because getDay() starts on Sunday, toBars() view model, --bar-height custom property from data to CSS on a definite-height grid row, CSS-only tooltips on :hover and :focus-visible, focus kept when the retry button unmounts, scoped component styles with global tokens, class arrays instead of the deprecated class: directive, forced-colors with system colors so bars survive high-contrast mode, BASE_URL for data under a sub-path and an un-ignored dist/data.json, Vitest + Playwright with a fixed clock on the dist/ build
+- 2026-12-21 personal finance app T1 app shell and transactions (Svelte 5 · TypeScript · Tailwind v4, build step): own hash router with query parameters (any hash parsed to a valid route, one canonical hash with defaults left out, links push history while filters replace it), no list state because everything derives from the URL, integer cents built from the typed digits, UTC days compared as text with a stable sort, ARIA select-only combobox (aria-activedescendant, typeahead in a pure module, focus kept on the trigger), icons as CSS masks over currentColor, one table that becomes a grid on phones with explicit roles, sidebar and bottom nav from one page list, pagination that records who asked so Next moves focus or scroll and Back moves nothing, Vitest on pure lib + Playwright on the dist/ build
