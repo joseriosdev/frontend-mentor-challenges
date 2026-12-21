@@ -4,6 +4,7 @@
   import Sidebar from './components/Sidebar.svelte';
   import { router } from './lib/router.svelte';
   import { routeTitle } from './lib/routes';
+  import Budgets from './pages/Budgets.svelte';
   import RecurringBills from './pages/RecurringBills.svelte';
   import Transactions from './pages/Transactions.svelte';
 
@@ -58,6 +59,8 @@
     >
       {#if route.page === 'transactions'}
         <Transactions query={route.query} />
+      {:else if route.page === 'budgets'}
+        <Budgets />
       {:else if route.page === 'recurring-bills'}
         <RecurringBills query={route.query} />
       {/if}

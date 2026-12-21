@@ -45,3 +45,8 @@ export const PAGE_SIZE = 10;
 
 export const STORAGE_KEY = 'personal-finance-app:v1';
 export const SIDEBAR_KEY = 'personal-finance-app:sidebar';
+
+/** The CSS color of a budget or pot theme. Themes are data, so they are applied with style:. */
+export function themeColor(theme: (typeof THEMES)[number]['id']): string {
+  return THEMES.find(({ id }) => id === theme)!.color;
+}
