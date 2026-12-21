@@ -30,7 +30,7 @@ In Progress
 
 - [x] T4.1 `personal finance (T4): pot actions in the reducer and pot validation with unit test` · check: unit test 6 passes
 - [x] T4.2 `personal finance (T4): pots page with progress cards` · check: matches the design at all three widths
-- [ ] T4.3 `personal finance (T4): add, edit and delete pots` · check: the character counter updates; a duplicate name is rejected; a deleted pot's money returns to the balance
+- [x] T4.3 `personal finance (T4): add, edit and delete pots` · check: the character counter updates; a duplicate name is rejected; a deleted pot's money returns to the balance
 - [ ] T4.4 `personal finance (T4): add and withdraw money with a live preview` · check: adding 400 to Savings previews $559.00 and 27.95%; every limit shows its message
 - [ ] T4.5 `personal finance (T4): pots browser test and new build` · check: `npm run test:e2e` passes
 
