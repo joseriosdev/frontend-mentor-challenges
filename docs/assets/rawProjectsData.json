@@ -81,6 +81,13 @@
         "level": "junior",
         "projects": [
             {
+                "url": "./junior/expenses-chart-component/dist/",
+                "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/qqz8vfg0jzmrtk2liteo.jpg",
+                "name": "Expenses Chart Component",
+                "title": "SVELTE - JS",
+                "subtitle": ""
+            },
+            {
                 "url": "./junior/product-list-with-cart/dist/",
                 "explanation": "./explanations/JR_product-list.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/hnwdoqpec5hxujjl1nj7.jpg",
