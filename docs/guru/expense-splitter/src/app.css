@@ -1,4 +1,36 @@
 /* Sources are listed by hand: dist/ is committed, and Tailwind must not scan its own old build */
 @import "tailwindcss" source(none);
+@import "./styles/fonts.css";
+@import "./styles/tokens.css";
 @source "./";
 @source "../index.html";
+
+@layer base {
+  body {
+    @apply min-h-dvh bg-bg-primary font-sans text-base text-text-primary antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* Headings that receive focus on a page change are not controls: no ring */
+  [tabindex='-1']:focus-visible {
+    outline: none;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
