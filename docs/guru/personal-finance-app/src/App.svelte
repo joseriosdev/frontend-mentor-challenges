@@ -56,7 +56,7 @@
       class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 outline-none md:px-10 md:py-8"
     >
       {#if route.page === 'transactions'}
-        <Transactions />
+        <Transactions query={route.query} />
       {/if}
     </main>
     <Footer />

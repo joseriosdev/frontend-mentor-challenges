@@ -1,4 +1,6 @@
 <script module lang="ts">
+  import caretLeft from '../assets/icons/icon-caret-left.svg';
+  import caretRight from '../assets/icons/icon-caret-right.svg';
   import minimizeMenu from '../assets/icons/icon-minimize-menu.svg';
   import navBudgets from '../assets/icons/icon-nav-budgets.svg';
   import navOverview from '../assets/icons/icon-nav-overview.svg';
@@ -8,6 +10,8 @@
 
   // [file, width, height]: a mask has no size of its own, so the SVG's size is given here
   const ICONS = {
+    'caret-left': [caretLeft, 6, 11],
+    'caret-right': [caretRight, 6, 11],
     'minimize-menu': [minimizeMenu, 20, 20],
     'nav-budgets': [navBudgets, 20, 20],
     'nav-overview': [navOverview, 18, 19],
