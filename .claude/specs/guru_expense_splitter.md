@@ -106,7 +106,7 @@ There is no Figma file and no `style-guide.md`. The brand kit is the design sour
 docs/guru/expense-splitter/
 ├── index.html                    # lang="en", title, favicon.svg, no-flash theme script, #app
 ├── package.json                  # dev, build, preview, check, lint, test, test:run, test:e2e
-├── vite.config.ts                # base './', plugins, Vitest include, port 4285, env check
+├── vite.config.ts                # base './', plugins, Vitest include, port 4286, env check
 ├── svelte.config.js, tsconfig*.json, .oxlintrc.json, playwright.config.ts
 ├── .env.example                  # the two VITE_ variables, empty (committed)
 ├── .env.local                    # real values (git-ignored)
@@ -165,13 +165,13 @@ docs/guru/expense-splitter/
   - `base: './'` so assets load under `/guru/expense-splitter/dist/`; default `outDir: 'dist'`.
   - Plugins: `tailwindcss()`, `svelte()`.
   - `test: { include: ['src/**/*.test.ts'], environment: 'node' }`.
-  - `preview: { port: 4285, strictPort: true }`: 4273-4284 belong to other projects.
+  - `preview: { port: 4286, strictPort: true }`: 4273-4285 belong to other projects.
   - From T4 on, a production build **stops with a clear message** when either `VITE_` variable is missing, so a build without accounts can't be committed by mistake.
 - **Tailwind:** `@import "tailwindcss" source(none)` plus `@source "./"` and `@source "../index.html"`, so the committed `dist/` is never scanned for class names.
 - **`package.json` scripts:** `"build": "npm run check && vite build"`, `"check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json"`, `"lint": "oxlint"`, `"test": "vitest"`, `"test:run": "vitest run"`, `"test:e2e": "playwright test"`.
 - **`tsconfig.app.json`:** strict, plus `resolveJsonModule`.
 - **`.oxlintrc.json`:** plugins `typescript`, `import`, `unicorn`, `oxc`; `correctness: error`; ignores `dist/**`, `test-results/**`, `playwright-report/**`, `src/lib/data/database.types.ts`.
-- **`playwright.config.ts`:** `testDir: 'tests/e2e'`, one `chromium` project, `baseURL: http://localhost:4285`, `webServer` runs `npm run build && npm run preview`.
+- **`playwright.config.ts`:** `testDir: 'tests/e2e'`, one `chromium` project, `baseURL: http://localhost:4286`, `webServer` runs `npm run build && npm run preview`.
 
 ### Environment variables
 | Variable | Value | Secret? |
@@ -185,7 +185,7 @@ Never put these in the repo, in a `VITE_` variable or in `dist/`: the `sb_secret
 1. Create a free project and save the database password in a password manager.
 2. Authentication → Email provider: keep email + password on, turn **Confirm email off**, minimum password length 8.
 3. Authentication → SMTP settings: enter the email service's host, port, user and password, and a verified sender. Turn link tracking off in that service, because it rewrites the links.
-4. Authentication → URL configuration: Site URL `https://josechallenges.netlify.app/guru/expense-splitter/dist/`; also allow `http://localhost:5173/` and `http://localhost:4285/`.
+4. Authentication → URL configuration: Site URL `https://josechallenges.netlify.app/guru/expense-splitter/dist/`; also allow `http://localhost:5173/` and `http://localhost:4286/`.
 5. Authentication → Email templates → Reset password: paste `supabase/templates/recovery.html`. Its link is `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery`.
 
 **Why a custom reset link:** the default link only works in the browser that asked for it, or puts tokens in the URL hash, which the router already uses. A `token_hash` in the query string works on any device and doesn't collide with the router.
@@ -248,12 +248,12 @@ Node.js 24 LTS or newer assumed. In the order they are run. "Project folder" is 
 | 17 | `npx supabase@latest db push --remote --dry-run` | project folder | Lists the migrations that would run on the hosted database, without running them. |
 | 18 | `npx supabase@latest db push --remote` | project folder | Runs the pending migrations on the hosted database. Asks for the database password. |
 | 19 | `npx supabase@latest gen types typescript --remote > src/lib/data/database.types.ts` | project folder | Generates TypeScript types from the real tables. Run after every push. |
-| 20 | `npm run test:e2e` | project folder | Builds, starts the preview on port 4285 and runs the browser tests in Chromium, with every outside request mocked. |
+| 20 | `npm run test:e2e` | project folder | Builds, starts the preview on port 4286 and runs the browser tests in Chromium, with every outside request mocked. |
 | 21 | `npm run build` | project folder | Type check, then the production build into `dist/`. This is what gets committed. |
-| 22 | `npm run preview` | project folder | Serves `dist/` at `http://localhost:4285/` for a last look. |
+| 22 | `npm run preview` | project folder | Serves `dist/` at `http://localhost:4286/` for a last look. |
 | 23 | `npx serve docs` | repo root | Serves the whole showcase. Open the Guru card and check the app at `/guru/expense-splitter/dist/`. |
 | 24 | `git check-ignore -v --no-index <path>` | repo root | Shows which rule decides a path. Run it for the paths in section 4. |
-| 25 | `npx lighthouse http://localhost:4285/ --only-categories=performance,accessibility,best-practices,seo --view` | project folder, with row 22 running | Audits the landing page. Repeat for `#/guest` and for the live URL; record the scores in the project README. |
+| 25 | `npx lighthouse http://localhost:4286/ --only-categories=performance,accessibility,best-practices,seo --view` | project folder, with row 22 running | Audits the landing page. Repeat for `#/guest` and for the live URL; record the scores in the project README. |
 
 - Rows 13-19 follow version 3 of the Supabase tool, where commands target a **local** database unless `--remote` is passed. Local databases need Docker, which this project doesn't use.
 - Run Supabase commands one at a time: two at once can fail on a port conflict.
