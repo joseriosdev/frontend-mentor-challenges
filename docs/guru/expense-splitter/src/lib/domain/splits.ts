@@ -1,6 +1,6 @@
 import { allocate } from './allocate';
 import { formatMoney } from './money';
-import { err, ok, type Currency, type Minor, type NumberFormat, type Result } from './types';
+import { err, ok, type Currency, type Minor, type NumberFormat, type Result, type SplitType } from './types';
 
 export interface SplitValue {
   memberId: string;
@@ -95,4 +95,44 @@ export function withBaseAmounts<T extends SplitPart>(
     parts.findIndex((part) => part.memberId === payerId),
   );
   return parts.map((part, i) => ({ ...part, baseAmount: amounts[i] }));
+}
+
+/** Who takes part: everyone ticked, or everyone with a part above 0 */
+export const membersIn = (input: SplitInput): string[] =>
+  input.type === 'equal' ? input.memberIds : input.values.filter(({ value }) => value > 0).map(({ memberId }) => memberId);
+
+/**
+ * Starts another split type from the current one, so nothing is typed twice: the same
+ * members, and when the current split is valid, its result. $60 split equally becomes
+ * 25% each, or $15.00 each as exact amounts. Rounding goes through `allocate`, like every
+ * other split, so the new values add up from the start.
+ */
+export function convertSplit(
+  from: SplitInput,
+  to: SplitType,
+  total: Minor | null,
+  memberIds: readonly string[],
+  payerId: string,
+): SplitInput {
+  if (from.type === to) return from;
+  const taking = membersIn(from);
+  const members = taking.length > 0 ? taking : [...memberIds];
+  if (to === 'equal') return { type: 'equal', memberIds: memberIds.filter((id) => members.includes(id)) };
+
+  const current = total === null ? null : computeSplits(total, from, payerId);
+  const weights = memberIds.map((id) =>
+    current?.ok ? (current.value.find((part) => part.memberId === id)?.amount ?? 0) : members.includes(id) ? 1 : 0,
+  );
+  const payer = memberIds.indexOf(payerId);
+  const values = (amounts: number[]) => memberIds.map((memberId, i) => ({ memberId, value: amounts[i] }));
+
+  switch (to) {
+    case 'shares':
+      return { type: 'shares', values: values(weights.map((weight) => (weight > 0 ? 1 : 0))) };
+    case 'percent':
+      return { type: 'percent', values: values(allocate(WHOLE_PERCENT, weights, payer)) };
+    case 'exact':
+      // Without a total there is nothing to share yet: every amount starts empty
+      return { type: 'exact', values: values(total === null ? weights.map(() => 0) : allocate(total, weights, payer)) };
+  }
 }

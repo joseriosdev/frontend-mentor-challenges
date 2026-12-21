@@ -3,13 +3,15 @@
   import { categoryKey } from '../../lib/domain/filters';
   import { buildExpense, DESCRIPTION_MAX, expenseErrorText } from '../../lib/domain/expenses';
   import { amountErrorText, formatMoney, parseAmount } from '../../lib/domain/money';
-  import { computeSplits, splitErrorText, type SplitInput } from '../../lib/domain/splits';
-  import { PRESET_CATEGORIES, type CategoryRef, type Day, type Expense, type Group, type Minor, type Result } from '../../lib/domain/types';
+  import { computeSplits, membersIn, splitErrorText } from '../../lib/domain/splits';
+  import { PRESET_CATEGORIES, type CategoryRef, type Day, type Expense, type Group, type Minor, type Result, type SplitType } from '../../lib/domain/types';
   import { memberOf } from '../../lib/members';
+  import { readSplit, type SplitDraft } from '../../lib/split-draft';
   import type { SaveError } from '../../lib/stores/group.svelte';
   import { prefs } from '../../lib/stores/prefs.svelte';
   import Button from '../ui/Button.svelte';
   import MemberPicker from './MemberPicker.svelte';
+  import SplitEditor from './SplitEditor.svelte';
 
   interface Props {
     group: Group;
@@ -36,7 +38,7 @@
   let description = $state('');
   let category = $state<string>('Other');
   let paidBy = $state(start.payer);
-  let included = $state<string[]>(start.members);
+  let splitDraft = $state<SplitDraft>({ type: 'equal', included: start.members, texts: {}, shares: {} });
   let spentOn = $state(start.today);
   let notes = $state('');
   let moreOpen = $state(false);
@@ -47,7 +49,8 @@
       description !== '' ||
       category !== 'Other' ||
       paidBy !== start.payer ||
-      included.length !== start.members.length ||
+      splitDraft.type !== 'equal' ||
+      splitDraft.included.length !== start.members.length ||
       spentOn !== start.today ||
       notes !== '';
   });
@@ -57,7 +60,9 @@
   const currency = $derived(group.currency);
   const money = (value: Minor) => formatMoney(value, currency, prefs.numberFormat);
   const amount = $derived(parseAmount(amountText, currency, prefs.numberFormat));
-  const split = $derived<SplitInput>({ type: 'equal', memberIds: included });
+  const memberIds = $derived(group.members.map((member) => member.id));
+  const read = $derived(readSplit(splitDraft, memberIds, currency, prefs.numberFormat));
+  const split = $derived(read.input);
   const parts = $derived(amount.ok ? computeSplits(amount.value, split, paidBy) : null);
 
   const categoryRef = (key: string): CategoryRef => {
@@ -82,13 +87,15 @@
         ? expenseErrorText({ kind: 'descriptionTooLong' })
         : null,
   );
-  // Checked on its own too: with no amount yet, "nobody shares it" is still worth saying
+  // Checked without an amount too: "nobody shares it" or "that isn't a number" is still worth saying
   const splitError = $derived(
-    included.length === 0
-      ? 'Choose at least one member.'
-      : parts && !parts.ok
-        ? splitErrorText(parts.error, currency, prefs.numberFormat)
-        : null,
+    read.invalid.length > 0
+      ? `Check the ${splitDraft.type === 'percent' ? 'percentage' : 'amount'} for ${read.invalid.map((id) => memberOf(group, id).name).join(', ')}.`
+      : splitDraft.type === 'equal' && splitDraft.included.length === 0
+        ? 'Choose at least one member.'
+        : parts && !parts.ok
+          ? splitErrorText(parts.error, currency, prefs.numberFormat)
+          : null,
   );
   const dateError = $derived(
     spentOn === '' ? 'Enter the date of the expense.' : spentOn > start.today ? "The date can't be in the future." : null,
@@ -97,8 +104,16 @@
   // ---- The sentence that says what will happen --------------------------------------------
 
   const payerName = $derived(paidBy === start.payer ? 'you' : memberOf(group, paidBy).name);
+  const SPLIT_WORDS: Record<SplitType, string> = {
+    equal: 'equally',
+    exact: 'by amounts',
+    percent: 'by percentage',
+    shares: 'by shares',
+  };
+  const taking = $derived(membersIn(split).length);
+  // "each" only means something when the parts are equal; other types show each part in their rows
   const each = $derived.by(() => {
-    if (!parts?.ok) return null;
+    if (!parts?.ok || split.type !== 'equal') return null;
     const amounts = parts.value.map((part) => part.amount);
     const [low, high] = [Math.min(...amounts), Math.max(...amounts)];
     // Rounding can leave a cent of difference: both ends are shown, never a wrong "each"
@@ -123,7 +138,13 @@
     // The first wrong field, in the order they appear
     if (!amount.ok) return amountInput?.focus();
     if (descriptionError) return descriptionInput?.focus();
-    if (splitError) return splitBox?.querySelector('input')?.focus();
+    if (splitError) {
+      // The field that is wrong, else the first part to change; never the split type's radios
+      const target =
+        splitBox?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
+        splitBox?.querySelector<HTMLElement>('li input, input[type="checkbox"]');
+      return target?.focus();
+    }
     if (dateError) {
       moreOpen = true;
       return queueMicrotask(() => dateInput?.focus());
@@ -158,7 +179,6 @@
   const label = 'block text-sm font-medium';
   const field =
     'mt-1 block min-h-11 w-full rounded-md border border-border bg-bg-primary px-3 text-base aria-invalid:border-error';
-  const link = 'min-h-8 rounded-sm px-1.5 font-medium text-accent hover:text-accent-hover hover:underline';
 </script>
 
 <form novalidate onsubmit={submit} class="flex min-h-0 flex-1 flex-col">
@@ -231,8 +251,8 @@
     <!-- 4. The result in words, so a wrong payer or split is seen before saving -->
     <p class="rounded-md bg-bg-tertiary px-3 py-2.5 text-sm text-text-secondary">
       Paid by <strong class="text-text-primary">{payerName}</strong>, split
-      <strong class="text-text-primary">equally</strong> between
-      <strong class="text-text-primary">{included.length}</strong>.
+      <strong class="text-text-primary">{SPLIT_WORDS[split.type]}</strong> between
+      <strong class="text-text-primary">{taking}</strong>.
       {#if each}
         <span class="font-mono font-semibold whitespace-nowrap text-text-primary">{each}</span>
       {/if}
@@ -241,22 +261,19 @@
     <!-- 5. Paid by -->
     <MemberPicker mode="radio" legend="Paid by" members={group.members} value={paidBy} onchange={(next) => (paidBy = next)} />
 
-    <!-- 6. Split -->
+    <!-- 6. Split: switching types keeps the members and starts from the current result -->
     <div bind:this={splitBox} onfocusout={() => (touched.split = true)}>
-      <MemberPicker
-        mode="checkbox"
-        legend="Split equally between"
+      <SplitEditor
         members={group.members}
-        selected={included}
-        onchange={(next) => (included = next)}
-        describedby={shows('split') && splitError ? `${id}-split-error` : undefined}
-      >
-        {#snippet aside()}
-          <span class="font-mono text-xs text-text-tertiary">{included.length} of {group.members.length} members</span>
-          <button type="button" class={link} onclick={() => (included = start.members)}>All</button>
-          <button type="button" class={link} onclick={() => (included = [])}>None</button>
-        {/snippet}
-      </MemberPicker>
+        bind:draft={splitDraft}
+        input={split}
+        invalid={read.invalid}
+        result={parts}
+        total={amount.ok ? amount.value : null}
+        {currency}
+        payerId={paidBy}
+        errorId={shows('split') && splitError ? `${id}-split-error` : undefined}
+      />
       {#if shows('split') && splitError}
         <p id="{id}-split-error" class="mt-1 text-sm text-error">{splitError}</p>
       {/if}
