@@ -1,16 +1,34 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import ChevronDown from '@lucide/svelte/icons/chevron-down';
+  import { tick, untrack } from 'svelte';
   import { categoryKey } from '../../lib/domain/filters';
   import { buildExpense, DESCRIPTION_MAX, expenseErrorText } from '../../lib/domain/expenses';
-  import { amountErrorText, formatMoney, parseAmount } from '../../lib/domain/money';
+  import { amountErrorText, decimalSeparator, decimalsOf, formatMoney, parseAmount } from '../../lib/domain/money';
+  import { crossRate, parseRate, toBase } from '../../lib/domain/rates';
   import { computeSplits, membersIn, splitErrorText } from '../../lib/domain/splits';
-  import { PRESET_CATEGORIES, type CategoryRef, type Day, type Expense, type Group, type Minor, type Result, type SplitType } from '../../lib/domain/types';
+  import {
+    CURRENCIES,
+    err,
+    ok,
+    PRESET_CATEGORIES,
+    type CategoryRef,
+    type Currency,
+    type Day,
+    type Expense,
+    type Group,
+    type Minor,
+    type Result,
+    type SplitType,
+  } from '../../lib/domain/types';
   import { memberOf } from '../../lib/members';
   import { readSplit, type SplitDraft } from '../../lib/split-draft';
   import type { SaveError } from '../../lib/stores/group.svelte';
   import { prefs } from '../../lib/stores/prefs.svelte';
+  import { rates } from '../../lib/stores/rates.svelte';
   import Button from '../ui/Button.svelte';
+  import Money from '../ui/Money.svelte';
   import MemberPicker from './MemberPicker.svelte';
+  import RateField, { type RateMode } from './RateField.svelte';
   import SplitEditor from './SplitEditor.svelte';
 
   interface Props {
@@ -29,12 +47,15 @@
   // Read once: the form starts from these, then belongs to the person typing
   const start = untrack(() => {
     const self = group.members.find(({ isSelf }) => isSelf) ?? group.members[0];
-    return { payer: self.id, members: group.members.map((member) => member.id), today };
+    return { payer: self.id, members: group.members.map((member) => member.id), today, currency: group.currency };
   });
 
   // ---- What is typed --------------------------------------------------------------------
 
   let amountText = $state('');
+  let currency = $state<Currency>(start.currency);
+  let rateMode = $state<RateMode>('auto');
+  let rateText = $state('');
   let description = $state('');
   let category = $state<string>('Other');
   let paidBy = $state(start.payer);
@@ -46,6 +67,8 @@
   $effect(() => {
     dirty =
       amountText !== '' ||
+      currency !== start.currency ||
+      rateMode !== 'auto' ||
       description !== '' ||
       category !== 'Other' ||
       paidBy !== start.payer ||
@@ -57,13 +80,58 @@
 
   // ---- What it means ----------------------------------------------------------------------
 
-  const currency = $derived(group.currency);
   const money = (value: Minor) => formatMoney(value, currency, prefs.numberFormat);
   const amount = $derived(parseAmount(amountText, currency, prefs.numberFormat));
   const memberIds = $derived(group.members.map((member) => member.id));
   const read = $derived(readSplit(splitDraft, memberIds, currency, prefs.numberFormat));
   const split = $derived(read.input);
   const parts = $derived(amount.ok ? computeSplits(amount.value, split, paidBy) : null);
+
+  // ---- Currency and rate --------------------------------------------------------------------
+
+  const foreign = $derived(currency !== group.currency);
+  // Rates are only fetched when another currency is chosen. untrack: ensure() reads and
+  // writes the rates state, and an effect that reads what it writes runs again and again.
+  $effect(() => {
+    if (foreign) untrack(() => void rates.ensure());
+  });
+
+  const currentRate = $derived(foreign && rates.table ? crossRate(rates.table.usd, currency, group.currency) : null);
+  // With no table at all, the only way left is typing the rate
+  const mode = $derived<RateMode>(rateMode === 'auto' && rates.state.status === 'missing' ? 'custom' : rateMode);
+  const rate = $derived.by((): Result<number, string> => {
+    if (!foreign) return ok(1);
+    if (mode === 'custom') {
+      const typed = parseRate(rateText, decimalSeparator(prefs.numberFormat));
+      if (typed.ok) return typed;
+      return err(rateText.trim() === '' ? 'Enter the exchange rate.' : 'Enter a rate above 0, like 0.0067.');
+    }
+    return currentRate !== null ? ok(currentRate) : err("Wait for today's rate, or type it with Edit.");
+  });
+  // Both amounts, live: what the expense costs in the group's currency
+  const converted = $derived(
+    foreign && amount.ok && rate.ok ? toBase(amount.value, rate.value, currency, group.currency) : null,
+  );
+
+  const currencyNames = new Intl.DisplayNames(['en'], { type: 'currency' });
+
+  /** A rate typed for one currency means nothing for another: the new one starts from today's */
+  function chooseCurrency(code: string) {
+    currency = CURRENCIES.find((known) => known === code) ?? currency;
+    rateMode = 'auto';
+    rateText = '';
+  }
+
+  let rateInput = $state<HTMLInputElement>();
+
+  async function editRate() {
+    const separator = decimalSeparator(prefs.numberFormat);
+    rateText =
+      currentRate === null ? '' : currentRate.toLocaleString('en-US', { maximumSignificantDigits: 6, useGrouping: false }).replace('.', separator);
+    rateMode = 'custom';
+    await tick();
+    rateInput?.focus();
+  }
 
   const categoryRef = (key: string): CategoryRef => {
     const preset = PRESET_CATEGORIES.find((name) => name === key);
@@ -75,7 +143,7 @@
    * payment form: the save button sits in a bar that never moves, so a new error line can't
    * push it from under the pointer between mousedown and click.
    */
-  let touched = $state({ amount: false, description: false, split: false, date: false });
+  let touched = $state({ amount: false, rate: false, description: false, split: false, date: false });
   let submitted = $state(false);
   const shows = (field: keyof typeof touched) => submitted || touched[field];
 
@@ -137,6 +205,10 @@
 
     // The first wrong field, in the order they appear
     if (!amount.ok) return amountInput?.focus();
+    if (!rate.ok) {
+      if (mode !== 'custom') await editRate();
+      return rateInput?.focus();
+    }
     if (descriptionError) return descriptionInput?.focus();
     if (splitError) {
       // The field that is wrong, else the first part to change; never the split type's radios
@@ -157,8 +229,8 @@
         description,
         amount: amount.value,
         currency,
-        rate: 1,
-        rateIsCustom: false,
+        rate: rate.value,
+        rateIsCustom: mode === 'custom',
         paidBy,
         split,
         category: categoryRef(category),
@@ -187,10 +259,10 @@
       <p role="alert" class="rounded-md border border-error/40 bg-owe-subtle px-3 py-2 text-sm text-error">{saveError}</p>
     {/if}
 
-    <!-- 1. Amount: large, first, and focused -->
+    <!-- 1. Amount: large, first, and focused, with its currency beside it -->
     <div>
       <label for="{id}-amount" class={label}>Amount</label>
-      <div class="relative mt-1">
+      <div class="mt-1 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
         <!-- svelte-ignore a11y_autofocus: the form opens to type an amount, and focus has to land inside it anyway -->
         <input
           bind:this={amountInput}
@@ -201,19 +273,59 @@
           inputmode="decimal"
           autocomplete="off"
           autofocus
-          placeholder="0.00"
+          placeholder={decimalsOf(currency) === 0 ? '0' : '0.00'}
           aria-invalid={shows('amount') && amountError ? 'true' : undefined}
           aria-describedby={shows('amount') && amountError ? `${id}-amount-error` : undefined}
-          class="block min-h-14 w-full rounded-md border border-border bg-bg-primary pr-16 pl-3 font-mono text-2xl tabular-nums aria-invalid:border-error"
+          class="block min-h-14 w-full min-w-0 rounded-md border border-border bg-bg-primary px-3 font-mono text-2xl tabular-nums aria-invalid:border-error"
         />
-        <span class="pointer-events-none absolute inset-y-0 right-3 grid place-items-center font-mono text-sm text-text-tertiary">
-          {currency}
-        </span>
+        <!--
+          The box shows only the code, so the amount keeps its room on a phone. The real select
+          lies over it, invisible: clicks, keys and screen readers still get the native control,
+          with the full name ("JPY · Japanese Yen").
+        -->
+        <div
+          class="relative flex min-h-14 w-24 items-center justify-center gap-1 rounded-md border border-border bg-bg-primary font-mono text-base has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+        >
+          <span aria-hidden="true">{currency}</span>
+          <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" class="text-text-tertiary" />
+          <select
+            value={currency}
+            onchange={(event) => chooseCurrency(event.currentTarget.value)}
+            aria-label="Currency"
+            class="absolute inset-0 cursor-pointer opacity-0"
+          >
+            {#each CURRENCIES as code (code)}
+              <option value={code}>{code} · {currencyNames.of(code)}</option>
+            {/each}
+          </select>
+        </div>
       </div>
       {#if shows('amount') && amountError}
         <p id="{id}-amount-error" class="mt-1 text-sm text-error">{amountError}</p>
       {/if}
+      {#if converted !== null}
+        <p class="mt-1 text-sm text-text-secondary">
+          <Money amount={converted} currency={group.currency} class="font-semibold text-text-primary" /> in the group's currency
+        </p>
+      {/if}
     </div>
+
+    {#if foreign}
+      <div onfocusout={() => (touched.rate = true)}>
+      <RateField
+        from={currency}
+        to={group.currency}
+        {mode}
+        bind:text={rateText}
+        bind:input={rateInput}
+        current={currentRate}
+        past={spentOn !== '' && spentOn < start.today}
+        error={(submitted || touched.rate) && !rate.ok ? rate.error : null}
+        onedit={editRate}
+        onusecurrent={() => (rateMode = 'auto')}
+      />
+      </div>
+    {/if}
 
     <!-- 2. Description -->
     <div>

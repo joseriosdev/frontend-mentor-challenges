@@ -45,6 +45,9 @@ const SEPARATORS: Record<NumberFormat, { group: string; decimal: string }> = {
   'fr-FR': { group: '\\s', decimal: ',' },
 };
 
+/** The decimal separator of a number format: what a typed rate or percentage uses */
+export const decimalSeparator = (format: NumberFormat): '.' | ',' => (SEPARATORS[format].decimal === ',' ? ',' : '.');
+
 /** Reads what a person typed. The digits are used as text, so no decimal number ever exists. */
 export function parseAmount(
   text: string,
