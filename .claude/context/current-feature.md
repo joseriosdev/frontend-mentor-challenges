@@ -2,7 +2,7 @@
 
 ## Status
 
-Not Started
+In Progress
 
 ## Project
 
@@ -28,7 +28,7 @@ Not Started
 
 ## Steps
 
-- [ ] T4.1 `personal finance (T4): pot actions in the reducer and pot validation with unit test` · check: unit test 6 passes
+- [x] T4.1 `personal finance (T4): pot actions in the reducer and pot validation with unit test` · check: unit test 6 passes
 - [ ] T4.2 `personal finance (T4): pots page with progress cards` · check: matches the design at all three widths
 - [ ] T4.3 `personal finance (T4): add, edit and delete pots` · check: the character counter updates; a duplicate name is rejected; a deleted pot's money returns to the balance
 - [ ] T4.4 `personal finance (T4): add and withdraw money with a live preview` · check: adding 400 to Savings previews $559.00 and 27.95%; every limit shows its message
@@ -60,6 +60,7 @@ Node.js 24 LTS or newer assumed. In the order they are run:
 
 ## Notes
 
+- **Work mode:** Claude implements and explains (chosen at T4 start).
 - **Pages in this ticket:** Pots only. Overview is T5. The home route stays Transactions; the nav order is Transactions, Budgets, Pots, Recurring Bills.
 - **Setup is done:** T1 copied the assets and installed the tools (commands 1 to 9). After a fresh clone, run `npm install`.
 - **Reducer:** add the pot actions to `Action` and `financeReducer()`. An impossible action returns the same state object. `reset` waits for T5.
@@ -74,7 +75,7 @@ Node.js 24 LTS or newer assumed. In the order they are run:
 - **Showcase card:** already added in T1. T5 updates it, and adds the README row.
 - **Premium challenge:** never commit design files. The `.gitignore` rules don't cover PDFs.
 - **For T5's polish:** check the bars and dots in Windows high-contrast mode.
-- **Open questions:** whether amounts need an upper limit (from the T3 review: around $90 trillion the text spills over the donut and cents lose precision). It is not in the spec.
+- **Open questions (left for T5, decided at T4 start):** whether amounts need an upper limit (from the T3 review: around $90 trillion the text spills over the donut and cents lose precision). It is not in the spec.
 
 ## History
 

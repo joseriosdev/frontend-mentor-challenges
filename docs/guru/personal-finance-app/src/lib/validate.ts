@@ -1,5 +1,6 @@
-import { parseAmount } from './money';
-import type { Budget, Category, ThemeId } from './types';
+import { formatMoney, parseAmount } from './money';
+import { sameName } from './pots';
+import type { Budget, Category, Cents, Pot, ThemeId } from './types';
 
 /** Either a value that is safe to use, or one message per wrong field. */
 export type Validation<Value, Field extends string> =
@@ -31,4 +32,69 @@ export function validateBudget(
       theme: themeTaken ? 'Another budget already uses this theme.' : undefined,
     },
   };
+}
+
+export type PotFields = { name: string; target: string; theme: ThemeId };
+
+function potNameError(name: string, others: readonly Pot[]): string | undefined {
+  if (name === '') return 'Enter a name for this pot.';
+  if (others.some((pot) => sameName(pot.name, name))) return 'You already have a pot with this name.';
+}
+
+/** Others are the pots that aren't being edited. Saved is what the edited pot already holds. */
+export function validatePot(
+  fields: PotFields,
+  others: readonly Pot[],
+  saved: Cents = 0,
+): Validation<Pick<Pot, 'name' | 'target' | 'theme'>, keyof PotFields> {
+  const { theme } = fields;
+  const name = fields.name.trim();
+  const target = parseAmount(fields.target);
+
+  const nameError = potNameError(name, others);
+  const themeTaken = others.some((pot) => pot.theme === theme);
+
+  if (target !== null && target >= saved && !nameError && !themeTaken) {
+    return { ok: true, value: { name, target, theme } };
+  }
+  return {
+    ok: false,
+    errors: {
+      name: nameError,
+      target:
+        target === null
+          ? AMOUNT_ERROR
+          : target < saved
+            ? `The target can't be lower than the ${formatMoney(saved)} already saved.`
+            : undefined,
+      theme: themeTaken ? 'Another pot already uses this theme.' : undefined,
+    },
+  };
+}
+
+/** Money from the balance into a pot. */
+export function validateDeposit(text: string, pot: Pot, balance: Cents): Validation<Cents, 'amount'> {
+  const amount = parseAmount(text);
+  if (amount === null) return { ok: false, errors: { amount: AMOUNT_ERROR } };
+
+  // Only the tighter limit is reported: an amount that respects it respects both
+  const left = pot.target - pot.total;
+  if (amount <= Math.min(balance, left)) return { ok: true, value: amount };
+  return {
+    ok: false,
+    errors: {
+      amount:
+        balance < left
+          ? `You only have ${formatMoney(balance)} available.`
+          : `Only ${formatMoney(left)} is left to reach this target.`,
+    },
+  };
+}
+
+/** Money from a pot back into the balance. */
+export function validateWithdrawal(text: string, pot: Pot): Validation<Cents, 'amount'> {
+  const amount = parseAmount(text);
+  if (amount === null) return { ok: false, errors: { amount: AMOUNT_ERROR } };
+  if (amount <= pot.total) return { ok: true, value: amount };
+  return { ok: false, errors: { amount: `This pot only holds ${formatMoney(pot.total)}.` } };
 }
