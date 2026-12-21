@@ -428,6 +428,7 @@ const TECH_NAMES = {
   VUE: 'Vue',
   SVELTE: 'Svelte',
   SOLIDJS: 'SolidJS',
+  TAILWIND: 'Tailwind',
 };
 
 document.querySelector('.report-btn').addEventListener('click', () => {
