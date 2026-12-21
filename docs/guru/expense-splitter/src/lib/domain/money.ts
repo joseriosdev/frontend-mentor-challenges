@@ -73,6 +73,23 @@ export function parseAmount(
   return minor === 0 ? err('notPositive') : ok(minor);
 }
 
+export function amountErrorText(error: AmountError, currency: Currency): string {
+  switch (error) {
+    case 'empty':
+      return 'Enter an amount.';
+    case 'notANumber':
+      return decimalsOf(currency) === 0 ? 'Enter a whole number, like 1500.' : 'Enter a number, like 45.00.';
+    case 'notPositive':
+      return 'Enter an amount above 0.';
+    case 'tooManyDecimals':
+      return decimalsOf(currency) === 0
+        ? `${currency} amounts have no decimals.`
+        : `${currency} amounts have at most ${decimalsOf(currency)} decimals.`;
+    case 'tooLarge':
+      return 'That amount is too large.';
+  }
+}
+
 const formatters = new Map<string, Intl.NumberFormat>();
 
 /** Building an Intl.NumberFormat is slow and lists need hundreds, so each one is kept. */
@@ -99,6 +116,12 @@ export function formatMoney(amount: Minor, currency: Currency, format: NumberFor
 /** `+$216.46`, `-$45.00`, and `$0.00` without a sign */
 export function formatSigned(amount: Minor, currency: Currency, format: NumberFormat = 'en-US'): string {
   return (amount > 0 ? '+' : '') + formatMoney(amount, currency, format);
+}
+
+/** A balance in words, for screen readers: the sign alone is easy to miss when listening */
+export function spokenBalance(net: Minor, currency: Currency): string {
+  if (net === 0) return 'you are settled up';
+  return `${net > 0 ? 'you are owed' : 'you owe'} ${spokenMoney(net, currency)}`;
 }
 
 /** For screen readers: "216 dollars and 46 cents". The sign is left to the sentence around it. */

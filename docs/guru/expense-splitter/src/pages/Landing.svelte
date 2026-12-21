@@ -8,6 +8,8 @@
   import ExpenseSummary from '../components/expenses/ExpenseSummary.svelte';
   import SiteHeader from '../components/shell/SiteHeader.svelte';
   import Button from '../components/ui/Button.svelte';
+  import { CATEGORY_LOOK } from '../lib/categories';
+  import { formatDay } from '../lib/domain/dates';
   import { toHash } from '../lib/routes';
 
   const guest = toHash({ page: 'guest' });
@@ -37,9 +39,9 @@
 
   // A static piece of the sample group "Trip to Japan", with its real numbers
   const expenses: ComponentProps<typeof ExpenseSummary>[] = [
-    { description: 'Convenience store runs', amount: 8340, currency: 'JPY', payer: { name: 'Sam Rivera', color: '#EC4899' }, day: '2024-03-27', category: 'Groceries' },
-    { description: 'Osaka Castle entry', amount: 2400, currency: 'JPY', payer: { name: 'Jordan Park', color: '#F59E0B' }, day: '2024-03-26', category: 'Entertainment' },
-    { description: 'Izakaya dinner in Dotonbori', amount: 42600, currency: 'JPY', payer: { name: 'Alex Chen', color: '#6366F1' }, day: '2024-03-25', category: 'Food & Drink' },
+    { description: 'Convenience store runs', amount: 8340, currency: 'JPY', payer: { name: 'Sam Rivera', color: '#EC4899' }, date: formatDay('2024-03-27'), category: CATEGORY_LOOK.Groceries },
+    { description: 'Osaka Castle entry', amount: 2400, currency: 'JPY', payer: { name: 'Jordan Park', color: '#F59E0B' }, date: formatDay('2024-03-26'), category: CATEGORY_LOOK.Entertainment },
+    { description: 'Izakaya dinner in Dotonbori', amount: 42600, currency: 'JPY', payer: { name: 'Alex Chen', color: '#6366F1' }, date: formatDay('2024-03-25'), category: CATEGORY_LOOK['Food & Drink'] },
   ];
 </script>
 
@@ -68,7 +70,7 @@
       <BalanceCard net={21646} paid={112304} share={75658} currency="USD" />
       <div class="divide-y divide-border-subtle rounded-lg border border-border bg-surface">
         {#each expenses as expense (expense.description)}
-          <ExpenseSummary {...expense} />
+          <div class="px-4 py-3"><ExpenseSummary {...expense} /></div>
         {/each}
       </div>
     </div>

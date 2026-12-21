@@ -63,6 +63,7 @@ A collection of my solutions to [Frontend Mentor](https://www.frontendmentor.io/
 
 | Project | Stack | Links |
 | --- | --- | --- |
+| Expense Splitter (in progress) | Svelte · TypeScript · Tailwind | [Code](docs/guru/expense-splitter/) · [Live](https://josechallenges.netlify.app/guru/expense-splitter/dist/) |
 | Personal Finance App | Svelte · TypeScript · Tailwind | [Code](docs/guru/personal-finance-app/) · [Live](https://josechallenges.netlify.app/guru/personal-finance-app/dist/) |
 
 ---

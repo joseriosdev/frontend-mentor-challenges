@@ -33,6 +33,10 @@ export function toBase(amount: Minor, rate: number, from: Currency, to: Currency
   return Number((2n * product + divisor) / (2n * divisor));
 }
 
+/** `1 JPY = 0.0067 USD`: up to 6 significant digits, enough for any rate a person types */
+export const formatRate = (rate: number, from: Currency, to: Currency): string =>
+  `1 ${from} = ${rate.toLocaleString('en-US', { maximumSignificantDigits: 6 })} ${to}`;
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
 

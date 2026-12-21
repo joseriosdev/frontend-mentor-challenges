@@ -1,7 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import GroupCard from '../components/groups/GroupCard.svelte';
-  import SiteHeader from '../components/shell/SiteHeader.svelte';
   import Button from '../components/ui/Button.svelte';
   import Money from '../components/ui/Money.svelte';
   import Skeleton from '../components/ui/Skeleton.svelte';
@@ -10,16 +8,21 @@
 
   let { repo }: { repo: Repo } = $props();
 
+  // AppShell loads the groups, because the sidebar lists them too. This page only retries.
   const load = () => groups.load(repo);
-  // Not an $effect: load() reads the state it then changes, so an effect would run forever
-  onMount(() => void load());
+
+  // Settled groups go last on this page only; the sort is stable, so the rest keep their order.
+  // The sidebar keeps a fixed order: navigation that moves under the pointer is hard to use.
+  const cards = $derived(
+    groups.state.status === 'ready'
+      ? groups.state.groups.toSorted((a, b) => Number(a.settled) - Number(b.settled))
+      : [],
+  );
 </script>
 
 <svelte:head><title>Groups · Expense Splitter</title></svelte:head>
 
-<SiteHeader />
-
-<main id="main" tabindex="-1" class="mx-auto w-full max-w-page px-4 pt-4 pb-16 md:px-6">
+<main id="main" tabindex="-1" class="mx-auto w-full max-w-page px-4 pt-6 pb-16 md:px-6 lg:px-8 lg:pt-8">
   <h1 tabindex="-1" class="text-2xl font-extrabold">Groups</h1>
 
   {#if groups.state.status === 'failed'}
@@ -49,7 +52,7 @@
       </p>
     {/each}
     <ul class="mt-6 grid gap-4 md:grid-cols-2">
-      {#each groups.state.groups as group (group.id)}
+      {#each cards as group (group.id)}
         <li><GroupCard {group} /></li>
       {/each}
     </ul>
