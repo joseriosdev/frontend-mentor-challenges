@@ -92,3 +92,11 @@ blob-report/
 !docs/advanced/rock-paper-scissors/package-lock.json
 !docs/advanced/rock-paper-scissors/tsconfig*.json
 !docs/advanced/rock-paper-scissors/.oxlintrc.json
+
+# expenses-chart-component (Svelte + JS): keep config and data, build output in dist/ is committed (including its copy of data.json)
+!docs/junior/expenses-chart-component/package.json
+!docs/junior/expenses-chart-component/package-lock.json
+!docs/junior/expenses-chart-component/jsconfig.json
+!docs/junior/expenses-chart-component/.oxlintrc.json
+!docs/junior/expenses-chart-component/public/data.json
+!docs/junior/expenses-chart-component/dist/data.json

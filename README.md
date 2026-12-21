@@ -35,6 +35,7 @@ A collection of my solutions to [Frontend Mentor](https://www.frontendmentor.io/
 | Typing Speed Test | React · TypeScript | [Code](docs/junior/typing-speed-test/) · [Live](https://josechallenges.netlify.app/junior/typing-speed-test/dist/) |
 | Sunnyside Agency Landing Page | Angular · TypeScript · SASS | [Code](docs/junior/sunnyside-agency-landing-page/) · [Live](https://josechallenges.netlify.app/junior/sunnyside-agency-landing-page/dist/) |
 | Product List with Cart | SolidJS · TypeScript · Tailwind · SASS | [Code](docs/junior/product-list-with-cart/) · [Live](https://josechallenges.netlify.app/junior/product-list-with-cart/dist/) |
+| Expenses Chart Component | Svelte · JavaScript | [Code](docs/junior/expenses-chart-component/) · [Live](https://josechallenges.netlify.app/junior/expenses-chart-component/dist/) |
 
 ### 🟨 Intermediate
 
