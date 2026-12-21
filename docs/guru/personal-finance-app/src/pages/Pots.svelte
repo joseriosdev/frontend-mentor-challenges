@@ -5,10 +5,11 @@
   import PageHeader from '../components/PageHeader.svelte';
   import PotCard from '../components/PotCard.svelte';
   import PotForm from '../components/PotForm.svelte';
+  import PotMoneyForm from '../components/PotMoneyForm.svelte';
   import { THEMES } from '../lib/constants';
   import { finance } from '../lib/finance.svelte';
   import { formatMoney } from '../lib/money';
-  import type { Pot } from '../lib/types';
+  import type { Cents, Pot } from '../lib/types';
 
   const pots = $derived(finance.state.pots);
 
@@ -54,6 +55,13 @@
     result = `${target.name} pot deleted.`;
     if (target.total > 0) result += ` ${formatMoney(target.total)} returned to your balance.`;
   }
+
+  function move(amount: Cents) {
+    if (modal?.kind !== 'deposit' && modal?.kind !== 'withdraw') return;
+    const { kind, pot } = modal;
+    finance.dispatch({ type: `pot/${kind}`, id: pot.id, amount });
+    result = `${formatMoney(amount)} ${kind === 'deposit' ? 'added to' : 'withdrawn from'} ${pot.name}.`;
+  }
 </script>
 
 <PageHeader title="Pots">
@@ -93,4 +101,12 @@
   />
 {:else if modal?.kind === 'add' || modal?.kind === 'edit'}
   <PotForm pot={target} others={pots.filter(({ id }) => id !== target?.id)} onsave={save} {onclose} />
+{:else if modal}
+  <PotMoneyForm
+    kind={modal.kind}
+    pot={modal.pot}
+    balance={finance.state.balance}
+    onconfirm={move}
+    {onclose}
+  />
 {/if}
