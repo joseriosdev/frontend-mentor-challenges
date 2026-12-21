@@ -53,4 +53,8 @@ export type Route =
 export type Action =
   | { type: 'budget/add'; budget: Budget }
   | { type: 'budget/edit'; category: Category; budget: Budget }
-  | { type: 'budget/delete'; category: Category };
+  | { type: 'budget/delete'; category: Category }
+  | { type: 'pot/add'; pot: Pot }
+  | { type: 'pot/edit'; id: string; name: string; target: Cents; theme: ThemeId }
+  | { type: 'pot/delete'; id: string }
+  | { type: 'pot/deposit' | 'pot/withdraw'; id: string; amount: Cents };
