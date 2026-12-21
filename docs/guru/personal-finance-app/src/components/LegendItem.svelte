@@ -13,7 +13,7 @@
   a div in a dl may only hold dt and dd.
 -->
 <div
-  class="relative flex min-w-0 flex-col gap-1 pl-5 before:absolute before:inset-y-0 before:left-0 before:w-1 before:rounded-sm before:bg-(--bar)"
+  class="relative flex min-w-0 flex-col gap-1 pl-5 before:absolute before:inset-y-0 before:left-0 before:w-1 before:rounded-sm before:bg-(--bar) before:forced-color-adjust-none"
   style:--bar={color}
 >
   <dt class="type-5 wrap-anywhere text-grey-500">{label}</dt>

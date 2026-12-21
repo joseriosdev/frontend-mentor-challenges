@@ -58,6 +58,22 @@
 }
 
 @layer base {
+  /* Height of the fixed bottom nav, which the sidebar replaces from lg */
+  :root {
+    --bottom-nav: calc(3.25rem + env(safe-area-inset-bottom));
+
+    @variant md {
+      --bottom-nav: calc(4.625rem + env(safe-area-inset-bottom));
+    }
+
+    @variant lg {
+      --bottom-nav: 0px;
+    }
+
+    /* Tab scrolls a control into view: this keeps it from stopping under the nav */
+    scroll-padding-bottom: calc(var(--bottom-nav) + 1rem);
+  }
+
   body {
     @apply type-4 bg-beige-100 text-grey-900;
   }

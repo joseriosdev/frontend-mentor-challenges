@@ -30,7 +30,7 @@
 
 <Card class="flex flex-col gap-5">
   <div class="flex items-center gap-4">
-    <span class="size-4 shrink-0 rounded-full" style:background-color={color}></span>
+    <span class="size-4 shrink-0 rounded-full forced-color-adjust-none" style:background-color={color}></span>
     <h2 class="type-2">{category}</h2>
     <!-- Negative margins: the button's 44px touch area doesn't move the design's icon -->
     <div class="-my-3 -mr-3.75 ml-auto">
@@ -53,7 +53,7 @@
       aria-valuemax="100"
       aria-valuenow={Math.round(percent)}
       aria-valuetext={`${formatMoney(spent)} of ${formatMoney(maximum)}`}
-      class="h-8 rounded-sm bg-beige-100 p-1"
+      class="h-8 rounded-sm bg-beige-100 p-1 forced-color-adjust-none"
     >
       <div
         class="h-full rounded-sm motion-safe:transition-[width]"

@@ -55,7 +55,7 @@
               'type-3 flex h-14 items-center gap-4 rounded-r-xl border-l-4 pl-7 motion-safe:transition-colors',
               id === current
                 ? 'border-green bg-beige-100 text-grey-900'
-                : 'border-transparent text-grey-300 hover:text-white',
+                : 'border-transparent text-grey-300 hover:text-white forced-colors:border-[Canvas]',
             ]}
           >
             <span class="flex size-6 shrink-0 items-center justify-center">

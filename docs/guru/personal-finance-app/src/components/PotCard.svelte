@@ -22,7 +22,7 @@
 <!-- Not a Card: the design gives pots less padding, and more room below until xl -->
 <div class="flex min-w-0 flex-col gap-10.75 rounded-xl bg-white px-5 pt-6 pb-9.5 md:px-6 xl:pb-6">
   <div class="flex items-center gap-4">
-    <span class="size-4 shrink-0 rounded-full" style:background-color={color}></span>
+    <span class="size-4 shrink-0 rounded-full forced-color-adjust-none" style:background-color={color}></span>
     <h2 class="type-2 min-w-0 wrap-anywhere">{name}</h2>
     <!-- Negative margins: the button's 44px touch area doesn't move the design's icon -->
     <div class="-my-3 -mr-3.75 ml-auto">

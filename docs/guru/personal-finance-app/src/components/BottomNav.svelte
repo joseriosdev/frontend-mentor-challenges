@@ -20,7 +20,7 @@
             'flex h-11 flex-col items-center justify-center gap-1 rounded-t-lg border-b-4 pt-1 motion-safe:transition-colors md:h-16.5',
             id === current
               ? 'border-green bg-beige-100 text-grey-900'
-              : 'border-transparent text-grey-300 hover:text-white',
+              : 'border-transparent text-grey-300 hover:text-white forced-colors:border-[Canvas]',
           ]}
         >
           <span class="flex size-6 items-center justify-center">

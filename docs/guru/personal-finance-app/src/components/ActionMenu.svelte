@@ -96,7 +96,7 @@
       {id}
       role="menu"
       aria-label={label}
-      class="absolute top-full right-3 z-20 rounded-lg bg-white px-5 shadow-dropdown"
+      class="absolute top-full right-3 z-20 rounded-lg bg-white px-5 shadow-dropdown forced-colors:border"
     >
       {#each items as item, index (item.label)}
         <button

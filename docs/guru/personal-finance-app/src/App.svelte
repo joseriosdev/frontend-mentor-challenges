@@ -49,9 +49,9 @@
     <BottomNav current={route.page} />
   </header>
 
-  <!-- Bottom padding = height of the fixed bottom nav, so it never covers the footer -->
+  <!-- The padding keeps the fixed bottom nav from covering the footer -->
   <div
-    class="flex min-h-dvh min-w-0 flex-1 flex-col pb-[calc(3.25rem+env(safe-area-inset-bottom))] md:pb-[calc(4.625rem+env(safe-area-inset-bottom))] lg:pb-0"
+    class="flex min-h-dvh min-w-0 flex-1 flex-col pb-(--bottom-nav)"
   >
     <main
       bind:this={main}
