@@ -438,7 +438,7 @@ const TECH_NAMES = {
   TAILWIND: 'Tailwind',
 };
 
-// The base of every web project, so the report leaves them out.
+// The base of every web project, so the report only shows them after "Show all".
 const BASE_TECHS = new Set(['HTML/CSS', 'JS']);
 const MAIN_TECHS_LIMIT = 10;
 
@@ -459,6 +459,7 @@ reportModal.addEventListener('click', (event) => {
 function buildReport(levels) {
   const projects = levels.flatMap(level => level.projects.map(proj => ({ ...proj, level: level.level })));
   const techs = new Map();
+  const base = new Map();
   const tools = new Map();
   const count = (map, key, name, proj) => {
     if (!map.has(key)) map.set(key, { name, projects: [] });
@@ -468,7 +469,7 @@ function buildReport(levels) {
   projects.forEach(proj => {
     proj.title.split(' - ').forEach(tag => {
       const key = tag.trim().toUpperCase();
-      if (!BASE_TECHS.has(key)) count(techs, key, TECH_NAMES[key] ?? tag.trim(), proj);
+      count(BASE_TECHS.has(key) ? base : techs, key, TECH_NAMES[key] ?? tag.trim(), proj);
     });
     proj.tools?.forEach(tool => count(tools, tool, tool, proj));
   });
@@ -481,10 +482,10 @@ function buildReport(levels) {
     collaborative: projects.filter(proj => /collaborative/i.test(proj.subtitle)).length,
     knowledgeSharing: projects.filter(proj => /knowledge sharing/i.test(proj.subtitle)).length,
     levels: levels.map(level => ({ level: level.level, count: level.projects.length })),
-    // One sorted list; `extra` marks the bars behind "Show all": techs past the limit, tools and libraries.
+    // One sorted list; `extra` marks the bars behind "Show all": techs past the limit, base techs, tools and libraries.
     techs: [
       ...sortedTechs.map((tech, i) => ({ ...tech, extra: i >= MAIN_TECHS_LIMIT })),
-      ...[...tools.values()].map(tool => ({ ...tool, extra: true })),
+      ...[...base.values(), ...tools.values()].map(tech => ({ ...tech, extra: true })),
     ].sort(byUse),
   };
 }
@@ -567,7 +568,7 @@ function buildTechChart(techs) {
     chart.append(toggle);
   }
 
-  chart.append(el('figcaption', 'report-caption', 'HTML/CSS and JavaScript are intentionally left out because they are the base of the web. A project counts once for each technology it uses, so the bars add up to more than the total. Select a bar to see what the technology is for and open its projects.'));
+  chart.append(el('figcaption', 'report-caption', 'HTML/CSS and JavaScript are the base of the web, so they are intentionally left out of the first 10 bars and only appear in "Show all", counting the projects that list them on their card. A project counts once for each technology it uses, so the bars add up to more than the total. Select a bar to see what the technology is for and open its projects.'));
   return chart;
 }
 
