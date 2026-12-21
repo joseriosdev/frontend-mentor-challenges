@@ -4,12 +4,19 @@
   import { formatMoney, formatSigned } from '../lib/money';
   import { DEFAULT_QUERY, toHash } from '../lib/routes';
   import type { Budget, Cents, Transaction } from '../lib/types';
+  import ActionMenu from './ActionMenu.svelte';
   import Avatar from './Avatar.svelte';
   import Card from './Card.svelte';
   import Icon from './Icon.svelte';
 
-  type Props = { budget: Budget; spent: Cents; latest: readonly Transaction[] };
-  let { budget, spent, latest }: Props = $props();
+  type Props = {
+    budget: Budget;
+    spent: Cents;
+    latest: readonly Transaction[];
+    onedit: () => void;
+    ondelete: () => void;
+  };
+  let { budget, spent, latest, onedit, ondelete }: Props = $props();
 
   const { category, maximum } = $derived(budget);
   const color = $derived(themeColor(budget.theme));
@@ -34,6 +41,16 @@
   <div class="flex items-center gap-4">
     <span class="size-4 shrink-0 rounded-full" style:background-color={color}></span>
     <h2 class="type-2">{category}</h2>
+    <!-- Negative margins: the button's 44px touch area doesn't move the design's icon -->
+    <div class="-my-3 -mr-3.75 ml-auto">
+      <ActionMenu
+        label={`Options for ${category}`}
+        items={[
+          { label: 'Edit Budget', onselect: onedit },
+          { label: 'Delete Budget', onselect: ondelete, destructive: true },
+        ]}
+      />
+    </div>
   </div>
 
   <div class="flex flex-col gap-4">
