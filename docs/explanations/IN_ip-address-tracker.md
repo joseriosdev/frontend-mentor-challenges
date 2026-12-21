@@ -19,6 +19,27 @@ The main things to take away:
 - **Tests:** Vitest (unit) and Playwright (browser, Chromium)
 - **Linting:** Oxlint
 
+### Flow Diagram
+
+```mermaid
+flowchart TD
+  load["Page load"] -->|"lookup: self"| ipwho(["ipwho.is API"])
+  form["SearchForm"] --> parse{"parseQuery()"}
+  parse -->|"empty or invalid"| inline["Inline error, no request"]
+  parse -->|"same as last success"| result
+  parse -->|"IP"| ipwho
+  parse -->|"domain"| dns(["Google DNS-over-HTTPS API"])
+  dns -->|"first A record"| ipwho
+  dns -->|"no A record"| result
+  ipwho -->|"checked JSON or error"| result["TrackerState promise: result, lastGood, query"]
+  result -->|"use(promise): pending"| wait["First load: skeleton. Search: old card, faded"]
+  wait -->|"resolved"| ok{"Success?"}
+  ok -->|"yes"| show["InfoCard updates, map pin moves"]
+  ok -->|"no"| fail["Friendly message, map keeps lastGood"]
+  show --> form
+  fail --> form
+```
+
 ## The Flow
 
 ```

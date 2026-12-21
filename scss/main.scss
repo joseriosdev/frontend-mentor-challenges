@@ -452,6 +452,25 @@ $explain-border: #dcdcdc;
     font-weight: 400;
   }
 
+  // Opens the flow diagram modal.
+  .flow-btn {
+    margin-top: .4rem;
+    padding: .6rem 1.2rem;
+    border: 2px solid var(--level-text);
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    color: var(--level-text);
+    background-color: #fff;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      color: #fff;
+      background-color: var(--level-text);
+    }
+  }
+
   // Ticket chain: stacked with down arrows on small screens, a row with right arrows from 900px.
   .explain-flow {
     display: flex;
@@ -590,6 +609,73 @@ $explain-border: #dcdcdc;
         top: 50%;
         transform: translateY(-50%);
       }
+    }
+  }
+}
+
+/* ---------- Flow diagram modal: drag to move, wheel or pinch to zoom ---------- */
+
+.flow-modal {
+  width: 96vw;
+  max-width: none;
+  height: 94vh;
+  max-height: none;
+}
+
+.flow-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none; // the drag and pinch handlers replace the browser's gestures
+  user-select: none;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+  &:focus-visible {
+    outline: 3px solid #0b63c5;
+    outline-offset: -3px;
+  }
+}
+
+.flow-canvas {
+  width: max-content;
+  transform-origin: 0 0;
+}
+
+.flow-status {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-family: $secondary-font;
+  pointer-events: none;
+}
+
+.flow-controls {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  gap: .4rem;
+
+  button {
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0 .8rem;
+    border: 1px solid $explain-border;
+    border-radius: 8px;
+    font: 700 1rem $secondary-font;
+    color: $black;
+    background-color: #fff;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background-color: #ececec;
     }
   }
 }

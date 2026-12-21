@@ -27,6 +27,35 @@ Frontpage is an RSS/Atom reader: it gathers 19 tech blogs (or any feed you add) 
 - Optimistic updates with rollback, and keeping several tabs in sync
 - Accessibility as design: live regions, focus management, native `<dialog>` and radio groups
 
+## Flow Diagram
+
+```mermaid
+flowchart TD
+  subgraph browser["Browser"]
+    open["Open #/app"] --> load["LibraryProvider: loadLibrary()"]
+    idb[("IndexedDB")] --> load
+    load -->|"libraryLoaded"| state["Library state (reducer)"]
+    state --> list["Feed, category, saved and search lists"]
+    state -->|"feeds older than 15 min, 4 at a time"| fetchFeed["fetchFeed(url)"]
+    parse["parseFeed() and normalizeItems()"] -->|"saveFetchedItems()"| idb
+    parse -->|"feedFetched"| state
+    parse -->|"postChange()"| tabs["Other open tabs reload"]
+    list -->|"open an item"| reader["ReaderView: sanitized HTML"]
+    idb -->|"item content"| reader
+    list -->|"mark read, save, edit feeds"| action["Optimistic action, with rollback"]
+    action --> state
+    action -->|"persist"| idb
+    add["Add a feed by URL"] --> fetchFeed
+  end
+  subgraph server["Netlify Function (feed proxy)"]
+    guard["Guard the URL (SSRF)"] --> rate["Rate limit"]
+    rate --> get["Fetch, cap size, decode"]
+  end
+  fetchFeed -->|"GET /api/frontpage/feed"| guard
+  get <-->|"RSS, Atom"| blogs(["Blog servers"])
+  get -->|"JSON with the XML"| parse
+```
+
 # T1 · Foundation: setup, feed proxy, parser, storage
 
 ## Summary

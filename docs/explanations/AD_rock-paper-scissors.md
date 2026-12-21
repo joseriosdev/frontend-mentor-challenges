@@ -17,6 +17,23 @@ The main things to take away:
 - **Tests:** Vitest (unit) and Playwright (browser, Chromium)
 - **Linting:** Oxlint
 
+### Flow Diagram
+
+```mermaid
+flowchart TD
+  load["App: useReducer(gameReducer)"] --> pick["Phase: pick (board)"]
+  pick -->|"Bonus switch: setMode"| mode["Original or bonus rules, each with its own score"]
+  mode --> pick
+  pick -->|"click a chip"| handler["handlePick: pickHouseChoice(mode, Math.random)"]
+  handler -->|"dispatch pick"| waiting["Phase: waiting (empty house slot)"]
+  waiting -->|"800 ms: reveal"| revealed["Phase: revealed (house chip appears)"]
+  revealed -->|"600 ms: finish"| outcome{"getOutcome(player, house)"}
+  outcome -->|"win: +1"| result["Phase: result (winner glow, live region)"]
+  outcome -->|"lose: -1"| result
+  outcome -->|"draw: 0"| result
+  result -->|"Play again"| pick
+```
+
 ## The Flow
 
 ```

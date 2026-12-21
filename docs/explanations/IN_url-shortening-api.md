@@ -18,6 +18,25 @@
 - **Tests:** Vitest (unit) and Playwright (browser, Chromium)
 - **Linting:** Oxlint, with `svelte-check` for type checking
 
+### Flow Diagram
+
+```mermaid
+flowchart TD
+  ls[("localStorage: shortly:links")] -->|"parseStoredLinks() on load"| items["linkHistory.items ($state)"]
+  form["ShortenForm: submit"] --> valid{"validateUrlInput()"}
+  valid -->|"not a URL"| error["Error under the input"]
+  valid -->|"ok: button disabled"| request["shortenUrl(url)"]
+  request <-->|"fetch, with a timeout"| api(["is.gd API"])
+  request --> parsed{"parseShortenResponse()"}
+  parsed -->|"error, even with HTTP 200"| error
+  error -->|"try again"| form
+  parsed -->|"onshorten(link)"| add["linkHistory.add(): newest first, max 10"]
+  add --> items
+  add -->|"save"| ls
+  items --> list["LinkList and LinkItem"]
+  list -->|"Copy"| clip["Clipboard, Copied! for 2 s"]
+```
+
 ## The Flow
 
 ```

@@ -16,6 +16,19 @@ A single card that shows a random piece of advice from the public [Advice Slip A
 - Manrope from Google Fonts
 - **Tooling:** none: no build step, packages or automated tests
 
+### Flow Diagram
+
+```mermaid
+flowchart TD
+  load["window.onload"] --> update["updateUI()"]
+  dice["Click on the dice"] --> update
+  update --> fetchQuote["fetchQuote()"]
+  fetchQuote -->|"GET /advice"| api(["Advice Slip API"])
+  api -->|"JSON: slip"| slip["id and advice"]
+  slip -->|"textContent"| card["Advice number and quote on the card"]
+  card -->|"want another one?"| dice
+```
+
 ## The Flow
 
 ```

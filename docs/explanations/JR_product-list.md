@@ -18,6 +18,24 @@ A dessert shop page built with **SolidJS 2**, **TypeScript**, **Tailwind CSS v4*
 - **Tests:** Vitest (unit) and Playwright (browser, Chromium)
 - **Linting:** Oxlint
 
+### Flow Diagram
+
+```mermaid
+flowchart TD
+  json[("products.json, bundled")] -->|"slugify(name) as id"| products["products and productsById"]
+  products --> list["ProductList: cards with CartControl"]
+  provider["CartProvider: store with lines, id and quantity"] --> reads["Derived: count, line totals, order total"]
+  reads --> list
+  reads --> cart["Cart panel"]
+  list -->|"Add to Cart, + or -"| rules["Pure cart rules: addToCart, changeQuantity, removeFromCart"]
+  cart -->|"remove a line"| rules
+  rules -->|"reconcile(new lines)"| provider
+  rules --> announcer["CartAnnouncer: live region"]
+  cart -->|"Confirm Order"| dialog["OrderConfirmedDialog: showModal()"]
+  dialog -->|"Escape: back to the cart"| cart
+  dialog -->|"Start New Order: empty the lines"| provider
+```
+
 ## The Flow
 
 ```

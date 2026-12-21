@@ -167,6 +167,23 @@
     </header>
     <article class="explain-modal-body tech-body"></article>
   </dialog>
+  <dialog class="explain-modal flow-modal" aria-labelledby="flow-modal-title">
+    <header class="explain-modal-header">
+      <h2 class="explain-modal-title" id="flow-modal-title"></h2>
+      <form method="dialog">
+        <button class="explain-modal-close" aria-label="Close">&times;</button>
+      </form>
+    </header>
+    <div class="flow-viewport" tabindex="0" role="group" aria-label="Flow diagram. Arrow keys move it, plus and minus zoom, 0 fits it to the window.">
+      <div class="flow-canvas"></div>
+    </div>
+    <p class="flow-status" role="status"></p>
+    <div class="flow-controls" role="group" aria-label="Zoom">
+      <button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button>
+      <button type="button" data-zoom="fit">Fit</button>
+      <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+    </div>
+  </dialog>
   <script src="./assets/script.js"></script>
   <script src="./assets/tour.js"></script>
 </body>

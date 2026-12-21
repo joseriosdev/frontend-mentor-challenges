@@ -15,6 +15,8 @@ const explainTitle = explainModal.querySelector('.explain-modal-title');
 const explainBody = explainModal.querySelector('.explain-modal-body');
 const explanationCache = {};
 let markdownLibs = null;
+let mermaidLib = null;
+let diagramCount = 0;
 let projectsData = [];
 let techInfo = {};
 
@@ -151,13 +153,15 @@ async function renderExplanation(path, name) {
   const container = document.createElement('div');
   container.innerHTML = DOMPurify.sanitize(marked.parse(markdown));
   fixLinks(container);
+  const flow = takeFlowSource(container);
 
   // A project built in several tickets has one H1 per page (Overview, T1 · ..., Wrap-up);
   // the others have one H1 (or none) and get one page per H2 section instead.
   const paged = container.querySelectorAll(':scope > h1').length > 1
     ? buildTicketPages(container, name)
     : buildSectionPages(container, name);
-  return { html: container.innerHTML, paged };
+  if (flow) addFlowButton(container, path);
+  return { html: container.innerHTML, paged, flow };
 }
 
 // The explanations link files relative to the repo root (e.g. docs/newbie/x/main.css#L12),
@@ -174,6 +178,188 @@ function fixLinks(container) {
     link.rel = 'noopener noreferrer';
   });
 }
+
+/* ---------- Flow diagram (the "Flow Diagram" ```mermaid block) ---------- */
+
+const flowModal = document.querySelector('.flow-modal');
+const flowTitle = flowModal.querySelector('.explain-modal-title');
+const flowViewport = flowModal.querySelector('.flow-viewport');
+const flowCanvas = flowModal.querySelector('.flow-canvas');
+const flowStatus = flowModal.querySelector('.flow-status');
+const FLOW_ZOOM = { min: 0.15, max: 4, step: 1.25 };
+const flowView = { x: 0, y: 0, scale: 1 };
+const flowPointers = new Map(); // pointerId -> last position; two of them = pinch
+
+// Takes the diagram source out of the page: the Overview shows a button instead.
+function takeFlowSource(container) {
+  const code = container.querySelector('pre > code.language-mermaid');
+  if (!code) return null;
+  const heading = code.parentElement.previousElementSibling;
+  if (/^flow diagram$/i.test(heading?.textContent.trim())) heading.remove();
+  code.parentElement.remove();
+  return code.textContent;
+}
+
+function addFlowButton(container, path) {
+  const btn = el('button', 'flow-btn', 'View the whole flow');
+  btn.type = 'button';
+  btn.dataset.flow = path;
+  (container.querySelector('.explain-hero') ?? container).append(btn);
+}
+
+// Mermaid is a heavy library: it is only downloaded when someone asks for a diagram.
+function loadMermaid() {
+  mermaidLib ??= import('https://cdn.jsdelivr.net/npm/mermaid@11/+esm')
+    .then(({ default: mermaid }) => {
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict', // the SVG doesn't go through DOMPurify, so Mermaid must sanitize it
+        suppressErrorRendering: true,
+        theme: 'neutral',
+      });
+      return mermaid;
+    })
+    .catch(error => {
+      mermaidLib = null; // so the next click tries again
+      throw error;
+    });
+  return mermaidLib;
+}
+
+async function openFlow(path) {
+  const explanation = explanationCache[path];
+  flowTitle.textContent = `${explainTitle.textContent}: the whole flow`;
+  flowModal.dataset.level = explainModal.dataset.level;
+  flowModal.dataset.path = path;
+  flowCanvas.replaceChildren();
+  flowStatus.textContent = 'Drawing the diagram...';
+  flowPointers.clear();
+  flowModal.showModal();
+
+  try {
+    if (!explanation.flowSvg) {
+      const mermaid = await loadMermaid();
+      explanation.flowSvg = (await mermaid.render(`flow-diagram-${diagramCount++}`, explanation.flow)).svg;
+    }
+    // Closed, or another diagram opened, while this one was loading.
+    if (!flowModal.open || flowModal.dataset.path !== path) return;
+    flowCanvas.innerHTML = explanation.flowSvg;
+    const svg = flowCanvas.querySelector('svg');
+    const { width, height } = svg.viewBox.baseVal;
+    Object.assign(svg.style, { width: `${width}px`, height: `${height}px`, maxWidth: 'none' });
+    flowStatus.textContent = '';
+    fitFlow();
+  } catch (error) {
+    console.error('Error drawing the flow diagram:', error);
+    if (flowModal.dataset.path === path) flowStatus.textContent = 'Sorry, the diagram could not be loaded.';
+  }
+}
+
+function applyFlowView() {
+  flowCanvas.style.transform = `translate(${flowView.x}px, ${flowView.y}px) scale(${flowView.scale})`;
+}
+
+// The whole diagram, centered.
+function fitFlow() {
+  const svg = flowCanvas.querySelector('svg');
+  if (!svg) return;
+  const { width, height } = svg.viewBox.baseVal;
+  const { clientWidth, clientHeight } = flowViewport;
+  const margin = 32;
+  const fit = Math.min((clientWidth - margin) / width, (clientHeight - margin) / height, 1.25);
+  flowView.scale = Math.max(fit, FLOW_ZOOM.min);
+  flowView.x = (clientWidth - width * flowView.scale) / 2;
+  flowView.y = (clientHeight - height * flowView.scale) / 2;
+  applyFlowView();
+}
+
+function panFlow(dx, dy) {
+  flowView.x += dx;
+  flowView.y += dy;
+  applyFlowView();
+}
+
+// Zooms around a point of the viewport (its center by default), which stays in place.
+function zoomFlow(factor, x = flowViewport.clientWidth / 2, y = flowViewport.clientHeight / 2) {
+  const scale = Math.min(Math.max(flowView.scale * factor, FLOW_ZOOM.min), FLOW_ZOOM.max);
+  const ratio = scale / flowView.scale;
+  flowView.x = x - (x - flowView.x) * ratio;
+  flowView.y = y - (y - flowView.y) * ratio;
+  flowView.scale = scale;
+  applyFlowView();
+}
+
+const flowActions = {
+  in: () => zoomFlow(FLOW_ZOOM.step),
+  out: () => zoomFlow(1 / FLOW_ZOOM.step),
+  fit: fitFlow,
+};
+
+explainBody.addEventListener('click', (event) => {
+  const btn = event.target.closest('.flow-btn');
+  if (btn) openFlow(btn.dataset.flow);
+});
+
+// Head start: the download begins when the pointer or the focus reaches the button.
+['pointerover', 'focusin'].forEach(type => explainBody.addEventListener(type, (event) => {
+  if (event.target.closest('.flow-btn')) loadMermaid().catch(() => {});
+}));
+
+flowModal.addEventListener('click', (event) => {
+  if (event.target === flowModal) flowModal.close();
+  flowActions[event.target.closest('[data-zoom]')?.dataset.zoom]?.();
+});
+
+flowViewport.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0) return;
+  flowViewport.setPointerCapture(event.pointerId);
+  flowPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+});
+
+flowViewport.addEventListener('pointermove', (event) => {
+  const last = flowPointers.get(event.pointerId);
+  if (!last) return;
+  const now = { x: event.clientX, y: event.clientY };
+  const other = [...flowPointers].find(([id]) => id !== event.pointerId)?.[1];
+  flowPointers.set(event.pointerId, now);
+
+  if (!other) {
+    panFlow(now.x - last.x, now.y - last.y);
+    return;
+  }
+  // Pinch: pan by the movement of the middle point, zoom by the change of distance.
+  panFlow((now.x - last.x) / 2, (now.y - last.y) / 2);
+  const distance = point => Math.hypot(point.x - other.x, point.y - other.y) || 1;
+  const box = flowViewport.getBoundingClientRect();
+  zoomFlow(distance(now) / distance(last), (now.x + other.x) / 2 - box.left, (now.y + other.y) / 2 - box.top);
+});
+
+['pointerup', 'pointercancel'].forEach(type => flowViewport.addEventListener(type, (event) => {
+  flowPointers.delete(event.pointerId);
+}));
+
+flowViewport.addEventListener('wheel', (event) => {
+  event.preventDefault();
+  const box = flowViewport.getBoundingClientRect();
+  zoomFlow(Math.exp(-event.deltaY * 0.0015), event.clientX - box.left, event.clientY - box.top);
+}, { passive: false });
+
+flowViewport.addEventListener('keydown', (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  const action = {
+    ArrowUp: () => panFlow(0, 60),
+    ArrowDown: () => panFlow(0, -60),
+    ArrowLeft: () => panFlow(60, 0),
+    ArrowRight: () => panFlow(-60, 0),
+    '+': flowActions.in,
+    '=': flowActions.in,
+    '-': flowActions.out,
+    0: flowActions.fit,
+  }[event.key];
+  if (!action) return;
+  event.preventDefault();
+  action();
+});
 
 /* ---------- Paged explanations (one page per H1) ---------- */
 

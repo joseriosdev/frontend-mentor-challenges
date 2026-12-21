@@ -27,6 +27,29 @@ A personal finance dashboard with five pages: an overview, 49 transactions, budg
 - Parsing untrusted data at the boundary
 - Hand-written accessible widgets: select, menu, modal
 
+## Flow Diagram
+
+```mermaid
+flowchart TD
+  json[("data.json")] -->|"buildSeed(), dollars to cents"| tx["transactions (constant)"]
+  json -->|"first visit or broken data"| state["finance.state: balance, budgets, pots"]
+  ls[("localStorage")] -->|"parseStored()"| state
+  hash["URL hash"] -->|"parseRoute()"| route["router.route"]
+  route --> app["App.svelte picks the page"]
+  tx --> derived["Derived: lists, bills, totals, spending"]
+  state --> derived
+  route -->|"search, sort, category, page"| derived
+  app --> pages["Pages: Overview, Transactions, Budgets, Pots, Recurring Bills"]
+  derived --> pages
+  pages -->|"filter or follow a link"| hash
+  pages -->|"add, edit, delete, move money, reset"| modal["Form or confirmation in a modal"]
+  modal --> valid{"Valid?"}
+  valid -->|"no: show errors"| modal
+  valid -->|"yes: dispatch(action)"| reducer["financeReducer"]
+  reducer -->|"new state"| state
+  reducer -->|"save"| ls
+```
+
 # T1 · App shell and Transactions
 
 ## Summary

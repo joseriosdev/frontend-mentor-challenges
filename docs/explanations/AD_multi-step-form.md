@@ -17,6 +17,27 @@ A 4-step subscription form for a gaming service, built with **Vue 3** (Compositi
 - **Tests:** Vitest (unit) and Playwright (browser, Chromium)
 - **Linting:** Oxlint, with `vue-tsc` for type checking
 
+### Flow Diagram
+
+```mermaid
+flowchart TD
+  load["main.ts mounts App.vue"] --> create["createSubscriptionForm(): one reactive state"]
+  create -->|"provide / inject"| step{"state.step"}
+  step -->|"1"| info["Personal info"]
+  step -->|"2"| plan["Plan and billing"]
+  step -->|"3"| addons["Add-ons"]
+  step -->|"4"| summary["Summary: computed plan, add-ons, total"]
+  info --> next["Next Step: form.next()"]
+  plan --> next
+  addons --> next
+  next --> valid{"Step valid?"}
+  valid -->|"no"| errors["Show errors, focus the first invalid field"]
+  errors -->|"user fixes the field"| next
+  valid -->|"yes: step + 1, focus the new heading"| step
+  summary -->|"Change: goBackTo(2)"| step
+  summary -->|"Confirm"| thanks["Thank you! (confirmed = true)"]
+```
+
 ## The Flow
 
 ```

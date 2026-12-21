@@ -23,6 +23,31 @@
 - Derived state instead of state synced by effects
 - Three hand-written WAI-ARIA popups: menu button, select-only combobox, autocomplete combobox
 
+## Flow Diagram
+
+```mermaid
+flowchart TD
+  load["App: useWeather(), status loading"] --> geo{"Geolocation allowed within 8 s?"}
+  geo -->|"yes"| reverse(["BigDataCloud API: city name"])
+  geo -->|"no"| berlin["Berlin"]
+  reverse --> place["loadPlace(place)"]
+  berlin --> place
+  typing["Type in the SearchBar"] -->|"300 ms after the last key"| geocode(["Open-Meteo geocoding API"])
+  geocode -->|"up to 5 suggestions"| suggestion["Pick a suggestion"]
+  suggestion --> place
+  search["Press Search: searchCity(text)"] --> places{"searchPlaces()"}
+  places -->|"first match"| place
+  places -->|"no match"| none["No search result found!"]
+  places -->|"request failed"| error["ErrorState"]
+  place <-->|"fetch"| forecast(["Open-Meteo forecast API"])
+  place --> parse{"parseForecast()"}
+  parse -->|"invalid or failed"| error
+  error -->|"Retry: runs state.request again"| place
+  parse -->|"success"| cards["Current, metrics, daily and hourly cards"]
+  ls[("localStorage: weather:units")] <--> units["UnitsProvider: metric or imperial"]
+  units -->|"formatting only, no request"| cards
+```
+
 # T1 · Weather dashboard for the start place
 
 ## Summary

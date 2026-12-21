@@ -40,9 +40,13 @@ The goal of this action is **learning**. Write as a mentor explaining the code t
 
 3-6 bullets, everything the project uses: language and framework, build tool, styling and fonts, data/APIs/storage, **tests** (unit and browser tools) and linting. For a project with no tooling, say so. The showcase shows it as a card in the Overview.
 
+### Flow Diagram
+
+**Mandatory when the project is fullstack, guru, advanced or API-related** (it calls an external API or its own server). Leave it out for any other project, unless the user asks for it. See [Flow Diagram rules](#flow-diagram-rules).
+
 ## The Flow
 
-Step-by-step description (numbered list, or a small ASCII diagram if it helps) of how the app works at runtime:
+Step-by-step description (numbered list, or a small ASCII diagram if it helps; Mermaid goes only in the Flow Diagram) of how the app works at runtime:
 page load → what runs first → how state is created → how the UI is rendered → what happens on each user interaction → where data is stored.
 
 ## Files Changed
@@ -107,6 +111,16 @@ Typical candidates in this repo: separation of concerns (HTML/CSS/JS, state vs r
 
 3-5 short questions the user should be able to answer after reading (e.g. "What would break if the click listener were attached to each button instead of the list?"). Don't include the answers unless the user asks.
 
+## Flow Diagram rules
+
+One ` ```mermaid ` block with the **whole** app flow: page load, data sources, state, what the user does, validation and error paths, storage, and every API or server call. In the showcase it is not drawn in the page: the Overview gets a "View the whole flow" button that opens it in a modal with drag and zoom, so Mermaid (a heavy library) is only downloaded on demand. GitHub draws it in place.
+
+- The heading must be exactly `Flow Diagram`: `###` at the end of the Summary (single ticket), `##` at the end of the Overview (several tickets).
+- **Only one Mermaid block per file**: the modal takes the first one, and any other would show as source code. Use ASCII for the smaller flows in The Flow.
+- Use `flowchart TD`, about 8-20 nodes, with the real function and component names, and a label on every arrow that is a choice or a user action. Put labels in double quotes (`a["load(x)"]`), so parentheses and symbols don't break the syntax. Don't use `call`, `end`, `click`, `style` or `class` as node ids: they are reserved words.
+- Shapes: `[("...")]` storage or data files, `(["..."])` external APIs, `{"..."}` decisions, `["..."]` everything else. Use `subgraph` to separate browser and server in a fullstack app.
+- Check that it draws: open it in the showcase before finishing.
+
 ## Output Format: several tickets
 
 One `.md` file for the whole project. The showcase modal splits it at every **H1** (`#`) into pages with a pill navigation, so the H1s are the page list and must follow this order and these names exactly. Everything inside a page uses `##` and lower, as in the single-ticket format. Use H1 nowhere else (not even in quoted code: use `##` there).
@@ -129,6 +143,10 @@ One `.md` file for the whole project. The showcase modal splits it at every **H1
 ## What you learn
 
 - 3-5 bullets: the main concepts across all tickets, by name.
+
+## Flow Diagram
+
+<One mermaid block with the whole app flow. Mandatory for fullstack, guru, advanced or API-related projects, left out otherwise. See Flow Diagram rules.>
 
 # T1 · <ticket title from the spec>
 
@@ -154,6 +172,6 @@ One `.md` file for the whole project. The showcase modal splits it at every **H1
 
 How the modal renders it, so the content fits:
 
-- **Overview is brief** (it fits one screen): the lead becomes a hero under the project name; the numbered list under `## How it fits together` becomes a row of cards with arrows, one per ticket, each opening that ticket's page (the `**T<k> · ...**` prefix is the link, so keep it, with a colon after the bold text); every other `##` with its short list becomes a side-by-side card. Don't put tables, code blocks or long paragraphs in the Overview.
+- **Overview is brief** (it fits one screen): the lead becomes a hero under the project name; the numbered list under `## How it fits together` becomes a row of cards with arrows, one per ticket, each opening that ticket's page (the `**T<k> · ...**` prefix is the link, so keep it, with a colon after the bold text); every other `##` with its short list becomes a side-by-side card. Don't put tables, code blocks (except the Flow Diagram, which becomes a button) or long paragraphs in the Overview.
 - **Ticket pages** `# T<k> · <title>`: the ticket title as written in the spec's `### T<k> · <title>` (the pill shows `<k> · <text before the first colon>`). Each page has the six sections above, scoped to that ticket: **The Flow** says what the ticket added to the runtime flow (the last ticket's flow ends with the whole app's flow), **Files Changed** lists only that ticket's files, and concepts or patterns already explained in an earlier ticket are only referenced ("see T1"), not repeated.
 - `# Tooling & Commands` and `# Wrap-up` are always the last two pages, once for the whole project. The Tooling page is mandatory when the project has a `package.json` (same rule as the single-ticket format).

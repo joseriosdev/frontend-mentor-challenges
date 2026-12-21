@@ -18,6 +18,27 @@ This is a typing test built with React 19, TypeScript, CSS Modules and Vite. One
 - **Tests:** Vitest (unit) and Playwright (browser, Chromium)
 - **Linting:** Oxlint
 
+### Flow Diagram
+
+```mermaid
+flowchart TD
+  json[("passages.json")] -->|"checked, then a random pick"| idle["Status: idle (blurred passage)"]
+  ls[("localStorage: personal best")] -->|"read once"| pb["usePersonalBest()"]
+  idle -->|"Start button, click or first key: START"| running["Status: running"]
+  running --> input["Hidden input: compare value with typed"]
+  input -->|"longer: TYPE_CHARS"| reducer["testReducer"]
+  input -->|"shorter: BACKSPACE"| reducer
+  running --> timer["useTimer: every 250 ms"]
+  timer -->|"TICK with now"| reducer
+  reducer --> stats["Derived on render: WPM, accuracy, time"]
+  reducer --> done{"Last character, or 60 s in Timed mode?"}
+  done -->|"no"| running
+  done -->|"yes"| results["Status: finished (Results)"]
+  results -->|"submit(wpm)"| pb
+  pb -->|"new best"| ls
+  results -->|"RESTART with a new passage"| idle
+```
+
 ## The Flow
 
 ```

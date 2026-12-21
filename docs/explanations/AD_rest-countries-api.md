@@ -24,6 +24,31 @@
 - A hand-written WAI-ARIA listbox and accessible focus management on route changes
 - View models: pure functions that turn raw data into ready-to-show strings
 
+## Flow Diagram
+
+```mermaid
+flowchart TD
+  html["index.html inline script"] -->|"saved theme or system preference"| theme["Theme set before first paint"]
+  theme --> router["createHashRouter: root route"]
+  router --> loader["loader: loadCountries()"]
+  json[("data.json")] -->|"one fetch"| loader
+  loader -->|"loading"| skeleton["LoadingPage (skeleton cards)"]
+  loader -->|"failed"| error["ErrorPage"]
+  error -->|"Try again"| loader
+  loader -->|"list and byCode"| match{"URL hash"}
+  match -->|"#/"| home["HomePage: filterCountries(list, q, region)"]
+  home --> cards["Country cards"]
+  home -->|"type or pick a region"| params["Update ?q and ?region (replace)"]
+  params --> home
+  match -->|"#/country/BEL"| lookup{"byCode.get(code)"}
+  cards -->|"click"| lookup
+  lookup -->|"found"| detail["CountryPage: toCountryDetail()"]
+  lookup -->|"not found"| missing["NotFoundPage"]
+  match -->|"unknown route"| missing
+  detail -->|"border country"| lookup
+  detail -->|"Back"| home
+```
+
 # T1 · Home page: data loading, country list, search, region filter and theme
 
 ## Summary
