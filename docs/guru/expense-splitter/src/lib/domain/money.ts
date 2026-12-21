@@ -45,6 +45,9 @@ const SEPARATORS: Record<NumberFormat, { group: string; decimal: string }> = {
   'fr-FR': { group: '\\s', decimal: ',' },
 };
 
+/** The decimal separator of a number format: what a typed rate or percentage uses */
+export const decimalSeparator = (format: NumberFormat): '.' | ',' => (SEPARATORS[format].decimal === ',' ? ',' : '.');
+
 /** Reads what a person typed. The digits are used as text, so no decimal number ever exists. */
 export function parseAmount(
   text: string,
@@ -135,4 +138,14 @@ export function spokenMoney(amount: Minor, currency: Currency): string {
   if (parts === 0) return spokenUnits;
   const spokenParts = `${parts} ${parts === 1 ? info.part : info.parts}`;
   return units === 0 ? spokenParts : `${spokenUnits} and ${spokenParts}`;
+}
+
+/**
+ * An integer back into the text a person would type: `1500` cents → `15.00`, or `15,00` with
+ * the de-DE format. No grouping, so `parseAmount` reads it back to the same integer.
+ */
+export function toInputText(minor: Minor, decimals: number, format: NumberFormat = 'en-US'): string {
+  if (decimals === 0) return String(minor);
+  const text = (minor / 10 ** decimals).toFixed(decimals);
+  return text.replace('.', SEPARATORS[format].decimal);
 }

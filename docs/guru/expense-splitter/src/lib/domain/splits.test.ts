@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { toBase } from './rates';
-import { computeSplits, splitErrorText, withBaseAmounts } from './splits';
+import { computeSplits, convertSplit, splitErrorText, withBaseAmounts } from './splits';
 import type { Result } from './types';
 
 function unwrap<T, E>(result: Result<T, E>): T {
@@ -15,6 +15,13 @@ test('computeSplits gives the leftover units to the payer first, then in member 
 
   const yen = unwrap(computeSplits(4850, { type: 'equal', memberIds: ['a', 'b', 'c', 'd'] }, 'a'));
   expect(yen.map((part) => part.amount)).toEqual([1213, 1213, 1212, 1212]);
+
+  // Switching type starts from that result, rounded the same way: nothing is typed twice
+  const percent = convertSplit({ type: 'equal', memberIds: ['a', 'b', 'c'] }, 'percent', 10000, ['a', 'b', 'c', 'd'], 'b');
+  expect(percent).toEqual({
+    type: 'percent',
+    values: [{ memberId: 'a', value: 3333 }, { memberId: 'b', value: 3334 }, { memberId: 'c', value: 3333 }, { memberId: 'd', value: 0 }],
+  });
 });
 
 test('computeSplits refuses parts that do not add up and says by how much', () => {

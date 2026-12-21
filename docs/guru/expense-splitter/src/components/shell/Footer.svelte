@@ -1,5 +1,5 @@
 <footer
-  class="attribution mt-auto space-y-1 px-4 py-6 text-center text-sm text-text-tertiary [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-text-primary"
+  class="attribution mt-auto space-y-1 px-4 py-6 max-lg:[body:has([data-sticky-bar])_&]:pb-28 text-center text-sm text-text-tertiary [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-text-primary"
 >
   <p>
     Challenge by <a href="https://www.frontendmentor.io?ref=challenge" target="_blank" rel="noopener">Frontend Mentor</a>.

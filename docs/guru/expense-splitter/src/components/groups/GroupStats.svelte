@@ -1,10 +1,13 @@
 <script lang="ts">
   import Receipt from '@lucide/svelte/icons/receipt';
+  import { activeMembers } from '../../lib/domain/groups';
   import type { Group, Ledger } from '../../lib/domain/types';
   import AvatarStack from '../ui/AvatarStack.svelte';
   import Money from '../ui/Money.svelte';
 
   let { group, ledger }: { group: Group; ledger: Ledger } = $props();
+
+  const members = $derived(activeMembers(group));
 
   const total = $derived(ledger.expenses.reduce((sum, { baseAmount }) => sum + baseAmount, 0));
   const count = $derived(ledger.expenses.length);
@@ -24,9 +27,9 @@
   </span>
   <span class="font-mono">{count} {count === 1 ? 'expense' : 'expenses'}</span>
   <span class="inline-flex items-center gap-2">
-    <AvatarStack members={group.members} />
-    {group.members.length}
-    {group.members.length === 1 ? 'member' : 'members'}
+    <AvatarStack {members} />
+    {members.length}
+    {members.length === 1 ? 'member' : 'members'}
   </span>
 </p>
 </div>

@@ -2,7 +2,10 @@ import { expect, test } from 'vitest';
 import sample from '../../data/sample-groups.json';
 import { fromSample } from '../data/sample';
 import { directDebts, memberBalances } from './balances';
+import { convertLedger } from './groups';
+import { toBase, type UsdRates } from './rates';
 import { simplifyDebts, type Net } from './simplify';
+import type { Group, Ledger, Settlement } from './types';
 
 const groups = fromSample(sample);
 const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
@@ -29,6 +32,38 @@ test('memberBalances matches the expected totals of the sample groups and always
 
   const [japan] = groups;
   expect(memberBalances(japan.group.members, japan.ledger)[0]).toMatchObject({ paid: 112304, share: 75658 });
+
+  // Changing a group's currency only changes the units: every balance moves by the one rate,
+  // give or take rounding, splits still add up, and anyone at 0 stays at exactly 0
+  const usd = { USD: 1, EUR: 0.926, GBP: 0.792, JPY: 151.6, CAD: 1.357, AUD: 1.534 } as UsdRates;
+  const nets = (group: Group, ledger: Ledger) => memberBalances(group.members, ledger).map(({ net }) => net);
+  for (const { group, ledger } of groups) {
+    const payments = simplifyDebts(memberBalances(group.members, ledger)).map(
+      ({ from, to, amount }, i): Settlement => ({
+        id: `pay_${i}`, from, to, amount, currency: group.currency, rate: 1, baseAmount: amount, paidOn: '2024-04-02', createdAt: '2024-04-02T10:00:00Z',
+      }),
+    );
+    const settled = { ...ledger, settlements: [...ledger.settlements, ...payments] };
+
+    for (const to of ['EUR', 'JPY'] as const) {
+      const converted = convertLedger(group, ledger, to, usd);
+      if (!converted.ok) throw new Error(`${group.name} to ${to}: ${converted.error}`);
+      // Each balance is the old one at the one rate, up to a unit of rounding per item
+      const items = ledger.expenses.length + ledger.settlements.length;
+      nets(group, converted.value).forEach((net, i) => {
+        const old = nets(group, ledger)[i];
+        expect(Math.abs(net - toBase(old, usd[to] / usd[group.currency], group.currency, to))).toBeLessThanOrEqual(items);
+        if (old === 0) expect(net).toBe(0);
+      });
+      expect(sum(nets(group, converted.value))).toBe(0);
+      for (const expense of converted.value.expenses) {
+        expect(sum(expense.splits.map((split) => split.baseAmount))).toBe(expense.baseAmount);
+      }
+
+      const settledAfter = convertLedger(group, settled, to, usd);
+      expect(settledAfter.ok && nets(group, settledAfter.value).every((net) => net === 0)).toBe(true);
+    }
+  }
 });
 
 test('simplifyDebts finds the fewest payments, and paying them leaves everyone at 0', () => {

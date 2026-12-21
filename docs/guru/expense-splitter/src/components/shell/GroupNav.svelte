@@ -10,7 +10,7 @@
   const headingId = $props.id();
 
   const route = $derived(router.route);
-  const currentId = $derived(route.page === 'group' ? route.groupId : null);
+  const currentId = $derived(route.page === 'group' || route.page === 'groupSettings' ? route.groupId : null);
 
   const item =
     'relative flex min-h-11 items-center justify-between gap-3 rounded-md px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-bg-tertiary hover:text-text-primary aria-[current=page]:bg-accent-subtle aria-[current=page]:font-semibold aria-[current=page]:text-text-primary';

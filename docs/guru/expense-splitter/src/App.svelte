@@ -6,11 +6,15 @@
   import { session } from './lib/stores/session.svelte';
   import Group from './pages/Group.svelte';
   import Groups from './pages/Groups.svelte';
+  import GroupSettings from './pages/GroupSettings.svelte';
   import Landing from './pages/Landing.svelte';
+  import NewGroup from './pages/NewGroup.svelte';
   import NotFound from './pages/NotFound.svelte';
 
   const route = $derived(router.route);
-  const inApp = $derived(route.page === 'groups' || route.page === 'group');
+  const inApp = $derived(
+    route.page === 'groups' || route.page === 'group' || route.page === 'newGroup' || route.page === 'groupSettings',
+  );
 
   // Redirects: the routes that are not pages, and the pages that need a session
   $effect.pre(() => {
@@ -55,8 +59,14 @@
     {#if route.page === 'group'}
       <!-- A new page for each group, so nothing of the previous one is left on screen -->
       {#key route.groupId}
-        <Group {repo} groupId={route.groupId} tab={route.tab} filters={route.filters} />
+        <Group {repo} groupId={route.groupId} tab={route.tab} filters={route.filters} form={route.form} />
       {/key}
+    {:else if route.page === 'groupSettings'}
+      {#key route.groupId}
+        <GroupSettings {repo} groupId={route.groupId} />
+      {/key}
+    {:else if route.page === 'newGroup'}
+      <NewGroup {repo} />
     {:else}
       <Groups {repo} />
     {/if}

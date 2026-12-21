@@ -55,3 +55,45 @@ export function parseRates(data: unknown): Result<RatesTable, 'invalidRates'> {
   }
   return ok({ usd: usd as UsdRates, updatedAt: updated * 1000, nextUpdateAt: next * 1000 });
 }
+
+/** What is kept in localStorage: the service's table, and when this browser fetched it */
+export interface CachedRates {
+  table: RatesTable;
+  fetchedAt: number;
+}
+
+const HOUR_MS = 3_600_000;
+
+/**
+ * The service updates once a day and says when: the table is kept until then. Even past that
+ * time it is asked at most once an hour, so a late update can't turn into a request per click.
+ */
+export const needsRefresh = (cached: CachedRates | null, now: number): boolean =>
+  cached === null || (now >= cached.table.nextUpdateAt && now - cached.fetchedAt >= HOUR_MS);
+
+/** Storage is outside the app: whatever is there is checked like a network answer */
+export function parseCachedRates(data: unknown): CachedRates | null {
+  if (!isRecord(data) || !isRecord(data.table) || typeof data.fetchedAt !== 'number') return null;
+  const { usd, updatedAt, nextUpdateAt } = data.table;
+  if (!isRecord(usd) || typeof updatedAt !== 'number' || typeof nextUpdateAt !== 'number') return null;
+  const valid = CURRENCIES.every((currency) => {
+    const rate = usd[currency];
+    return typeof rate === 'number' && Number.isFinite(rate) && rate > 0;
+  });
+  return valid ? { table: { usd: usd as UsdRates, updatedAt, nextUpdateAt }, fetchedAt: data.fetchedAt } : null;
+}
+
+/** A rate a person typed, with the decimal separator of their number format */
+export function parseRate(text: string, decimal: '.' | ','): Result<number, 'invalidRate'> {
+  const typed = text.trim().replace(decimal, '.');
+  if (!/^\d*\.?\d+$/.test(typed)) return err('invalidRate');
+  const rate = Number(typed);
+  return rate > 0 && rate < 1e9 ? ok(rate) : err('invalidRate');
+}
+
+/**
+ * Whether an expense or payment needs its amount in the group's currency shown too: when it
+ * was in another currency, or when it kept a rate from before the group changed currency.
+ */
+export const hasConversion = (item: { currency: Currency; amount: Minor; baseAmount: Minor }, groupCurrency: Currency): boolean =>
+  item.currency !== groupCurrency || item.baseAmount !== item.amount;
