@@ -1,38 +1,37 @@
-# Current Feature: Personal Finance App · T4 Pots
+# Current Feature: Personal Finance App · T5 Overview, polish and showcase
 
 ## Status
 
-In Progress
+Not Started
 
 ## Project
 
 - **Spec:** `.claude/specs/guru_personal_finance_app.md`
-- **Ticket:** T4 of 5 · **Branch:** `feature/personal-finance-app-t4-pots`
+- **Ticket:** T5 of 5 · **Branch:** `feature/personal-finance-app-t5-overview`
 - **Source folder:** `docs/guru/personal-finance-app/`
 - **Deploy folder:** `docs/guru/personal-finance-app/dist/` (committed)
 - **Tech:** Svelte 5 · TypeScript · Tailwind CSS v4 · Vite · **Category:** Build step
 
 ## Goals
 
-- The Pots page shows one card per pot: total saved, progress bar, percentage with two decimals and target (Savings: $159.00, 7.95%, "Target of $2,000")
-- A pot can be added, edited and deleted in modals; themes used by other pots are disabled and labelled "Already used"
-- "Pot Name" allows 30 characters and shows a live "n characters left"
-- "+ Add Money" and "Withdraw" preview the result while typing: new amount, bar (green for the added part, red for the withdrawn part), percentage and target
-- Money is never lost: deposits lower the balance, withdrawals raise it, and a deleted pot's total returns to it, so `balance + pots` stays constant
-- Every rule in section 9 shows its message and focuses the field: name required and unique (ignoring case), a valid amount, a target not below what is saved, deposits within the balance and the target, withdrawals within the pot
-- "Withdraw" is disabled when the pot is empty; "+ Add New Pot" is disabled when all 15 themes are used; with no pots the page shows "No pots yet. Create one to start saving."
-- Changes survive a reload, and every action works with the keyboard, with focus handled as on Budgets
-- The layout matches the design at 375, 768 and 1440px (two columns from `xl`), with no horizontal scroll from 320px
-- Unit test 6 (`financeReducer`) passes, and browser test 3 (move money at 375px, without the balance check, which comes in T5) passes with tests 1 and 2
-- The production build works from `/guru/personal-finance-app/dist/` with `npx serve docs`
+- The Overview page is the home route (`#/`, and any unknown page) and summarises every other page
+- Balance cards show Current Balance ($4,836.00 at first), Income and Expenses; the balance follows every deposit, withdrawal and deleted pot
+- Pots shows "Total Saved" ($920 with the seed) and the first four pots; Transactions the five latest; Budgets the donut and the first four budgets; Recurring Bills shows Paid Bills $190.00, Total Upcoming $194.98 and Due Soon $59.98
+- Every "See Details" / "View All" link opens its page and has a unique accessible name ("See details: Pots")
+- "Reset demo data" in the footer asks for confirmation, then budgets, pots and balance return to the seed
+- The layout matches the design at 375, 768 and 1440px, with no horizontal scroll at 320, 375, 768, 1024, 1280 and 1440px, sidebar open and minimized
+- A full keyboard-only run works, with visible focus everywhere
+- All 7 unit tests and 3 browser tests pass; test 3 now also checks that the balance is $4,436.00 on Overview
+- The production build works from `/guru/personal-finance-app/dist/` with `npx serve docs`, deep links included
+- The showcase card is first in Guru, the README has the project's row, and every criterion in section 14 of the spec is checked
 
 ## Steps
 
-- [x] T4.1 `personal finance (T4): pot actions in the reducer and pot validation with unit test` · check: unit test 6 passes
-- [x] T4.2 `personal finance (T4): pots page with progress cards` · check: matches the design at all three widths
-- [x] T4.3 `personal finance (T4): add, edit and delete pots` · check: the character counter updates; a duplicate name is rejected; a deleted pot's money returns to the balance
-- [x] T4.4 `personal finance (T4): add and withdraw money with a live preview` · check: adding 400 to Savings previews $559.00 and 27.95%; every limit shows its message
-- [x] T4.5 `personal finance (T4): pots browser test and new build` · check: `npm run test:e2e` passes
+- [ ] T5.1 `personal finance (T5): overview page as the home route` · check: matches the design at all three widths (with Total Saved $920); every link opens its page
+- [ ] T5.2 `personal finance (T5): reset demo data` · check: after a confirmation, budgets, pots and balance return to the seed
+- [ ] T5.3 `personal finance (T5): responsive and accessibility polish` · check: no horizontal scroll at 320, 375, 768, 1024, 1280 and 1440px, sidebar open and minimized; a full keyboard-only run works
+- [ ] T5.4 `personal finance (T5): check the balance in the pots browser test` · check: all 7 unit tests and 3 browser tests pass
+- [ ] T5.5 `personal finance (T5): build, showcase card and readme row` · check: with `npx serve docs`, the Guru tab shows the card, and it opens the app with working deep links
 
 ## Commands
 
@@ -60,23 +59,23 @@ Node.js 24 LTS or newer assumed. In the order they are run:
 
 ## Notes
 
-- **Work mode:** Claude implements and explains (chosen at T4 start).
-- **Pages in this ticket:** Pots only. Overview is T5. The home route stays Transactions; the nav order is Transactions, Budgets, Pots, Recurring Bills.
+- **Pages in this ticket:** Overview, first in `PAGES`, so it becomes the home route. `toHash` already writes it as `#/`. The nav order is Overview, Transactions, Budgets, Pots, Recurring Bills. Check unit test 3 (`parseRoute`), whose fallback is the home page.
 - **Setup is done:** T1 copied the assets and installed the tools (commands 1 to 9). After a fresh clone, run `npm install`.
-- **Reducer:** add the pot actions to `Action` and `financeReducer()`. An impossible action returns the same state object. `reset` waits for T5.
-- **New pot ids:** the reducer stays pure, so create the id in the page and pass it in the action. Seed ids are `pot-1` to `pot-5`, and `parseStored` refuses duplicates.
-- **Reuse from T3:** `Modal` (close through `modal.close()`, so the focus returns), `ConfirmDelete`, `ActionMenu`, `TextField` (`hint` and `maxlength` are ready for the name), `Select` with `color` and `error`, `Button` (add a secondary look), `themeColor()`, `AMOUNT_ERROR` and the `Validation` type. `Budgets.svelte` shows the pattern: one `modal` variable, a message announced after closing, and the heading focused when the opener is gone.
-- **Texts:** the design's modals have placeholder text; use the starter's. Add: "Create a pot to set savings targets. These can help keep you on track as you save for special purchases." Edit: "If your saving targets change, feel free to update your pots." Delete: "Are you sure you want to delete this pot? This action cannot be reversed, and all the data inside it will be removed forever." Add money: "Add money to your pot to keep it separate from your main balance. As soon as you add this money, it will be deducted from your current balance." Withdraw: "Withdraw from your pot to put money back in your main balance. This will reduce the amount you have in this pot."
+- **Reuse:** `Donut`, `buildBills` / `summariseBills`, `spentByCategory`, `queryTransactions`, `themeColor()`, `formatMoney(…, 'short')` for the pots, and `income` / `expenses` from `seed.ts`. Pot totals are added up, never stored.
+- **Layout:** `xl:` grid of `1.42fr 1fr` (608 / 428px) with a 24px gap. Left: Pots, Transactions. Right: Budgets, Recurring Bills. DOM order is the left column, then the right. Balance cards: stacked with 12px gaps on mobile, three columns with 24px gaps from `md`. The four pots fill by column.
+- **Reset:** add `reset` to `Action` and `financeReducer()`; it is the only action that may change `balance + pots`. The button sits on its own line above the attribution, outside `<footer class="attribution">`, and opens a confirmation modal first.
+- **Shared modal logic (from the T4 review):** `Pots.svelte` and `Budgets.svelte` repeat the delayed announcement and the focus fallback after a modal closes; move them to one shared place.
+- **Polish:** check the bars and dots in Windows high-contrast mode.
+- **Tests:** the spec's limits are reached (7 unit, 3 browser): extend the existing tests instead of adding new ones.
+- **Running Vitest on Windows:** start it from a path with an uppercase drive letter (`C:\`). From `c:\` every file fails with "failed to find the current suite".
 - **Valid lists:** a `div` inside a `dl` may only hold `dt` and `dd`; draw decoration with pseudo-elements.
-- **Tests:** unit test 6 is the last one the spec plans (limit 7).
 - **Breakpoints:** mobile first, `md` 48rem, `lg` 64rem (sidebar), `xl` 80rem. Design canvases: 375, 768 and 1440px.
 - **Styling:** Tailwind utilities only, tokens in `src/app.css`. Themes are data: apply them with `style:`, not generated class names.
+- **Data wins over the design:** Total Saved is $920, not the design's $850 (section 15).
 - **Preview and Playwright port:** 4285.
-- **Showcase card:** already added in T1. T5 updates it, and adds the README row.
+- **Showcase:** the card exists since T1; T5 checks it, adds the README row (replacing "Coming soon" under Guru) and updates `.claude/CLAUDE.md`, because Guru now has a project.
 - **Premium challenge:** never commit design files. The `.gitignore` rules don't cover PDFs.
-- **For T5's polish:** check the bars and dots in Windows high-contrast mode.
-- **For T5 (from the T4 review):** `Pots.svelte` and `Budgets.svelte` repeat the delayed announcement and the focus fallback after a modal closes; move them to one shared place.
-- **Open questions (left for T5, decided at T4 start):** whether amounts need an upper limit (from the T3 review: around $90 trillion the text spills over the donut and cents lose precision). It is not in the spec.
+- **Open questions:** whether amounts need an upper limit (from the T3 review: around $90 trillion the text spills over the donut and cents lose precision). It is not in the spec; it was left for T5.
 
 ## History
 
@@ -103,3 +102,4 @@ Node.js 24 LTS or newer assumed. In the order they are run:
 - 2026-12-21 personal finance app T1 app shell and transactions (Svelte 5 · TypeScript · Tailwind v4, build step): own hash router with query parameters (any hash parsed to a valid route, one canonical hash with defaults left out, links push history while filters replace it), no list state because everything derives from the URL, integer cents built from the typed digits, UTC days compared as text with a stable sort, ARIA select-only combobox (aria-activedescendant, typeahead in a pure module, focus kept on the trigger), icons as CSS masks over currentColor, one table that becomes a grid on phones with explicit roles, sidebar and bottom nav from one page list, pagination that records who asked so Next moves focus or scroll and Back moves nothing, Vitest on pure lib + Playwright on the dist/ build
 - 2026-12-21 personal finance app T2 recurring bills (Svelte 5 · TypeScript · Tailwind v4, build step): transaction history reduced to one bill per vendor with a Map, "today" passed in so status stays pure and testable, overlapping summary groups (upcoming includes due soon), positive amounts because a bill has a size and not a direction, the same sort control with its own comparison table per page, URL filters limited to what each page uses, a second table instead of one shared table full of conditions, status given as icon and hidden text as well as color, a regression test proved by reversing the sort on purpose, Vitest on pure lib + Playwright on the dist/ build
 - 2026-12-21 personal finance app T3 budgets (Svelte 5 · TypeScript · Tailwind v4, build step): pure reducer where an impossible action returns the same object, $state.raw because state is replaced and never mutated, localStorage parsed from unknown with type guards and a seed fallback, spending derived from transactions instead of stored, SVG donut from dashed circles with pathLength="1", native <dialog> with one way out (close()) so the browser returns the focus, a transparent full-screen dialog so dropdowns can leave the panel, scroll lock with padding in place of the scrollbar, menu button with real focus on its items vs the Select's aria-activedescendant, Result-type validation with errors derived from the fields and one submitted flag, one discriminated modal variable, messages announced after the modal closes, focus fallback to the heading when the opener is deleted or disabled, theme colors as data through style: and custom properties, valid dl markup with pseudo-element bars found by an axe audit, Vitest on pure lib + Playwright on the dist/ build
+- 2026-12-21 personal finance app T4 pots (Svelte 5 · TypeScript · Tailwind v4, build step): money only moves (balance and pot change in one returned object, sum kept constant and tested), a guard that states what is valid (isCents) instead of listing what is not, so NaN and half cents are refused, stored data held to the same rules as the app, id made in the page to keep the reducer pure, one validation result shared by the live preview and submit, only the tighter of two limits reported, one form for both directions with its texts as data, a progress component that takes a list of bars instead of flags, live character counter through aria-describedby, percentages that never round up to 100% early, focus fallback when the opener is disabled, Vitest on pure lib + Playwright at 375px on the dist/ build
