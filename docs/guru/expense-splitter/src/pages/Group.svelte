@@ -1,10 +1,13 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import Timeline from '../components/expenses/Timeline.svelte';
   import GroupStats from '../components/groups/GroupStats.svelte';
   import GroupTabs from '../components/groups/GroupTabs.svelte';
   import Button from '../components/ui/Button.svelte';
   import Skeleton from '../components/ui/Skeleton.svelte';
   import type { Repo } from '../lib/data/repo';
+  import { localDay } from '../lib/domain/dates';
+  import { toTimeline } from '../lib/domain/timeline';
   import { toHash, type GroupTab } from '../lib/routes';
   import { GroupStore } from '../lib/stores/group.svelte';
 
@@ -23,6 +26,8 @@
   });
 
   const state = $derived(store.state);
+  // Read once: "today" changing while the page is open would only move a few labels
+  const today = localDay(new Date());
   const title = $derived(
     state.status === 'ready' ? state.group.name : state.status === 'notFound' ? 'Group not found' : 'Group',
   );
@@ -59,7 +64,9 @@
     <GroupTabs groupId={state.group.id} current={tab} />
 
     {#if tab === 'expenses'}
-      <div class="pt-6"></div>
+      <div class="pt-6">
+        <Timeline group={state.group} entries={toTimeline(state.ledger)} {today} />
+      </div>
     {:else}
       <p class="py-10 text-center text-text-secondary">
         {tab === 'insights' ? 'Charts and reports' : 'The activity log'} for this group will appear here.
