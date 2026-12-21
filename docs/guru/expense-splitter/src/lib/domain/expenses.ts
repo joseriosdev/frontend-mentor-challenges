@@ -10,7 +10,10 @@ export interface ExpenseDraft {
   description: string;
   amount: Minor;
   currency: Currency;
-  /** From the expense's currency to the group's. 1 when they are the same. */
+  /**
+   * From the expense's currency to the group's. 1 when they are the same, unless the expense
+   * kept a rate from before the group changed currency (see `convertLedger`).
+   */
   rate: number;
   rateIsCustom: boolean;
   paidBy: string;
@@ -40,7 +43,7 @@ export function buildExpense(draft: ExpenseDraft, group: Group): Result<Expense,
   const parts = computeSplits(draft.amount, draft.split, draft.paidBy);
   if (!parts.ok) return err({ kind: 'split', error: parts.error });
 
-  const rate = draft.currency === group.currency ? 1 : draft.rate;
+  const rate = draft.rate;
   const baseAmount = toBase(draft.amount, rate, draft.currency, group.currency);
   // What was typed is kept for percent and shares, so editing shows it again
   const typed = draft.split.type === 'percent' || draft.split.type === 'shares' ? draft.split.values : null;

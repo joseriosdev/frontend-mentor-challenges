@@ -3,7 +3,7 @@
   import Handshake from '@lucide/svelte/icons/handshake';
   import Trash from '@lucide/svelte/icons/trash-2';
   import { formatFullDay, relativeDay } from '../../lib/domain/dates';
-  import { formatRate } from '../../lib/domain/rates';
+  import { formatRate, hasConversion } from '../../lib/domain/rates';
   import type { Day, Group, Settlement } from '../../lib/domain/types';
   import { memberOf } from '../../lib/members';
   import Money from '../ui/Money.svelte';
@@ -22,7 +22,7 @@
 
   const from = $derived(memberOf(group, settlement.from));
   const to = $derived(memberOf(group, settlement.to));
-  const foreign = $derived(settlement.currency !== group.currency);
+  const foreign = $derived(hasConversion(settlement, group.currency));
 </script>
 
 <!-- A payment, not an expense: green tint and a handshake, plus the word "Settlement" -->

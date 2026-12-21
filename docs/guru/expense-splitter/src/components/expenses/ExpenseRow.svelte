@@ -4,7 +4,7 @@
   import Trash from '@lucide/svelte/icons/trash-2';
   import { categoryLook } from '../../lib/categories';
   import { formatFullDay, relativeDay } from '../../lib/domain/dates';
-  import { formatRate } from '../../lib/domain/rates';
+  import { formatRate, hasConversion } from '../../lib/domain/rates';
   import type { Day, Expense, Group, SplitType } from '../../lib/domain/types';
   import { memberOf } from '../../lib/members';
   import Money from '../ui/Money.svelte';
@@ -37,7 +37,7 @@
   };
 
   const look = $derived(categoryLook(expense.category, group.categories));
-  const foreign = $derived(expense.currency !== group.currency);
+  const foreign = $derived(hasConversion(expense, group.currency));
   const typed = (input: number | undefined) =>
     input === undefined
       ? ''

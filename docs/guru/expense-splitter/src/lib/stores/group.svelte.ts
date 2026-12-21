@@ -154,8 +154,9 @@ export class GroupStore {
   /** Converts every amount here, with the domain's functions; the repo saves it all at once */
   changeCurrency(currency: Currency, usd: UsdRates): Promise<Result<void, RepoError>> {
     if (this.#state.status !== 'ready') return Promise.resolve(err('unavailable'));
-    const ledger = convertLedger(this.#state.ledger, currency, usd);
-    return this.#afterRepo(() => this.#repo.changeCurrency(this.#groupId, currency, ledger));
+    const ledger = convertLedger(this.#state.group, this.#state.ledger, currency, usd);
+    if (!ledger.ok) return Promise.resolve(err('rejected'));
+    return this.#afterRepo(() => this.#repo.changeCurrency(this.#groupId, currency, ledger.value));
   }
 
   saveMember = (member: Member) => this.#afterRepo(() => this.#repo.saveMember(this.#groupId, member));

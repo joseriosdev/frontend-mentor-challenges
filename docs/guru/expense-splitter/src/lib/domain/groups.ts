@@ -1,8 +1,8 @@
 import { memberBalances, type MemberBalance } from './balances';
 import { formatMoney } from './money';
 import { crossRate, toBase, type UsdRates } from './rates';
-import { withBaseAmounts } from './splits';
-import { err, ok, PRESET_CATEGORIES, type Currency, type CustomCategory, type Group, type Ledger, type Member, type NumberFormat, type Result } from './types';
+import { allocate } from './allocate';
+import { err, ok, PRESET_CATEGORIES, type Currency, type CustomCategory, type Group, type Ledger, type Member, type Minor, type NumberFormat, type Result } from './types';
 
 /** New members take the next color nobody in the group uses yet */
 export const MEMBER_COLORS = [
@@ -105,27 +105,117 @@ export const canDeleteGroup = (balances: readonly MemberBalance[]): boolean => b
 // ---- Changing the group's currency ---------------------------------------------------------
 
 /**
- * Every expense and payment converted again at today's rate, with the same functions as a
- * new expense: one rounding per amount, then the parts shared with `allocate`. So every split
- * still adds up, and the balances still sum to exactly 0. Typed rates don't carry over: they
- * were for the old currency.
+ * A new currency is new units for the same balances: who owes whom must not change. So the
+ * amounts already in the group's currency are converted with one rate, today's, from the old
+ * currency to the new one. Re-converting each ¥ or € amount from scratch would not do: today's
+ * ¥ rate is not the one the ryokan was paid at, and a settled group would owe money again.
+ *
+ * Each amount is rounded on its own, so a few cents can drift. The parts of each expense are
+ * shared with `allocate`, so they still add up, and the sum stays 0. Then anyone who was at
+ * exactly 0 is put back there (see `keepZerosAtZero`): settled people stay settled, and a
+ * removed member never ends up owing a cent nobody can ask them for.
  */
-export function convertLedger(ledger: Ledger, to: Currency, usd: UsdRates): Ledger {
-  return {
+export function convertLedger(group: Group, ledger: Ledger, to: Currency, usd: UsdRates): Result<Ledger, 'unbalanced'> {
+  const from = group.currency;
+  const rate = crossRate(usd, from, to);
+  // From the item's own currency to the new one, through its value in the old one. An item
+  // already in the new currency keeps rate 1 only if it comes out at its own amount: the ryokan's
+  // ¥120,000, worth $804 at 0.0067, is ¥121,886 at today's 151.6, and that is what it counts as.
+  const rateOf = (item: { currency: Currency; rate: number; amount: Minor }, baseAmount: Minor) =>
+    item.currency === to && baseAmount === item.amount ? 1 : item.currency === from ? rate : item.rate * rate;
+
+  const converted: Ledger = {
     expenses: ledger.expenses.map((expense) => {
-      const rate = crossRate(usd, expense.currency, to);
-      const baseAmount = toBase(expense.amount, rate, expense.currency, to);
+      const baseAmount = toBase(expense.baseAmount, rate, from, to);
+      const payer = expense.splits.findIndex(({ memberId }) => memberId === expense.paidBy);
+      // Weighted by the parts in the old currency; by the expense's own if those rounded to 0
+      const weights = expense.splits.map((split) => (expense.baseAmount > 0 ? split.baseAmount : split.amount));
+      const parts = allocate(baseAmount, weights, payer);
       return {
         ...expense,
-        rate,
+        // Worked out from today's rate now, even if it started as one somebody typed
+        rate: rateOf(expense, baseAmount),
         rateIsCustom: false,
         baseAmount,
-        splits: withBaseAmounts(expense.splits, baseAmount, expense.paidBy),
+        splits: expense.splits.map((split, i) => ({ ...split, baseAmount: parts[i] })),
       };
     }),
     settlements: ledger.settlements.map((settlement) => {
-      const rate = crossRate(usd, settlement.currency, to);
-      return { ...settlement, rate, baseAmount: toBase(settlement.amount, rate, settlement.currency, to) };
+      const baseAmount = toBase(settlement.baseAmount, rate, from, to);
+      return { ...settlement, rate: rateOf(settlement, baseAmount), baseAmount };
     }),
   };
+  return keepZerosAtZero(group.members, ledger, converted);
+}
+
+/** One cent moved between two members through one item: `up` gains it, `down` loses it */
+interface CentMove {
+  up: string;
+  down: string;
+  apply: () => void;
+}
+
+/**
+ * The cents an item can move, without breaking it. Raising an expense's total and one part
+ * by a cent moves it from that member to the payer; lowering both moves it back, if the part
+ * has one to give. A payment moves cents between its two people. Items at rate 1 are exact
+ * (the amount is the group's amount) and are left alone.
+ */
+function centMoves(ledger: Ledger): CentMove[] {
+  const moves: CentMove[] = [];
+  for (const expense of ledger.expenses) {
+    if (expense.rate === 1) continue;
+    for (const split of expense.splits) {
+      if (split.memberId === expense.paidBy) continue;
+      moves.push({ up: expense.paidBy, down: split.memberId, apply: () => void (expense.baseAmount++, split.baseAmount++) });
+      if (split.baseAmount > 0 && expense.baseAmount > 1) {
+        moves.push({ up: split.memberId, down: expense.paidBy, apply: () => void (expense.baseAmount--, split.baseAmount--) });
+      }
+    }
+  }
+  for (const settlement of ledger.settlements) {
+    if (settlement.rate === 1) continue;
+    moves.push({ up: settlement.from, down: settlement.to, apply: () => void settlement.baseAmount++ });
+    if (settlement.baseAmount > 1) moves.push({ up: settlement.to, down: settlement.from, apply: () => void settlement.baseAmount-- });
+  }
+  return moves;
+}
+
+/**
+ * Puts back at 0 everyone who was at 0 before, one cent at a time. A cent is passed along a
+ * chain of items, found breadth first, to someone who still owes or is owed (or who drifted
+ * the other way): everyone in between gains and loses it, so only the two ends change. Each
+ * pass brings the drift closer to 0, so it ends. `converted` is this module's own copy, so
+ * changing it in place is safe.
+ */
+function keepZerosAtZero(members: readonly Member[], before: Ledger, converted: Ledger): Result<Ledger, 'unbalanced'> {
+  const nets = (ledger: Ledger) => new Map(memberBalances(members, ledger).map(({ memberId, net }) => [memberId, net]));
+  const was = nets(before);
+
+  for (;;) {
+    const now = nets(converted);
+    const off = members.find(({ id }) => was.get(id) === 0 && now.get(id) !== 0);
+    if (!off) return ok(converted);
+
+    // A member above 0 hands a cent down the chain; one below 0 takes one up it
+    const gives = (now.get(off.id) ?? 0) > 0;
+    const isEnd = (id: string) => id !== off.id && (was.get(id) !== 0 || (gives ? (now.get(id) ?? 0) < 0 : (now.get(id) ?? 0) > 0));
+    const moves = centMoves(converted);
+    const via = new Map<string, CentMove[]>([[off.id, []]]);
+    const queue = [off.id];
+    let path: CentMove[] | null = null;
+    while (queue.length > 0 && !path) {
+      const id = queue.shift() as string;
+      for (const move of moves) {
+        const [here, next] = gives ? [move.down, move.up] : [move.up, move.down];
+        if (here !== id || via.has(next)) continue;
+        via.set(next, [...(via.get(id) ?? []), move]);
+        if (isEnd(next)) path = via.get(next) ?? null;
+        else queue.push(next);
+        if (path) break;
+      }
+    }
+    if (!path) return err('unbalanced');
+    for (const move of path) move.apply();
+  }
 }

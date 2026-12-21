@@ -79,7 +79,8 @@
         notes: '',
       };
     }
-    const foreign = expense.currency !== group.currency;
+    // A rate other than 1 is kept too when the group moved to the expense's own currency
+    const foreign = expense.currency !== group.currency || expense.rate !== 1;
     return {
       amountText: toInputText(expense.amount, decimalsOf(expense.currency), prefs.numberFormat),
       currency: expense.currency,
@@ -132,7 +133,10 @@
 
   // ---- Currency and rate --------------------------------------------------------------------
 
-  const foreign = $derived(currency !== group.currency);
+  // An expense that kept a rate through a change of the group's currency shows it as long as
+  // its currency stays and the rate isn't dropped ("Use current rate" brings it back to 1)
+  const carried = untrack(() => expense !== undefined && expense.currency === group.currency && expense.rate !== 1);
+  const foreign = $derived(currency !== group.currency || (carried && currency === expense?.currency && rateMode !== 'auto'));
   // Rates are only fetched when another currency is chosen. untrack: ensure() reads and
   // writes the rates state, and an effect that reads what it writes runs again and again.
   $effect(() => {

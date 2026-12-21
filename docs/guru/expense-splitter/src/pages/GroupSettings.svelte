@@ -212,8 +212,8 @@
                   Today's rate: <span class="font-mono">{formatRate(crossRate(rates.table.usd, group.currency, currency), group.currency, currency)}</span>.
                 </p>
                 <p class="mt-1">
-                  Every past expense and payment will be converted again at today's rate, including rates you typed.
-                  Balances still add up to zero.
+                  Every past amount in {view.group.currency} is converted at this rate, so who owes whom stays the same and a
+                  settled group stays settled. Amounts can differ by a cent from rounding.
                 </p>
               {:else if rates.state.status === 'missing'}
                 <p class="text-warning">Exchange rates couldn't be loaded, so the currency can't change now.</p>

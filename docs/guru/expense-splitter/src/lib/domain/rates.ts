@@ -90,3 +90,10 @@ export function parseRate(text: string, decimal: '.' | ','): Result<number, 'inv
   const rate = Number(typed);
   return rate > 0 && rate < 1e9 ? ok(rate) : err('invalidRate');
 }
+
+/**
+ * Whether an expense or payment needs its amount in the group's currency shown too: when it
+ * was in another currency, or when it kept a rate from before the group changed currency.
+ */
+export const hasConversion = (item: { currency: Currency; amount: Minor; baseAmount: Minor }, groupCurrency: Currency): boolean =>
+  item.currency !== groupCurrency || item.baseAmount !== item.amount;

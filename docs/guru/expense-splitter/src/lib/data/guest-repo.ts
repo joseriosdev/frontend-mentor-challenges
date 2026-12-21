@@ -145,7 +145,8 @@ export class GuestRepo implements Repo {
       CURRENCIES.includes(currency) &&
       sameIds(ledger.expenses, found.value.ledger.expenses) &&
       sameIds(ledger.settlements, found.value.ledger.settlements) &&
-      ledger.expenses.every((expense) => isValidExpense(expense, changed));
+      ledger.expenses.every((expense) => isValidExpense(expense, changed)) &&
+      removedMembersSettled(changed, ledger);
     if (!valid) return err('rejected');
 
     found.value.group = changed;
