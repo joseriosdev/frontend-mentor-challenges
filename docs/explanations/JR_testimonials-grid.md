@@ -2,7 +2,7 @@
 
 ## Summary
 
-A static section of five testimonial cards laid out as an asymmetric "bento" grid on desktop and a single column on mobile. It's only HTML and CSS, no JavaScript. The main things to take away:
+A static section of five testimonial cards laid out as an asymmetric "bento" grid on desktop and a single column on mobile. It's only HTML/CSS, no JavaScript. The main things to take away:
 
 - **CSS Grid placement**: making cards span columns and rows with `grid-column` / `grid-row`.
 - **How the grid auto-placement algorithm fills the gaps** for cards you don't place by hand, and how it quietly rescues two invalid declarations here.

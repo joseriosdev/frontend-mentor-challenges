@@ -2,7 +2,7 @@
 
 ## Summary
 
-A static HTML + CSS component: three coloured car-category cards (Sedans, SUVs, Luxury), each with an icon, title, text and a "Learn More" button. They stack on mobile and sit side by side on desktop. There is no JavaScript. The main things to take away:
+A static HTML/CSS component: three coloured car-category cards (Sedans, SUVs, Luxury), each with an icon, title, text and a "Learn More" button. They stack on mobile and sit side by side on desktop. There is no JavaScript. The main things to take away:
 
 - **Mobile-first CSS Grid**: one column by default, and a `min-width` media query turns it into three.
 - **One wrapper with `overflow: hidden` + `border-radius`** rounds only the outer corners of the whole group.

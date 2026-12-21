@@ -2,7 +2,7 @@
 
 ## Summary
 
-A static landing-page section built with only HTML and CSS: a centred header and four feature cards. On desktop the cards sit in a staggered "plus" shape, and on mobile they stack in one column. There is no JavaScript. The main things to take away:
+A static landing-page section built with only HTML/CSS: a centred header and four feature cards. On desktop the cards sit in a staggered "plus" shape, and on mobile they stack in one column. There is no JavaScript. The main things to take away:
 
 - **CSS Grid line placement.** Each card spans two rows, and that makes the stagger, with no margins or `position` tricks.
 - **CSS custom properties** as a small design-token palette.

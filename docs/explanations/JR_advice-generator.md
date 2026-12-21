@@ -2,7 +2,7 @@
 
 ## Summary
 
-A single card that shows a random piece of advice from the public [Advice Slip API](https://api.adviceslip.com/), with a round dice button that loads a new one. It's plain HTML + CSS + an 18-line vanilla JS file. The main things to take away:
+A single card that shows a random piece of advice from the public [Advice Slip API](https://api.adviceslip.com/), with a round dice button that loads a new one. It's plain HTML/CSS + an 18-line vanilla JS file. The main things to take away:
 
 - **Fetching data from an API** with `fetch()` and `async`/`await`, then writing it into the page with `textContent`.
 - **Positioning a button half outside its card** with `position: absolute` + `translate`.

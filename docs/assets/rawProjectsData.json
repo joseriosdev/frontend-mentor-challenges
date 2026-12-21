@@ -7,7 +7,7 @@
                 "explanation": "./explanations/NW_interactive-rating.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/uvyyaf5ua06symjnjpe1.jpg",
                 "name": "Interactive Rating",
-                "title": "HTML - CSS",
+                "title": "HTML/CSS",
                 "subtitle": ""
             },
             {
@@ -23,7 +23,7 @@
                 "explanation": "./explanations/NW_social-proof-section.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/q_auto:good,w_900/Challenges/c5mnesn5eknealmjz4w2.jpg",
                 "name": "Social Proof",
-                "title": "HTML - CSS",
+                "title": "HTML/CSS",
                 "subtitle": ""
             },
             {
@@ -31,7 +31,7 @@
                 "explanation": "./explanations/NW_article-preview-component.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/q_auto:good,w_900/Challenges/xqhq3ggsxbtkv4o3av6j.jpg",
                 "name": "Article Preview",
-                "title": "HTML - CSS - JS",
+                "title": "HTML/CSS - JS",
                 "subtitle": ""
             },
             {
@@ -39,7 +39,7 @@
                 "explanation": "./explanations/NW_four-cards.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/q_auto,w_700/Challenges/a3b5gbgtfbtiqrdawpwp.jpg",
                 "name": "Four Card Feature",
-                "title": "HTML - CSS",
+                "title": "HTML/CSS",
                 "subtitle": "Knowledge Sharing"
             },
             {
@@ -47,7 +47,7 @@
                 "explanation": "./explanations/NW_ping-coming-soon.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/i30yb3bo5vfag44bojox.jpg",
                 "name": "Ping Comming Soon",
-                "title": "HTML - CSS - JS",
+                "title": "HTML/CSS - JS",
                 "subtitle": ""
             },
             {
@@ -55,7 +55,7 @@
                 "explanation": "./explanations/NW_3-col-card.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/juir90bwmmvlo86g9paz.jpg",
                 "name": "3 Column Card",
-                "title": "HTML - CSS",
+                "title": "HTML/CSS",
                 "subtitle": ""
             },
             {
@@ -63,7 +63,7 @@
                 "explanation": "./explanations/NW_profile-card-component.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/q_auto,w_700/Challenges/dia0o9uigiiz4gebiqps.jpg",
                 "name": "Profile Card",
-                "title": "HTML - CSS",
+                "title": "HTML/CSS",
                 "subtitle": ""
             },
             {
@@ -71,7 +71,7 @@
                 "explanation": "./explanations/NW_single-price.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/q_auto,w_700/Challenges/i6wu7n5sthrxgfpfibvx.jpg",
                 "name": "Single Price",
-                "title": "HTML - CSS",
+                "title": "HTML/CSS",
                 "subtitle": ""
             }
         ]
@@ -125,7 +125,7 @@
                 "explanation": "./explanations/JR_advice-generator.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/sfl8uqvq75wnnr559ksp.jpg",
                 "name": "Advice Generator",
-                "title": "HTML - CSS - JS - API",
+                "title": "HTML/CSS - JS - API",
                 "subtitle": ""
             },
             {
@@ -133,7 +133,7 @@
                 "explanation": "./explanations/JR_blogr.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/q_auto,w_700/Challenges/wdor1bppurckam2nrhwn.jpg",
                 "name": "Blogr Landing Page",
-                "title": "HTML - CSS - JS",
+                "title": "HTML/CSS - JS",
                 "subtitle": "Collaborative"
             },
             {
@@ -141,7 +141,7 @@
                 "explanation": "./explanations/JR_testimonials-grid.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/q_auto,w_700/Challenges/hlfgqwj3chzij3t5erjv.jpg",
                 "name": "Testimonials Grid",
-                "title": "HTML - CSS",
+                "title": "HTML/CSS",
                 "subtitle": ""
             }
         ]
@@ -195,7 +195,7 @@
                 "explanation": "./explanations/IN_to-do-app.md",
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_475/Challenges/ty4ppudcq94rtgj4rv6p.jpg",
                 "name": "Todo App",
-                "title": "HTML - CSS - JS",
+                "title": "HTML/CSS - JS",
                 "subtitle": "Collaborative"
             }
 	    ]

@@ -2,7 +2,7 @@
 
 ## Summary
 
-A "we're launching soon" landing page with a logo, a headline, an email subscribe form, a dashboard illustration and social links. Submitting the form checks the email with a regex and shows a red border plus an error message when it's invalid. It's HTML + CSS + a small vanilla JS validator. (The folder is `ping-coming-soom`, a known typo kept because the showcase links to it.) The main things to take away:
+A "we're launching soon" landing page with a logo, a headline, an email subscribe form, a dashboard illustration and social links. Submitting the form checks the email with a regex and shows a red border plus an error message when it's invalid. It's HTML/CSS + a small vanilla JS validator. (The folder is `ping-coming-soom`, a known typo kept because the showcase links to it.) The main things to take away:
 
 - **Client-side form validation**: how the browser's built-in validation (`type="email"` + `required`) and your own JS validation interact, and why here the JS message almost never shows.
 - **Showing state with classes**, and why the error message text should live in the HTML, not in CSS `content`.

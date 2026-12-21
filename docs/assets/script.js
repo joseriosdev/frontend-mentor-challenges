@@ -409,7 +409,7 @@ explainBody.addEventListener('keydown', (event) => {
 const reportModal = document.querySelector('.report-modal');
 const reportBody = reportModal.querySelector('.report-body');
 
-// Card titles use short tags ("HTML - CSS - JS"); show them with their usual names.
+// Card titles use short tags ("HTML/CSS - JS"); show them with their usual names.
 const TECH_NAMES = {
   JS: 'JavaScript',
   TS: 'TypeScript',
@@ -531,7 +531,7 @@ function renderReport(levels) {
   levelsChart.append(buildPie(report.levels, report.total), buildPieLegend(report.levels, report.total));
   linkPieHover(levelsChart);
 
-  reportBody.append(since, tiles, chart, levelsTitle, levelsChart);
+  reportBody.append(since, tiles, levelsTitle, levelsChart, chart);
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';

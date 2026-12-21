@@ -2,7 +2,7 @@
 
 ## Summary
 
-A pricing card: a white top section ("Join our community"), then two coloured halves side by side, "Monthly Subscription" with the price and a Sign Up button, and "Why Us" with a list of benefits. On narrow screens the halves wrap into a column. It's static HTML + CSS with no JavaScript. The main things to take away:
+A pricing card: a white top section ("Join our community"), then two coloured halves side by side, "Monthly Subscription" with the price and a Sign Up button, and "Why Us" with a list of benefits. On narrow screens the halves wrap into a column. It's static HTML/CSS with no JavaScript. The main things to take away:
 
 - **Flexbox with `flex-wrap`** to switch from two columns to one.
 - **The CSS box model**: why `width: 50%` + padding works here only because of `flex-shrink`, and what `box-sizing: border-box` fixes.

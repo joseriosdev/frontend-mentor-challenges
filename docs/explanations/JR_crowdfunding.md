@@ -2,7 +2,7 @@
 
 ## Summary
 
-A product page for a crowdfunding campaign: stats (money raised, backers, days left), a progress bar, three rewards with limited stock, a "Back this project" modal where you pick a pledge, and a success modal. It's vanilla HTML + CSS + JS split into **ES modules**, with one **Web Component** (`<item-support-modal>`) for each pledge option in the modal. The main things to take away:
+A product page for a crowdfunding campaign: stats (money raised, backers, days left), a progress bar, three rewards with limited stock, a "Back this project" modal where you pick a pledge, and a success modal. It's vanilla HTML/CSS + JS split into **ES modules**, with one **Web Component** (`<item-support-modal>`) for each pledge option in the modal. The main things to take away:
 
 - **One data object as the single source of truth** ([db.js](docs/junior/crowdfunding/db.js)) and a `renderValues()` function that repaints the page from it.
 - **A Web Component with Shadow DOM, slots, properties and custom events.** Data goes *down* as properties, user actions come *up* as events.

@@ -16,7 +16,7 @@ Arguments given: `$ARGUMENTS`
 
 Expect these parameters, in this order:
 
-1. **Frontend tech** (required): e.g. `HTML CSS JS`, `Web Components`, `SASS`, `React`, `React TS`, `Vue`, `Svelte`, `SolidJS`, `Angular`. Several can be combined (e.g. `React TS SASS`).
+1. **Frontend tech** (required): e.g. `HTML/CSS JS`, `Web Components`, `SASS`, `React`, `React TS`, `Vue`, `Svelte`, `SolidJS`, `Angular`. Several can be combined (e.g. `React TS SASS`).
 2. **Starter folder** (required): local path to the Frontend Mentor starter. The user names it `<PREFIX>_<challenge>-main` (or `-master`), where the prefix is the level (see step 2). The downloaded files are often one level down, in a nested `<challenge>-main/` folder: accept either the outer or the nested path, and use the nested one as the content root. It usually contains:
    - `design/`: design images (`mobile-design.jpg`, `desktop-design.jpg`, `active-states.jpg`, state variants)
    - `images/` or `assets/`: icons, svgs, illustrations used by the page
@@ -59,7 +59,7 @@ If the tech or starter folder is missing, the path does not exist, or the folder
 
 | Category | Techs | Source lives in | Deployed folder |
 | --- | --- | --- | --- |
-| Static | HTML CSS JS, Web Components | `docs/<level>/<project-name>/` | same folder |
+| Static | HTML/CSS JS, Web Components | `docs/<level>/<project-name>/` | same folder |
 | Static + SASS | any static tech with SASS | `.scss` in `docs/<level>/<project-name>/scss/` | compiled `.css` in the same project folder |
 | Build step | React, Vue, Svelte, SolidJS, Angular | `docs/<level>/<project-name>/` | build output in `docs/<level>/<project-name>/dist/` |
 
@@ -223,7 +223,7 @@ Tell the user the path of the spec, the level, names and tech category you picke
 
 Reference for section 5 of the spec. Replace `<project-name>` and `<level>`.
 
-**Static (HTML CSS JS, Web Components)**: no build. `npm` is only used for the tests.
+**Static (HTML/CSS JS, Web Components)**: no build. `npm` is only used for the tests.
 
 | Command | Run from | What it does |
 | --- | --- | --- |

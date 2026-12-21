@@ -12,7 +12,7 @@
    - Change H1 back to `# Current Feature`
    - Set Status to "Not Started"
    - Clear Project, Goals, Steps, Commands and Notes sections (keep the placeholder comments)
-   - Add a one-line feature summary to the END of History, with the date, the tech and the main concepts learned (e.g. `- 2026-12-08 todo app (HTML CSS JS): localStorage persistence, event delegation, drag and drop API`)
+   - Add a one-line feature summary to the END of History, with the date, the tech and the main concepts learned (e.g. `- 2026-12-08 todo app (HTML/CSS JS): localStorage persistence, event delegation, drag and drop API`)
 7. Commit the reset: `chore: reset current-feature.md after completing <project>`
 8. Push `main` to origin ONCE (single push with all changes).
 9. If the branch was previously pushed, delete it from origin.

@@ -35,7 +35,7 @@ Each challenge may use a different tech. The spec (from `/create-spec`) sets one
 
 | Category | Techs | Source | Deploy (`docs/`) |
 | --- | --- | --- | --- |
-| Static | HTML CSS JS, Web Components | `docs/<level>/<project-name>/` | same folder |
+| Static | HTML/CSS JS, Web Components | `docs/<level>/<project-name>/` | same folder |
 | Static + SASS | static + `.scss` | `scss/` in the project folder | compiled `.css` in the same folder |
 | Build step | React, Vue, Svelte, SolidJS, Angular | `docs/<level>/<project-name>/` | build output in `docs/<level>/<project-name>/dist/` (committed; showcase links there) |
 

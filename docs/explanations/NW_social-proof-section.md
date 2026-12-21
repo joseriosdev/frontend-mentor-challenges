@@ -2,7 +2,7 @@
 
 ## Summary
 
-A testimonials section: a headline with an intro paragraph and three staggered "Rated 5 Stars" boxes on one side, then three dark testimonial cards that step down from left to right. Decorative patterns sit in the top-left and bottom-right corners. It's static HTML + CSS with no JavaScript. The main things to take away:
+A testimonials section: a headline with an intro paragraph and three staggered "Rated 5 Stars" boxes on one side, then three dark testimonial cards that step down from left to right. Decorative patterns sit in the top-left and bottom-right corners. It's static HTML/CSS with no JavaScript. The main things to take away:
 
 - **Two ways to make a stagger**: absolute positioning (rating boxes) vs relative offsets (cards), and what each costs.
 - **Decorative backgrounds with `body::before` / `::after`**: no extra HTML elements.

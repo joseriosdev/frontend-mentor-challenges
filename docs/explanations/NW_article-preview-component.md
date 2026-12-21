@@ -7,7 +7,7 @@ An article card with an image, a title, an excerpt and an author row with a shar
 - on mobile, the tooltip **covers the author row**;
 - on desktop, it **floats above the button with a little arrow**.
 
-It's HTML + CSS + a few lines of vanilla JS. The main things to take away:
+It's HTML/CSS + a few lines of vanilla JS. The main things to take away:
 
 - **Class toggling** as the bridge between JS (the state) and CSS (the look).
 - **Absolute positioning inside a `position: relative` parent**, and the **CSS border triangle** trick for the arrow.

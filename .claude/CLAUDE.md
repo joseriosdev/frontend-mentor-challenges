@@ -35,7 +35,7 @@ Folders under `docs/<level>/` match the Frontend Mentor difficulty levels: `newb
 
 ## Tech and conventions
 
-- Most projects are plain HTML, CSS and vanilla JavaScript, with no bundler. New ones have a small dev-only `package.json` for their tests (unit tests with `node --test`, browser tests with Playwright); it adds no build step.
+- Most projects are plain HTML/CSS and vanilla JavaScript, with no bundler. New ones have a small dev-only `package.json` for their tests (unit tests with `node --test`, browser tests with Playwright); it adds no build step.
   - **Build-step projects** (React, Vue, Svelte, SolidJS, Angular) keep their source in `docs/<level>/<project-name>/` with their own `package.json`, and build into its `dist/` subfolder. Netlify runs no build, so `dist/` is committed, and the showcase card links to `./<level>/<project-name>/dist/`. `node_modules/` is git-ignored. Delete the `.gitignore` the scaffolder creates (it ignores `dist`).
   - Some showcase entries (e.g. the React FAQ component, Blogr landing page) live in **other repos** and are linked by absolute URL.
 - Every new project has a few tests to build the habit: at most 7 unit tests on pure logic and 1-3 Playwright browser tests (Chromium). `/create-spec` plans them and `/feature build` runs them.
@@ -78,7 +78,7 @@ It writes `.claude/specs/<level>_<project_name>.md` (snake_case), with mandatory
      "url": "./<level>/<project-name>/",
      "img": "<preview image URL from Frontend Mentor>",
      "name": "Project Name",
-     "title": "HTML - CSS - JS",
+     "title": "HTML/CSS - JS",
      "subtitle": ""
    }
    ```

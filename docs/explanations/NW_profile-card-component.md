@@ -2,7 +2,7 @@
 
 ## Summary
 
-A centred profile card: a patterned header strip, a round avatar sitting on the edge between the strip and the white body, the name, age and city, and three stats (followers, likes, photos). Two decorative circles sit in the page background. It's static HTML + CSS with no JavaScript. The main things to take away:
+A centred profile card: a patterned header strip, a round avatar sitting on the edge between the strip and the white body, the name, age and city, and three stats (followers, likes, photos). Two decorative circles sit in the page background. It's static HTML/CSS with no JavaScript. The main things to take away:
 
 - **Centring an element on an edge** with `position: absolute` + `top` + `translate(-50%, -50%)`.
 - **Decorative backgrounds**: here two empty `<div>`s with `position: fixed`, and how a single `body` with multiple backgrounds does it better.

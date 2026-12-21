@@ -2,7 +2,7 @@
 
 ## Summary
 
-A todo list where you add tasks, mark them done, delete them, filter them (All / Active / Completed), clear the completed ones, reorder them with drag and drop, and switch between a light and a dark theme. It's vanilla HTML + CSS + two classic scripts, no build and no `package.json`. The main things to take away:
+A todo list where you add tasks, mark them done, delete them, filter them (All / Active / Completed), clear the completed ones, reorder them with drag and drop, and switch between a light and a dark theme. It's vanilla HTML/CSS + two classic scripts, no build and no `package.json`. The main things to take away:
 
 - **State → render**: one `todos` array is the data, and `renderTodos()` rebuilds the list from it after every change.
 - **Theming with CSS custom properties**: one class on `<html>` swaps a whole palette.

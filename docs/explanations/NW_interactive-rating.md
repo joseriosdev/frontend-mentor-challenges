@@ -2,7 +2,7 @@
 
 ## Summary
 
-A two-state card: the user picks a rating from 1 to 5 and presses Submit, and the card switches to a "Thank you!" screen that shows the chosen value. It's HTML + CSS + a 10-line vanilla JS submit handler. The main things to take away:
+A two-state card: the user picks a rating from 1 to 5 and presses Submit, and the card switches to a "Thank you!" screen that shows the chosen value. It's HTML/CSS + a 10-line vanilla JS submit handler. The main things to take away:
 
 - **Native radio buttons styled as circles.** The real `<input>` is invisible but still there, so you keep "only one can be selected" and arrow-key navigation for free.
 - **CSS state selectors**: `:checked + div` styles the selected number with no JS.
