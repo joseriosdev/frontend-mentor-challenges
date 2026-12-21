@@ -48,3 +48,9 @@ export type ListPageId = 'transactions' | 'recurring-bills';
 export type Route =
   | { page: Exclude<PageId, ListPageId> }
   | { page: ListPageId; query: ListQuery };
+
+/** Every change the user can make. Each one is handled by financeReducer(). */
+export type Action =
+  | { type: 'budget/add'; budget: Budget }
+  | { type: 'budget/edit'; category: Category; budget: Budget }
+  | { type: 'budget/delete'; category: Category };
