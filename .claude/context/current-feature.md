@@ -32,7 +32,7 @@ In Progress
 ## Steps
 
 - [x] T1.1 `personal finance (T1): scaffold svelte ts with tailwind, test tools, assets and gitignore` · check: `npm run build`, `lint` and `check` are clean; the three `git check-ignore` results match section 4
-- [ ] T1.2 `personal finance (T1): money, dates, seed and transaction queries with unit tests` · check: `npm run test:run` passes unit tests 1 and 2
+- [x] T1.2 `personal finance (T1): money, dates, seed and transaction queries with unit tests` · check: `npm run test:run` passes unit tests 1 and 2
 - [ ] T1.3 `personal finance (T1): hash router with query parameters` · check: unit test 3 passes; a bad hash is corrected in the address bar
 - [ ] T1.4 `personal finance (T1): theme tokens, sidebar, bottom nav and footer` · check: the nav changes at 1024px; the minimized sidebar survives a reload; the verse tooltip shows on hover and focus
 - [ ] T1.5 `personal finance (T1): transactions table with pagination` · check: 5 pages, 9 rows on the last; matches the design at 375, 768 and 1440px
