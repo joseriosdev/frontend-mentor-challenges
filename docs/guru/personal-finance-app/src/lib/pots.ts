@@ -11,3 +11,9 @@ export function sameName(a: string, b: string): boolean {
 export function percentSaved(total: Cents, target: Cents): number {
   return Math.min(100, (total / target) * 100);
 }
+
+/** '7.95%'. Rounding never shows 100.00% while something is still missing. */
+export function formatPercentSaved(total: Cents, target: Cents): string {
+  const percent = percentSaved(total, target);
+  return `${(total < target ? Math.min(99.99, percent) : percent).toFixed(2)}%`;
+}

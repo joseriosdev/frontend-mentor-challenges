@@ -75,7 +75,7 @@ export function financeReducer(state: FinanceState, action: Action): FinanceStat
     case 'pot/deposit': {
       const pot = pots.find(({ id }) => id === action.id);
       const { amount } = action;
-      if (!pot || amount <= 0 || amount > balance || amount > pot.target - pot.total) return state;
+      if (!pot || !isCents(amount, 1) || amount > balance || amount > pot.target - pot.total) return state;
       return {
         ...state,
         balance: balance - amount,
@@ -86,7 +86,7 @@ export function financeReducer(state: FinanceState, action: Action): FinanceStat
     case 'pot/withdraw': {
       const pot = pots.find(({ id }) => id === action.id);
       const { amount } = action;
-      if (!pot || amount <= 0 || amount > pot.total) return state;
+      if (!pot || !isCents(amount, 1) || amount > pot.total) return state;
       return {
         ...state,
         balance: balance + amount,
@@ -126,6 +126,7 @@ function isPot(value: unknown): value is Pot {
     typeof value.name === 'string' &&
     isCents(value.target, 1) &&
     isCents(value.total, 0) &&
+    value.total <= value.target &&
     hasTheme(value)
   );
 }
@@ -156,6 +157,7 @@ export function parseStored(text: string): FinanceState | null {
     allDifferent(budgets.map(({ category }) => category)) &&
     allDifferent(budgets.map(({ theme }) => theme)) &&
     allDifferent(pots.map(({ id }) => id)) &&
+    !pots.some((pot, index) => pots.slice(0, index).some(({ name }) => sameName(name, pot.name))) &&
     allDifferent(pots.map(({ theme }) => theme));
   return unique ? { balance, budgets, pots } : null;
 }

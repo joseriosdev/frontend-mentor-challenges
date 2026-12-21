@@ -1,6 +1,6 @@
 <script lang="ts">
   import { formatMoney } from '../lib/money';
-  import { percentSaved } from '../lib/pots';
+  import { formatPercentSaved, percentSaved } from '../lib/pots';
   import type { Cents } from '../lib/types';
 
   type Props = {
@@ -49,7 +49,7 @@
     {/each}
   </div>
   <div class="type-5 flex flex-wrap justify-between gap-x-4 text-grey-500">
-    <span class="font-bold" style:color={percentColor}>{percent.toFixed(2)}%</span>
+    <span class="font-bold" style:color={percentColor}>{formatPercentSaved(total, target)}</span>
     <span class="wrap-anywhere">Target of {formatMoney(target, 'short')}</span>
   </div>
 </div>

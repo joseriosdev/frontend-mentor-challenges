@@ -75,6 +75,7 @@ Node.js 24 LTS or newer assumed. In the order they are run:
 - **Showcase card:** already added in T1. T5 updates it, and adds the README row.
 - **Premium challenge:** never commit design files. The `.gitignore` rules don't cover PDFs.
 - **For T5's polish:** check the bars and dots in Windows high-contrast mode.
+- **For T5 (from the T4 review):** `Pots.svelte` and `Budgets.svelte` repeat the delayed announcement and the focus fallback after a modal closes; move them to one shared place.
 - **Open questions (left for T5, decided at T4 start):** whether amounts need an upper limit (from the T3 review: around $90 trillion the text spills over the donut and cents lose precision). It is not in the spec.
 
 ## History

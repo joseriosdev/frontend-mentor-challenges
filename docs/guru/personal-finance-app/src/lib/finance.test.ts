@@ -21,6 +21,11 @@ test('stored state: a valid one is used, anything else is refused', () => {
   expect(withBudget({ category: 'Holidays' })).toBeNull();
   expect(withBudget({ theme: '#277C78' })).toBeNull();
   expect(withBudget({ category: 'Bills' })).toBeNull(); // two budgets for one category
+
+  const [pot, ...otherPots] = initialState.pots;
+  const withPot = (changes: object) => parse({ ...initialState, pots: [{ ...pot, ...changes }, ...otherPots] });
+  expect(withPot({ total: pot.target + 1 })).toBeNull();
+  expect(withPot({ name: ' gift' })).toBeNull(); // two pots with one name
 });
 
 test('money only moves between the balance and the pots', () => {
@@ -48,6 +53,10 @@ test('money only moves between the balance and the pots', () => {
   unchanged({ type: 'pot/deposit', id, amount: initialState.balance + 1 });
   unchanged({ type: 'pot/deposit', id, amount: savings.target - savings.total + 1 });
   unchanged({ type: 'pot/withdraw', id, amount: savings.total + 1 });
+  for (const amount of [0, -100, 0.5, NaN]) {
+    unchanged({ type: 'pot/deposit', id, amount });
+    unchanged({ type: 'pot/withdraw', id, amount });
+  }
   unchanged({ type: 'pot/delete', id: 'no-such-pot' });
   unchanged({ type: 'pot/edit', ...savings, target: savings.total - 1 });
   unchanged({ type: 'pot/add', pot: { ...savings, id: 'new', name: 'New', theme: 'gold' } }); // not empty
