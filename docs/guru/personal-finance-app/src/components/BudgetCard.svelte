@@ -27,13 +27,14 @@
   const seeAll = $derived(toHash({ page: 'transactions', query: { ...DEFAULT_QUERY, category } }));
 </script>
 
-{#snippet figure(label: string, amount: Cents, barColor?: string)}
-  <div class="flex gap-4">
-    <span class="w-1 shrink-0 rounded-sm bg-beige-100" style:background-color={barColor}></span>
-    <div class="flex min-w-0 flex-col gap-1">
-      <dt class="type-5 text-grey-500">{label}</dt>
-      <dd class="font-bold wrap-anywhere">{formatMoney(amount)}</dd>
-    </div>
+{#snippet figure(label: string, amount: Cents, barColor: string)}
+  <!-- The color bar is a pseudo-element: a div in a dl may only hold dt and dd -->
+  <div
+    class="relative flex min-w-0 flex-col gap-1 pl-5 before:absolute before:inset-y-0 before:left-0 before:w-1 before:rounded-sm before:bg-(--bar)"
+    style:--bar={barColor}
+  >
+    <dt class="type-5 text-grey-500">{label}</dt>
+    <dd class="font-bold wrap-anywhere">{formatMoney(amount)}</dd>
   </div>
 {/snippet}
 
@@ -72,7 +73,7 @@
     </div>
     <dl class="grid grid-cols-2 gap-4">
       {@render figure('Spent', spent, color)}
-      {@render figure('Remaining', remaining)}
+      {@render figure('Remaining', remaining, 'var(--color-beige-100)')}
     </dl>
   </div>
 

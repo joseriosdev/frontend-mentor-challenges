@@ -10,8 +10,11 @@
   <h2 class="type-2 mb-2">Spending Summary</h2>
   <dl>
     {#each budgets as { category, theme, maximum, spent } (category)}
-      <div class="flex items-center gap-4 border-grey-100 py-4 not-last:border-b last:pb-0">
-        <span class="h-5.5 w-1 shrink-0 rounded-sm" style:background-color={themeColor(theme)}></span>
+      <!-- The color bar is a pseudo-element: a div in a dl may only hold dt and dd -->
+      <div
+        class="flex items-center gap-4 border-grey-100 py-4 not-last:border-b before:h-5.5 before:w-1 before:shrink-0 before:rounded-sm before:bg-(--bar) last:pb-0"
+        style:--bar={themeColor(theme)}
+      >
         <dt class="text-grey-500">{category}</dt>
         <dd class="type-5 ml-auto flex flex-wrap items-center justify-end gap-x-2 text-grey-500">
           <span class="type-3 -my-0.5 text-grey-900">{formatMoney(spent)}</span>

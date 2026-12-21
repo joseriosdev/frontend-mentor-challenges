@@ -35,6 +35,12 @@
     button.focus();
   }
 
+  // Like a native select: a label only focuses, while on a button it would also click
+  function focusFromLabel(event: MouseEvent) {
+    event.preventDefault();
+    button.focus();
+  }
+
   const selected = $derived(options.findIndex((option) => option.value === value));
 
   $effect(() => {
@@ -122,15 +128,20 @@
 {/snippet}
 
 <div class={['relative flex', icon ? 'items-center gap-2' : 'flex-col gap-1']}>
-  <span
+  <!-- Only a shortcut for the mouse: the keyboard reaches the button with Tab -->
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+  <label
     id={`${id}-label`}
+    for={`${id}-button`}
+    onclick={focusFromLabel}
     class={['text-grey-500', icon ? 'hidden md:inline' : 'type-5 font-bold']}
   >
     {label}
-  </span>
+  </label>
 
   <button
     bind:this={button}
+    id={`${id}-button`}
     type="button"
     role="combobox"
     aria-haspopup="listbox"
