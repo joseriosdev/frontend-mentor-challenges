@@ -7,6 +7,9 @@ const PROJECTS_SINCE = 2021;
 
 const REPO_FILE_URL = 'https://github.com/joseriosdev/frontend-mentor-challenges/blob/main/';
 
+// The visitor clicked through from the CV site (also used by tour.js).
+const CAME_FROM_CV = document.referrer.startsWith('https://joseriosdev.github.io/');
+
 const explainModal = document.querySelector('.explain-modal');
 const explainTitle = explainModal.querySelector('.explain-modal-title');
 const explainBody = explainModal.querySelector('.explain-modal-body');
@@ -73,6 +76,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function switchBetweenTabs(projectType) {
   grid.innerHTML = gridContent[projectType];
+}
+
+/* ---------- Link back to the CV ---------- */
+
+// The HTML link opens a new tab. Visitors who came from the CV go back to it instead:
+// if its tab is still open, this one closes; if not, the CV loads in this tab.
+if (CAME_FROM_CV) {
+  const cvLink = document.querySelector('nav a[rel~="me"]');
+  cvLink.removeAttribute('target');
+
+  cvLink.addEventListener('click', (event) => {
+    const newTabClick = event.ctrlKey || event.metaKey || event.shiftKey;
+    // `opener` is the CV tab, and only exists when the CV links here with rel="opener".
+    if (newTabClick || !window.opener || window.opener.closed) return;
+
+    event.preventDefault();
+    window.close();
+    // Still here? The browser refused to close the tab, so follow the link.
+    setTimeout(() => { window.location.href = cvLink.href; }, 300);
+  });
 }
 
 /* ---------- Explanation modal ---------- */

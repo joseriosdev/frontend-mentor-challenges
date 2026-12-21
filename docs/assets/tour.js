@@ -1,8 +1,7 @@
 /* ---------- Guided tour (first visit from the CV site) ---------- */
 
-// Its own block scope: nothing here leaks to script.js (it only borrows the el() helper).
+// Its own block scope: nothing here leaks to script.js (it only borrows el() and CAME_FROM_CV).
 {
-  const CV_SITE = 'https://joseriosdev.github.io/';
   const TOUR_SEEN_KEY = 'tour-seen';
   const GAP = 18; // between the highlighted element and the card
   const MARGIN = 12; // between the card and the screen edges
@@ -157,5 +156,5 @@
     markSeen();
   }
 
-  if (document.referrer.startsWith(CV_SITE) && !wasSeen()) startTour();
+  if (CAME_FROM_CV && !wasSeen()) startTour();
 }
