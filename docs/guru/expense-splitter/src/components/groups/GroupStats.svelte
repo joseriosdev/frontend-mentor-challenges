@@ -10,6 +10,8 @@
   const count = $derived(ledger.expenses.length);
 </script>
 
+<!-- One cell of the page header's grid -->
+<div class="md:col-start-1">
 {#if group.description}
   <p class="mt-1 text-text-secondary">{group.description}</p>
 {/if}
@@ -27,3 +29,4 @@
     {group.members.length === 1 ? 'member' : 'members'}
   </span>
 </p>
+</div>

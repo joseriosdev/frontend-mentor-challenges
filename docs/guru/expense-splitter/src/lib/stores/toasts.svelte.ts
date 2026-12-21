@@ -30,6 +30,9 @@ class Toasts {
   }
 
   show(input: ToastInput): void {
+    // The old toast's timer goes with it: left running, it would close the new one early
+    clearTimeout(this.#timer);
+    this.#timer = undefined;
     this.#current = { ...input, id: ++this.#id };
     this.#remaining = input.action ? WITH_ACTION_MS : PLAIN_MS;
     this.resume();

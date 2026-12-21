@@ -40,7 +40,12 @@
     whole route, so every filter change would build a new store and load the group again.
   */
   const store = untrack(() => new GroupStore(repo, groupId));
-  onMount(() => void store.load());
+  onMount(() => {
+    void store.load();
+    // The toast's Undo acts on this page's store. Once the page has gone, that store is stale:
+    // the toast goes with it, and the payment can still be deleted from the timeline.
+    return () => toasts.dismiss();
+  });
 
   // Not called `state`: Svelte would read `$state` as a store named state
   const view = $derived(store.state);
@@ -173,7 +178,11 @@
     One heading for every view: a page change focuses it while the group is still loading,
     and the focus stays on it when the name arrives
   -->
-  <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+  <!--
+    Phones: title, description, stats, then Settle up. From md the button moves beside the
+    title. The source order is the phone order, so the keyboard follows the reading order.
+  -->
+  <div class="grid gap-x-6 md:grid-cols-[minmax(0,1fr)_auto]">
     <h1 tabindex="-1" class="text-2xl font-extrabold tracking-tight">
       {#if view.status === 'loading'}
         <span class="sr-only">Loading group</span>
@@ -183,7 +192,12 @@
       {/if}
     </h1>
     {#if view.status === 'ready'}
-      <Button onclick={settleUp} aria-haspopup="dialog">
+      <GroupStats group={view.group} ledger={view.ledger} />
+      <Button
+        onclick={settleUp}
+        aria-haspopup="dialog"
+        class="mt-4 justify-self-start md:col-start-2 md:row-start-1 md:mt-0"
+      >
         <Handshake size={18} strokeWidth={1.75} aria-hidden="true" />
         Settle up
       </Button>
@@ -191,7 +205,6 @@
   </div>
 
   {#if view.status === 'ready'}
-    <GroupStats group={view.group} ledger={view.ledger} />
     <GroupTabs groupId={view.group.id} current={tab} />
 
     {#if tab === 'expenses'}

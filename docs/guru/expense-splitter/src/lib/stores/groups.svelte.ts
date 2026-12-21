@@ -22,9 +22,8 @@ class GroupsStore {
       this.#state = { status: 'failed' };
       return;
     }
-    // Settled groups go last; the sort is stable, so the rest keep their order
-    const groups = result.value.toSorted((a, b) => Number(a.settled) - Number(b.settled));
-    this.#state = { status: 'ready', groups };
+    // Kept in the repo's order: the sidebar must not reshuffle when a group becomes settled
+    this.#state = { status: 'ready', groups: result.value };
   }
 }
 

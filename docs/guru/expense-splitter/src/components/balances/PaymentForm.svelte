@@ -66,10 +66,17 @@
           : null,
   );
   const showAmountError = $derived(submitted && amountError !== null);
+  // `max` only limits the date picker: a date typed with the keyboard still needs checking.
+  // An unfinished date makes the input's value empty. Days are ISO text, so < compares dates.
+  const dateError = $derived(
+    paidOn === '' ? 'Enter the date of the payment.' : paidOn > start.today ? "The date can't be in the future." : null,
+  );
+  const showDateError = $derived(submitted && dateError !== null);
   const money = (value: Minor) => formatMoney(value, currency, prefs.numberFormat);
 
   let amountInput = $state<HTMLInputElement>();
   let toSelect = $state<HTMLSelectElement>();
+  let dateInput = $state<HTMLInputElement>();
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
@@ -78,9 +85,10 @@
     saveError = null;
     if (pairError) return toSelect?.focus();
     if (!amount.ok || amountError) return amountInput?.focus();
+    if (dateError) return dateInput?.focus();
 
     saving = true;
-    const result = await onsave({ from, to, amount: amount.value, paidOn: paidOn || today });
+    const result = await onsave({ from, to, amount: amount.value, paidOn });
     saving = false;
     // On success the page closes the dialog. On failure everything typed stays.
     if (!result.ok) {
@@ -162,10 +170,23 @@
     </p>
   </div>
 
-  <label class="block text-sm font-medium">
-    Date
-    <input type="date" bind:value={paidOn} max={today} required class={field} />
-  </label>
+  <div>
+    <label for="{id}-date" class="block text-sm font-medium">Date</label>
+    <input
+      bind:this={dateInput}
+      bind:value={paidOn}
+      id="{id}-date"
+      type="date"
+      max={today}
+      required
+      aria-invalid={showDateError ? 'true' : undefined}
+      aria-describedby={showDateError ? `${id}-date-error` : undefined}
+      class="{field} aria-invalid:border-error"
+    />
+    {#if showDateError}
+      <p id="{id}-date-error" class="mt-1 text-sm text-error">{dateError}</p>
+    {/if}
+  </div>
 
   <div class="flex justify-end gap-3 pt-2">
     <Button onclick={oncancel}>Cancel</Button>
