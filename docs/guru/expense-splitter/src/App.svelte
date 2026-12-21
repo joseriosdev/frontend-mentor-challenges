@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Footer from './components/shell/Footer.svelte';
   import { router } from './lib/router.svelte';
   import { session } from './lib/stores/session.svelte';
   import Groups from './pages/Groups.svelte';
@@ -41,10 +42,14 @@
   Skip to content
 </a>
 
-{#if router.route.page === 'landing'}
-  <Landing />
-{:else if router.route.page === 'groups' && session.current.status === 'guest'}
-  <Groups repo={session.current.repo} />
-{:else if router.route.page === 'notFound'}
-  <NotFound />
-{/if}
+<div class="flex min-h-dvh flex-col">
+  {#if router.route.page === 'landing'}
+    <Landing />
+  {:else if router.route.page === 'groups' && session.current.status === 'guest'}
+    <Groups repo={session.current.repo} />
+  {:else if router.route.page === 'notFound'}
+    <NotFound />
+  {/if}
+
+  <Footer />
+</div>
