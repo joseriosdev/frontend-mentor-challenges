@@ -31,7 +31,12 @@
     start.amount === undefined ? '' : (start.amount / 10 ** start.decimals).toFixed(start.decimals),
   );
   let paidOn = $state(start.today);
-  let touched = $state(false);
+  /**
+   * Amount errors appear from the first save attempt, then follow the typing. Not on blur:
+   * blurring happens on mousedown of Record payment, and an error line appearing then pushes
+   * the button down, so the mouseup misses it and the click never happens.
+   */
+  let submitted = $state(false);
   let saving = $state(false);
   let saveError = $state<string | null>(null);
 
@@ -60,7 +65,7 @@
           ? paymentErrorText(check.error, { from: name(from, true), to: name(to) }, currency, prefs.numberFormat)
           : null,
   );
-  const showAmountError = $derived(touched && amountError !== null);
+  const showAmountError = $derived(submitted && amountError !== null);
   const money = (value: Minor) => formatMoney(value, currency, prefs.numberFormat);
 
   let amountInput = $state<HTMLInputElement>();
@@ -69,7 +74,7 @@
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     if (saving) return;
-    touched = true;
+    submitted = true;
     saveError = null;
     if (pairError) return toSelect?.focus();
     if (!amount.ok || amountError) return amountInput?.focus();
@@ -137,7 +142,6 @@
         inputmode="decimal"
         autocomplete="off"
         autofocus
-        onblur={() => (touched = true)}
         aria-invalid={showAmountError ? 'true' : undefined}
         aria-describedby="{id}-amount-hint{showAmountError ? ` ${id}-amount-error` : ''}"
         class="block min-h-11 w-full rounded-md border border-border bg-bg-primary pr-3 pl-14 font-mono text-base tabular-nums aria-invalid:border-error"
