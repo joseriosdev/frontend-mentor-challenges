@@ -247,7 +247,8 @@
                 "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/dwt5ev1gzfkpc9opax77.jpg",
                 "name": "Personal Finance App",
                 "title": "SVELTE - TS - TAILWIND",
-                "subtitle": ""
+                "subtitle": "",
+                "explanation": "./explanations/GU_personal-finance-app.md"
             }
         ]
     }
