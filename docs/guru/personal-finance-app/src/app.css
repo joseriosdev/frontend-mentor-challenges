@@ -1,0 +1,3 @@
+@import "tailwindcss";
+/* dist/ is committed: without this, Tailwind would scan its own old build */
+@source not "../dist";

@@ -2,7 +2,7 @@
 
 ## Status
 
-Not Started
+In Progress
 
 ## Project
 
@@ -31,7 +31,7 @@ Not Started
 
 ## Steps
 
-- [ ] T1.1 `personal finance (T1): scaffold svelte ts with tailwind, test tools, assets and gitignore` · check: `npm run build`, `lint` and `check` are clean; the three `git check-ignore` results match section 4
+- [x] T1.1 `personal finance (T1): scaffold svelte ts with tailwind, test tools, assets and gitignore` · check: `npm run build`, `lint` and `check` are clean; the three `git check-ignore` results match section 4
 - [ ] T1.2 `personal finance (T1): money, dates, seed and transaction queries with unit tests` · check: `npm run test:run` passes unit tests 1 and 2
 - [ ] T1.3 `personal finance (T1): hash router with query parameters` · check: unit test 3 passes; a bad hash is corrected in the address bar
 - [ ] T1.4 `personal finance (T1): theme tokens, sidebar, bottom nav and footer` · check: the nav changes at 1024px; the minimized sidebar survives a reload; the verse tooltip shows on hover and focus
@@ -75,6 +75,7 @@ Node.js 24 LTS or newer assumed. In the order they are run:
 - **Showcase card and README row** wait for T5. T1 only commits a first `dist/`.
 - **Premium challenge:** never commit `Designs.pdf` or other design files. The `.gitignore` rules don't cover PDFs.
 - **Reuse ideas, not code:** `space-tourism` has the same stack and a simpler hash router, but projects share no code.
+- **Work mode:** Claude implements and explains.
 - **Open questions:** none that block the setup. Assumptions are in section 15 of the spec; the Gift pot ($920 or $850 total saved) matters from T4.
 
 ## History
