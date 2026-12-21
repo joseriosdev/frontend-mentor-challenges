@@ -1,10 +1,11 @@
 <script lang="ts">
   import Handshake from '@lucide/svelte/icons/handshake';
-  import { tick, untrack } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import BalanceCard from '../components/balances/BalanceCard.svelte';
   import MemberBalances from '../components/balances/MemberBalances.svelte';
   import PaymentForm from '../components/balances/PaymentForm.svelte';
   import Suggestions from '../components/balances/Suggestions.svelte';
+  import Filters from '../components/expenses/Filters.svelte';
   import Timeline from '../components/expenses/Timeline.svelte';
   import GroupStats from '../components/groups/GroupStats.svelte';
   import GroupTabs from '../components/groups/GroupTabs.svelte';
@@ -14,8 +15,10 @@
   import type { Repo } from '../lib/data/repo';
   import type { Debt } from '../lib/domain/balances';
   import { formatDay, localDay } from '../lib/domain/dates';
+  import { filterTimeline, hasFilters, NO_FILTERS, type TimelineFilters } from '../lib/domain/filters';
   import { formatMoney, spokenBalance } from '../lib/domain/money';
   import { toTimeline } from '../lib/domain/timeline';
+  import { router } from '../lib/router.svelte';
   import { toHash, type GroupTab } from '../lib/routes';
   import type { Minor, Settlement } from '../lib/domain/types';
   import { memberOf, paidSentence } from '../lib/members';
@@ -27,15 +30,17 @@
     repo: Repo;
     groupId: string;
     tab: GroupTab;
+    filters: TimelineFilters;
   }
-  let { repo, groupId, tab }: Props = $props();
+  let { repo, groupId, tab, filters }: Props = $props();
 
-  // App.svelte remounts this page for each group, so the store is made once per group
-  const store = $derived(new GroupStore(repo, groupId));
-  $effect(() => {
-    const current = store;
-    untrack(() => void current.load());
-  });
+  /*
+    App.svelte remounts this page for each group, so repo and groupId never change while it
+    lives: the store is made once. Not a $derived: reading the groupId prop reads the parent's
+    whole route, so every filter change would build a new store and load the group again.
+  */
+  const store = untrack(() => new GroupStore(repo, groupId));
+  onMount(() => void store.load());
 
   // Not called `state`: Svelte would read `$state` as a store named state
   const view = $derived(store.state);
@@ -44,6 +49,18 @@
   const title = $derived(
     view.status === 'ready' ? view.group.name : view.status === 'notFound' ? 'Group not found' : 'Group',
   );
+
+  // ---- Filters: read from the address, written back to it --------------------------------
+
+  // Replace, not push: each checkbox would otherwise be one more step for Back to undo
+  const setFilters = (next: TimelineFilters) => router.replace({ page: 'group', groupId, tab: 'expenses', filters: next });
+
+  const filtered = $derived(view.status === 'ready' ? filterTimeline(view.ledger, filters) : null);
+  const result = $derived({
+    expenses: filtered?.expenses.length ?? 0,
+    payments: filtered?.settlements.length ?? 0,
+    total: filtered?.expenses.reduce((sum, { baseAmount }) => sum + baseAmount, 0) ?? 0,
+  });
 
   // ---- Payments -------------------------------------------------------------------------
 
@@ -223,8 +240,18 @@
             {/snippet}
           </Suggestions>
         </div>
-        <div class="min-w-0 wide:[grid-area:timeline]">
-          <Timeline group={view.group} entries={toTimeline(view.ledger)} {today} ondeletepayment={askDelete} />
+        <div class="min-w-0 space-y-4 wide:[grid-area:timeline]">
+          <Filters group={view.group} ledger={view.ledger} {filters} {result} onchange={setFilters} />
+          <!-- New filters start the list again from its first page -->
+          {#key JSON.stringify(filters)}
+            <Timeline
+              group={view.group}
+              entries={toTimeline(filtered ?? view.ledger)}
+              {today}
+              ondeletepayment={askDelete}
+              onclearfilters={hasFilters(filters) ? () => setFilters(NO_FILTERS) : undefined}
+            />
+          {/key}
         </div>
         <div class="self-start wide:[grid-area:members]">
           <MemberBalances group={view.group} balances={store.balances} />

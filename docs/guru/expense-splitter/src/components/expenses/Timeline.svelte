@@ -10,8 +10,10 @@
     entries: TimelineEntry[];
     today: Day;
     ondeletepayment?: (settlement: Settlement) => void;
+    /** Set when filters are active: an empty list then means "no match", not "no expenses" */
+    onclearfilters?: () => void;
   }
-  let { group, entries, today, ondeletepayment }: Props = $props();
+  let { group, entries, today, ondeletepayment, onclearfilters }: Props = $props();
 
   const PAGE = 30;
   let shown = $state(PAGE);
@@ -40,7 +42,14 @@
     </p>
   </div>
 
-  {#if entries.length === 0}
+  {#if entries.length === 0 && onclearfilters}
+    <div class="mt-3 rounded-lg border border-dashed border-border px-4 py-10 text-center">
+      <p class="text-text-secondary">No expenses or payments match these filters.</p>
+      <button type="button" onclick={onclearfilters} class="mt-3 min-h-11 rounded-md px-3 font-semibold text-accent hover:bg-bg-tertiary">
+        Clear filters
+      </button>
+    </div>
+  {:else if entries.length === 0}
     <p class="mt-3 rounded-lg border border-dashed border-border px-4 py-10 text-center text-text-secondary">
       No expenses yet. Add your first one.
     </p>
