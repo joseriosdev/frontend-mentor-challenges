@@ -1,5 +1,8 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import BalanceCard from '../components/balances/BalanceCard.svelte';
+  import MemberBalances from '../components/balances/MemberBalances.svelte';
+  import Suggestions from '../components/balances/Suggestions.svelte';
   import Timeline from '../components/expenses/Timeline.svelte';
   import GroupStats from '../components/groups/GroupStats.svelte';
   import GroupTabs from '../components/groups/GroupTabs.svelte';
@@ -64,8 +67,39 @@
     <GroupTabs groupId={state.group.id} current={tab} />
 
     {#if tab === 'expenses'}
-      <div class="pt-6">
-        <Timeline group={state.group} entries={toTimeline(state.ledger)} {today} />
+      <!--
+        The source order is the mobile order: balance, suggestions, timeline, members. From
+        "wide" the areas put the timeline on the left and the cards on the right, so the
+        keyboard still moves in reading order.
+      -->
+      <div
+        class="grid gap-6 pt-6 wide:grid-cols-[minmax(0,1fr)_20rem] wide:grid-rows-[auto_auto_1fr] wide:[grid-template-areas:'timeline_balance'_'timeline_suggestions'_'timeline_members']"
+      >
+        <div class="wide:[grid-area:balance]">
+          <BalanceCard
+            net={store.selfBalance.net}
+            paid={store.selfBalance.paid}
+            share={store.selfBalance.share}
+            currency={state.group.currency}
+            settled={store.settled}
+            groupName={state.group.name}
+          />
+        </div>
+        <div class="wide:[grid-area:suggestions]">
+          <Suggestions
+            group={state.group}
+            ledger={state.ledger}
+            simplified={store.simplified}
+            direct={store.direct}
+            settled={store.settled}
+          />
+        </div>
+        <div class="min-w-0 wide:[grid-area:timeline]">
+          <Timeline group={state.group} entries={toTimeline(state.ledger)} {today} />
+        </div>
+        <div class="self-start wide:[grid-area:members]">
+          <MemberBalances group={state.group} balances={store.balances} />
+        </div>
       </div>
     {:else}
       <p class="py-10 text-center text-text-secondary">

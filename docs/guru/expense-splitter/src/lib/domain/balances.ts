@@ -71,6 +71,43 @@ export function directDebts(members: readonly Member[], ledger: Ledger): Debt[] 
   return debts;
 }
 
+export interface DebtSource {
+  kind: 'expense' | 'settlement';
+  id: string;
+  /** The expense's description, or null for a payment */
+  description: string | null;
+  day: string;
+  /** Above 0 makes `from` owe `to` more, below 0 less. They sum to the direct debt. */
+  amount: Minor;
+}
+
+/** The expenses and payments behind one direct debt, so a person can check it */
+export function debtSources(from: string, to: string, ledger: Ledger): DebtSource[] {
+  const sources: DebtSource[] = [];
+  for (const { id, description, spentOn, paidBy, splits } of ledger.expenses) {
+    // `from`'s share of what `to` paid, minus `to`'s share of what `from` paid
+    const sign = paidBy === to ? 1 : paidBy === from ? -1 : 0;
+    const other = sign === 1 ? from : to;
+    const split = sign === 0 ? undefined : splits.find(({ memberId }) => memberId === other);
+    if (split && split.baseAmount > 0) {
+      sources.push({ kind: 'expense', id, description, day: spentOn, amount: sign * split.baseAmount });
+    }
+  }
+  for (const settlement of ledger.settlements) {
+    const sign = settlement.from === from && settlement.to === to ? -1 : settlement.from === to && settlement.to === from ? 1 : 0;
+    if (sign !== 0) {
+      sources.push({
+        kind: 'settlement',
+        id: settlement.id,
+        description: null,
+        day: settlement.paidOn,
+        amount: sign * settlement.baseAmount,
+      });
+    }
+  }
+  return sources;
+}
+
 /** Settled means every net is 0. Direct debts can still form circles, which cancel out. */
 export const isSettled = (balances: readonly MemberBalance[]): boolean =>
   balances.every(({ net }) => net === 0);
