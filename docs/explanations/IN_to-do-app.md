@@ -10,6 +10,13 @@ A todo list where you add tasks, mark them done, delete them, filter them (All /
 - **Immutable updates** (`map`, `filter`, spread) versus mutations (`push`, `splice`).
 - **Modelling UI state**: the current filter used to live only in the DOM (a CSS class), which caused three bugs. Making it part of the state (`let filter`) fixed all three; section 4 tells the story.
 
+### Stack
+
+- HTML/CSS + vanilla JavaScript (classic scripts)
+- HTML Drag and Drop API
+- Josefin Sans from Google Fonts
+- **Tooling:** none: no build step, packages or automated tests
+
 ## The Flow
 
 ```

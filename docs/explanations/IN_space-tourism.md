@@ -10,6 +10,14 @@ A four-page site (**Home, Destination, Crew, Technology**) built with **Svelte 5
 - **The native `<dialog>`** gives the mobile menu a focus trap, Escape and an inert background for free.
 - **Responsive images and layout tricks:** `<picture>` for format and art direction, `object-contain` inside an out-of-flow box so a grid row isn't pushed open, and full-bleed images computed from CSS custom properties.
 
+### Stack
+
+- Svelte 5 (runes) + TypeScript, built with Vite
+- Tailwind CSS v4, Google Fonts
+- Content from `data.json`, imported at build time
+- **Tests:** Vitest (unit) and Playwright (browser, Chromium)
+- **Linting:** Oxlint, with `svelte-check` for type checking
+
 ## The Flow
 
 ```

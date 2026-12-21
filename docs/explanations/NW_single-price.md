@@ -9,6 +9,12 @@ A pricing card: a white top section ("Join our community"), then two coloured ha
 - **HTML whitespace collapsing**: why the "Why Us" list renders as one run-on line.
 - How **tokens, utility classes and inline styles** can contradict each other.
 
+### Stack
+
+- HTML/CSS, no JavaScript
+- Karla from Google Fonts
+- **Tooling:** none: no build step, packages or automated tests
+
 ## The Flow
 
 There is no runtime logic, so "the flow" is how the browser builds the page:

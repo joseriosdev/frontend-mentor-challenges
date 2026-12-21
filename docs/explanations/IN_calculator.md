@@ -2,13 +2,21 @@
 
 ## Summary
 
-A calculator built with **Angular 22** (standalone components, signals, zoneless) and **plain CSS**, with three color themes. All the math is in one **pure reducer**, `press(state, key)`. A hand-written two-pass evaluator gives `x` and `/` priority over `+` and `-` (`2 + 3 x 4 = 14`), without `eval()`. A signal store in a root service holds the state, and the screen shows values derived with `computed()`. The main things to take away:
+A calculator built with **Angular 22** (standalone components, signals, zoneless), **TypeScript** and **plain CSS**, with three color themes. All the math is in one **pure reducer**, `press(state, key)`. A hand-written two-pass evaluator gives `x` and `/` priority over `+` and `-` (`2 + 3 x 4 = 14`), without `eval()`. A signal store in a root service holds the state, and the screen shows values derived with `computed()`. The main things to take away:
 
 - Keep the logic pure and the framework thin: the reducer and evaluator have no Angular in them, so 7 unit tests cover the hard parts.
 - **Operator precedence** without a parser library: tokenize while typing, then fold `x`/`/` first and `+`/`-` second.
 - **Presentational vs container** components, with signal `input()`/`output()`, and an attribute-selector component (`button[appKey]`) that *is* the native button.
 - Themes as **CSS custom properties** switched by one `data-theme` attribute, picked from `prefers-color-scheme`, saved in `localStorage`, and applied by an inline script before Angular starts so the page doesn't flash the wrong theme.
 - One input path for mouse and keyboard: a keyboard **adapter** maps `event.key` onto the same `Key` type the buttons use.
+
+### Stack
+
+- Angular 22 (signals, zoneless) + TypeScript, built with the Angular CLI
+- Plain CSS with custom properties, League Spartan from Google Fonts
+- `localStorage` for the chosen theme
+- **Tests:** Vitest through `ng test` (unit) and Playwright (browser, Chromium)
+- **Linting:** Oxlint
 
 ## The Flow
 

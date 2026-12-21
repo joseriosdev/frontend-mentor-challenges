@@ -10,6 +10,14 @@
 - **Svelte 5 runes:** `$state` and `$props` in components, plus shared reactive state in a **`.svelte.ts` module** (a class with a `$state` field), and callback props instead of events.
 - **Tailwind v4, configured from CSS:** design tokens in `@theme`, custom `@utility` rules, and the `md:`/`lg:`, `aria-*`, `data-*` and `before:` variants. There is no `tailwind.config.js`.
 
+### Stack
+
+- Svelte 5 (runes) + TypeScript, built with Vite
+- Tailwind CSS v4, Poppins from Google Fonts
+- **API:** is.gd (short links), with `localStorage` for the saved list
+- **Tests:** Vitest (unit) and Playwright (browser, Chromium)
+- **Linting:** Oxlint, with `svelte-check` for type checking
+
 ## The Flow
 
 ```

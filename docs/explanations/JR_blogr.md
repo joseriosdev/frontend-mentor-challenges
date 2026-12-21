@@ -4,7 +4,7 @@
 
 ## Summary
 
-A marketing landing page: a gradient hero with a navigation bar and dropdown menus, three content sections with large illustrations that bleed off the edges, and a dark footer. On screens up to 1000px the navigation turns into a hamburger menu. It's plain HTML + one CSS file + a 7-line JS file, written by **two people** in parallel. The main things to take away:
+A marketing landing page: a gradient hero with a navigation bar and dropdown menus, three content sections with large illustrations that bleed off the edges, and a dark footer. On screens up to 1000px the navigation turns into a hamburger menu. It's plain HTML/CSS + a 7-line JS file, written by **two people** in parallel. The main things to take away:
 
 - **Collaborating with Git**: one branch per part of the page, a pull request, a temporary CSS file to avoid conflicts, and a final "consolidation" commit.
 - **CSS-only dropdowns** with `li:hover > ul`.
@@ -12,6 +12,12 @@ A marketing landing page: a gradient hero with a navigation bar and dropdown men
 - **`<picture>` + `<source media>`** to switch images per screen size.
 - **Illustrations that overflow their container** with `transform`, `position: absolute` and `clip-path`, and the `overflow-x: hidden` that hides the side effect.
 - Honest weak spots: the web fonts never load, a background declaration is invalid, the dropdowns don't work with the keyboard, and the two authors' CSS styles don't match.
+
+### Stack
+
+- HTML/CSS + vanilla JavaScript
+- Git branches and a pull request for the teamwork
+- **Tooling:** none: no build step, packages or automated tests
 
 ## How it was built (the collaboration)
 

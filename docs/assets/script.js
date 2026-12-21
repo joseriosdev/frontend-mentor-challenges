@@ -323,9 +323,19 @@ function buildSummaryOverview(name, intro, summary, pages) {
   const output = [hero];
   if (rest.length) {
     const cards = el('div', 'explain-cards');
-    const card = el('section', 'explain-card');
-    card.append(el('h2', '', 'Key takeaways'), ...rest);
+    let card = el('section', 'explain-card');
+    card.append(el('h2', '', 'Key takeaways'));
     cards.append(card);
+    // A "### Heading" in the summary (e.g. Stack) starts a card of its own.
+    rest.forEach(node => {
+      if (node.tagName === 'H3') {
+        card = el('section', 'explain-card');
+        card.append(el('h2', '', node.textContent));
+        cards.append(card);
+      } else {
+        card.append(node);
+      }
+    });
     output.push(cards);
   }
 

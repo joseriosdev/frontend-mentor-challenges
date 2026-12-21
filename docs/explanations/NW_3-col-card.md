@@ -9,6 +9,12 @@ A static HTML/CSS component: three coloured car-category cards (Sedans, SUVs, Lu
 - **`:nth-child()`** gives each card its own colour without extra classes.
 - **CSS specificity**: why the button's hover needed `!important`, and how a custom property removes that need.
 
+### Stack
+
+- HTML/CSS, no JavaScript
+- Lexend Deca and Big Shoulders Display from Google Fonts
+- **Tooling:** none: no build step, packages or automated tests
+
 ## The Flow
 
 There is no runtime logic, so "the flow" is how the browser builds the page:

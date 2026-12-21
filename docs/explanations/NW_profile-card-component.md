@@ -9,6 +9,11 @@ A centred profile card: a patterned header strip, a round avatar sitting on the 
 - **BEM naming**, and how the names here bend the BEM rules, plus a mix of BEM and utility classes.
 - Why sizes in `vw`/`vh` make a card fragile, and why `figcaption` and heading misuse matter.
 
+### Stack
+
+- HTML/CSS, no JavaScript
+- **Tooling:** none: no build step, packages or automated tests
+
 ## The Flow
 
 There is no runtime logic, so "the flow" is how the browser builds the page:

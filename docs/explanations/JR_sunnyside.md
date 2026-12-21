@@ -9,6 +9,13 @@ A one-page agency site built with **Angular 22** (standalone components, signals
 - Content kept as typed data and rendered with `@for` through presentational components.
 - An accessible disclosure menu: `aria-expanded`, `Escape` closes it and returns focus, and it closes when the viewport becomes desktop.
 
+### Stack
+
+- Angular 22 (signals, zoneless) + TypeScript, built with the Angular CLI
+- SASS (modules, partials, mixins), Google Fonts
+- **Tests:** Vitest through `ng test` (unit) and Playwright (browser, Chromium)
+- **Linting:** Oxlint
+
 ## The Flow
 
 ```

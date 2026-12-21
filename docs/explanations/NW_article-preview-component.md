@@ -14,6 +14,12 @@ It's HTML/CSS + a few lines of vanilla JS. The main things to take away:
 - **`z-index` on a flex item**: why the share icon stays clickable on top of the mobile tooltip.
 - Two real weak spots worth fixing: the clickable `<i>` isn't keyboard accessible, and checking the screen width in JS gets out of sync on resize.
 
+### Stack
+
+- HTML/CSS + vanilla JavaScript
+- Font Awesome 4.7 icons, Manrope from Google Fonts
+- **Tooling:** none: no build step, packages or automated tests
+
 ## The Flow
 
 ```

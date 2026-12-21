@@ -9,6 +9,12 @@ A testimonials section: a headline with an intro paragraph and three staggered "
 - **CSS Grid for the three cards**, with `column-gap`, and why only setting the column gap matters on mobile.
 - Accessibility points: five `alt="star"` images in a row, skipped heading levels, and quotes that aren't marked up as quotes.
 
+### Stack
+
+- HTML/CSS, no JavaScript
+- Spartan from Google Fonts
+- **Tooling:** none: no build step, packages or automated tests
+
 ## The Flow
 
 There is no runtime logic, so "the flow" is how the browser builds the page:

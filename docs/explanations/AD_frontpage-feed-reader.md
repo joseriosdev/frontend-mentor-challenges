@@ -15,7 +15,10 @@ Frontpage is an RSS/Atom reader: it gathers 19 tech blogs (or any feed you add) 
 - React 19 + TypeScript, built with Vite, hash router (React Router)
 - SCSS Modules on design tokens (CSS custom properties)
 - IndexedDB via `idb`, cross-tab sync with `BroadcastChannel` and Web Locks
-- A Netlify Function (the feed proxy), DOMPurify, Vitest and Playwright
+- A Netlify Function (the feed proxy) and DOMPurify for untrusted HTML
+- Self-hosted fonts (Fontsource) and Lucide icons
+- **Tests:** Vitest (unit) and Playwright (browser, Chromium)
+- **Linting:** Oxlint
 
 ## What you learn
 

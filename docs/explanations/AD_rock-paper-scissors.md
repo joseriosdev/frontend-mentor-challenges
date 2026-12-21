@@ -10,6 +10,13 @@ The main things to take away:
 - a **native `<dialog>`** driven from React state
 - **CSS-heavy visuals in Tailwind v4**: one `--chip` custom property sizes everything, plus layered shadows, a glow drawn behind the text, and chips placed on an SVG's corners
 
+### Stack
+
+- React 19 + TypeScript, built with Vite
+- Tailwind CSS v4, Barlow Semi Condensed from Google Fonts
+- **Tests:** Vitest (unit) and Playwright (browser, Chromium)
+- **Linting:** Oxlint
+
 ## The Flow
 
 ```

@@ -10,6 +10,13 @@ A 4-step subscription form for a gaming service, built with **Vue 3** (Compositi
 - **A finite set of states instead of a router:** `step` (1 to 4) plus `confirmed` decide which screen shows, through `<component :is>`.
 - **Accessible custom controls built on native inputs:** the plan cards are radios, the add-ons are checkboxes and the billing toggle is `role="switch"`. Focus moves to each new step's heading, and to the first invalid field after a failed "Next Step".
 
+### Stack
+
+- Vue 3 (Composition API) + TypeScript, built with Vite
+- SASS (partials, mixins, design tokens), self-hosted Ubuntu font
+- **Tests:** Vitest (unit) and Playwright (browser, Chromium)
+- **Linting:** Oxlint, with `vue-tsc` for type checking
+
 ## The Flow
 
 ```

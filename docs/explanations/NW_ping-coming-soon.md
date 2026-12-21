@@ -9,6 +9,12 @@ A "we're launching soon" landing page with a logo, a headline, an email subscrib
 - **Mobile-first layout** with a flex form that changes from column to row.
 - **Specificity** again: why `.red-border` needed `!important`.
 
+### Stack
+
+- HTML/CSS + vanilla JavaScript
+- Font Awesome 4.7 icons, Libre Franklin from Google Fonts
+- **Tooling:** none: no build step, packages or automated tests
+
 ## The Flow
 
 ```

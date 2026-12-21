@@ -9,6 +9,12 @@ A two-state card: the user picks a rating from 1 to 5 and presses Submit, and th
 - **Handling a form's `submit` event** with `preventDefault()` to swap two sections.
 - Spotting a few real bugs: duplicate `id`s, a selector whose comma makes it global, and a too-generic `querySelector`.
 
+### Stack
+
+- HTML/CSS + vanilla JavaScript
+- Overpass from Google Fonts
+- **Tooling:** none: no build step, packages or automated tests
+
 ## The Flow
 
 ```

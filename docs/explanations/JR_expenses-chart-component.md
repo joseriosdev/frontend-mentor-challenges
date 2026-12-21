@@ -10,6 +10,14 @@ The main things to take away:
 - a **custom property as a bridge**: JavaScript sends a percentage, the stylesheet decides what to do with it
 - **scoped styles**: Svelte keeps each component's CSS to itself, and global tokens still reach all of them
 
+### Stack
+
+- Svelte 5 + JavaScript, built with Vite
+- Scoped component CSS on custom properties, DM Sans from Google Fonts
+- Data from `data.json`
+- **Tests:** Vitest (unit) and Playwright (browser, Chromium)
+- **Linting:** Oxlint
+
 ## The Flow
 
 ```

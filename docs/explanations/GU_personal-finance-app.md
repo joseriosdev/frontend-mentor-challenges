@@ -15,7 +15,8 @@ A personal finance dashboard with five pages: an overview, 49 transactions, budg
 - Svelte 5 (runes) + TypeScript, built with Vite
 - Tailwind CSS v4 (CSS-first config, design tokens)
 - `data.json` as the seed, `localStorage` for changes
-- Vitest (7 unit tests) and Playwright (3 browser tests)
+- **Tests:** Vitest (7 unit tests) and Playwright (3 browser tests)
+- **Linting:** Oxlint, with `svelte-check` for type checking
 - Static hosting on Netlify, with `dist/` committed
 
 ## What you learn

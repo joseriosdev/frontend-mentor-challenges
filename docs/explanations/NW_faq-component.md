@@ -12,6 +12,14 @@ An FAQ accordion: a white card with an illustration on one side, and on the othe
 - Showing state with a **class name** (`card active`), so CSS decides what open looks like.
 - Weak spots worth fixing: the clickable `<li>` isn't keyboard accessible, the state stores more than it needs, and the template leftovers (title, failing test, `defaultProps`) are still there.
 
+### Stack
+
+- React 17 + JavaScript, built with Create React App (Webpack and Babel)
+- Plain CSS, Kumbh Sans web font
+- **Tests:** Jest + Testing Library (only the template's demo test, which fails)
+- **Linting:** ESLint, built into Create React App
+- **Hosting:** GitHub Pages, with `gh-pages`
+
 ## The Flow
 
 ```

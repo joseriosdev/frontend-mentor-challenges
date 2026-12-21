@@ -10,6 +10,15 @@ The main things to take away:
 - **Result types** instead of thrown errors
 - **discriminated unions** checked exhaustively by the compiler
 
+### Stack
+
+- React 19 + TypeScript, built with Vite
+- Tailwind CSS v4, Rubik from Google Fonts
+- Leaflet with OpenStreetMap for the map
+- **APIs:** ipwho.is (geolocation) and Google DNS-over-HTTPS (domain to IP)
+- **Tests:** Vitest (unit) and Playwright (browser, Chromium)
+- **Linting:** Oxlint
+
 ## The Flow
 
 ```

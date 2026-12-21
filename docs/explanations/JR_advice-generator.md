@@ -9,6 +9,13 @@ A single card that shows a random piece of advice from the public [Advice Slip A
 - **Swapping images per screen size** (desktop vs mobile divider).
 - Spotting real weak spots: a "button" that isn't a `<button>`, no error handling, browser caching of the API response, and a variable that shadows the global `URL`.
 
+### Stack
+
+- HTML/CSS + vanilla JavaScript
+- **API:** Advice Slip, called with `fetch()`
+- Manrope from Google Fonts
+- **Tooling:** none: no build step, packages or automated tests
+
 ## The Flow
 
 ```

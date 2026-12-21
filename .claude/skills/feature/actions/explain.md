@@ -34,7 +34,11 @@ The goal of this action is **learning**. Write as a mentor explaining the code t
 
 ## Summary
 
-2-4 sentences: what was built and what the main learning points are.
+2-4 sentences: what was built, the tech stack (always named in the first paragraph, e.g. "built with React 19, TypeScript and SASS" or "plain HTML/CSS + JS") and what the main learning points are.
+
+### Stack
+
+3-6 bullets, everything the project uses: language and framework, build tool, styling and fonts, data/APIs/storage, **tests** (unit and browser tools) and linting. For a project with no tooling, say so. The showcase shows it as a card in the Overview.
 
 ## The Flow
 
@@ -120,7 +124,7 @@ One `.md` file for the whole project. The showcase modal splits it at every **H1
 
 ## Stack
 
-- 3-5 bullets: framework, language, styling, data/storage, hosting.
+- 4-7 bullets: framework, language, build tool, styling and fonts, data/APIs/storage, **tests** (unit and browser tools), linting, hosting.
 
 ## What you learn
 

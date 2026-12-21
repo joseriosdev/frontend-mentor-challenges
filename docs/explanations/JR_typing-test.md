@@ -2,13 +2,21 @@
 
 ## Summary
 
-This is a typing test built with React 19, TypeScript and Vite. One **pure reducer** holds all the test state. A **drift-free timer** gives it timestamps. WPM, accuracy, time and the results headline are **calculated during render, never stored**. The main things to take away:
+This is a typing test built with React 19, TypeScript, CSS Modules and Vite. One **pure reducer** holds all the test state. A **drift-free timer** gives it timestamps. WPM, accuracy, time and the results headline are **calculated during render, never stored**. The main things to take away:
 
 - Keep impure values (`Date.now()`, `Math.random()`, `localStorage`) out of the reducer.
 - Capture keystrokes by comparing a hidden `<input>`'s value with what was typed so far.
 - Put side effects in effects, and clean them up.
 - Build custom controls that work with a keyboard and a screen reader.
 - Know the Vite workflow: create the project, run it, test it, build it, and commit `dist/`.
+
+### Stack
+
+- React 19 + TypeScript, built with Vite
+- CSS Modules + custom properties, self-hosted Sora font
+- `localStorage` for the personal best
+- **Tests:** Vitest (unit) and Playwright (browser, Chromium)
+- **Linting:** Oxlint
 
 ## The Flow
 

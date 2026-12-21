@@ -12,8 +12,9 @@
 - React 19 + TypeScript, built with Vite
 - React Router v8 data router in hash mode
 - Tailwind CSS v4 (CSS-first config, semantic theme tokens)
-- `public/data.json` + flags from flagcdn.com
-- Vitest (7 unit tests) and Playwright (3 browser tests)
+- `public/data.json` + flags from flagcdn.com, Lucide icons, `localStorage` for the theme
+- **Tests:** Vitest (7 unit tests) and Playwright (3 browser tests)
+- **Linting:** Oxlint
 
 ## What you learn
 

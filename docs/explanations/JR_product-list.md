@@ -10,6 +10,14 @@ A dessert shop page built with **SolidJS 2**, **TypeScript**, **Tailwind CSS v4*
 - **Tailwind and SCSS side by side**, kept apart and ordered with **cascade layers**.
 - **Accessibility that needs code:** focus management when a button disappears, a live region for screen readers, and the native `<dialog>`.
 
+### Stack
+
+- SolidJS 2 + TypeScript, built with Vite
+- Tailwind CSS v4 and SCSS, self-hosted Red Hat Text font
+- Products from `data.json`
+- **Tests:** Vitest (unit) and Playwright (browser, Chromium)
+- **Linting:** Oxlint
+
 ## The Flow
 
 ```

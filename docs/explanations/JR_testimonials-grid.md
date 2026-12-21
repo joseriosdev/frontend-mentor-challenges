@@ -9,6 +9,11 @@ A static section of five testimonial cards laid out as an asymmetric "bento" gri
 - **Swapping layout systems in a media query** (grid on desktop, flex column on mobile).
 - Real weak spots: the web font never loads, the quotation-mark background is unused, and the testimonial markup isn't semantic.
 
+### Stack
+
+- HTML/CSS, no JavaScript
+- **Tooling:** none: no build step, packages or automated tests
+
 ## The Flow
 
 There's no runtime logic: the browser parses the HTML and applies the CSS.

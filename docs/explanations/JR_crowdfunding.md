@@ -10,6 +10,13 @@ A product page for a crowdfunding campaign: stats (money raised, backers, days l
 - **Driving a pseudo-element from JS** through a CSS custom property (the progress bar).
 - Honest weak spots: modals without focus management, clickable `<div>`/`<figure>`s, and data mixed with DOM references.
 
+### Stack
+
+- HTML/CSS + vanilla JavaScript (ES modules)
+- Web Components (custom element, Shadow DOM, slots)
+- Commissioner from Google Fonts
+- **Tooling:** none: no build step, packages or automated tests
+
 ## The Flow
 
 ```

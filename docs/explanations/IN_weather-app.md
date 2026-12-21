@@ -12,7 +12,8 @@
 - React 19 + TypeScript, built with Vite
 - SCSS Modules on CSS custom properties, self-hosted fonts
 - Open-Meteo (forecast, geocoding) and BigDataCloud (reverse geocoding)
-- Vitest (7 unit tests) and Playwright (3 browser tests)
+- **Tests:** Vitest (7 unit tests) and Playwright (3 browser tests)
+- **Linting:** Oxlint
 
 ## What you learn
 

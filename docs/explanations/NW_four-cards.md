@@ -9,6 +9,12 @@ A static landing-page section built with only HTML/CSS: a centred header and fou
 - **A media query that resets the placement** so the grid goes back to normal auto-placement on small screens.
 - Spotting weak points in older code: desktop-first breakpoints, fixed heights, heading order and `alt` text.
 
+### Stack
+
+- HTML/CSS, no JavaScript
+- Poppins from Google Fonts
+- **Tooling:** none: no build step, packages or automated tests
+
 ## The Flow
 
 There is no runtime logic, so "the flow" is how the browser builds the page:
