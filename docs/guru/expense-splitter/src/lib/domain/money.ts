@@ -73,6 +73,23 @@ export function parseAmount(
   return minor === 0 ? err('notPositive') : ok(minor);
 }
 
+export function amountErrorText(error: AmountError, currency: Currency): string {
+  switch (error) {
+    case 'empty':
+      return 'Enter an amount.';
+    case 'notANumber':
+      return decimalsOf(currency) === 0 ? 'Enter a whole number, like 1500.' : 'Enter a number, like 45.00.';
+    case 'notPositive':
+      return 'Enter an amount above 0.';
+    case 'tooManyDecimals':
+      return decimalsOf(currency) === 0
+        ? `${currency} amounts have no decimals.`
+        : `${currency} amounts have at most ${decimalsOf(currency)} decimals.`;
+    case 'tooLarge':
+      return 'That amount is too large.';
+  }
+}
+
 const formatters = new Map<string, Intl.NumberFormat>();
 
 /** Building an Intl.NumberFormat is slow and lists need hundreds, so each one is kept. */

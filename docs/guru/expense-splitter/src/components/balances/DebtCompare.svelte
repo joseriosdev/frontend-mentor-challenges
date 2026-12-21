@@ -31,7 +31,7 @@
     {/each}
   </fieldset>
   <p class="text-sm text-text-secondary">
-    {#if view === 'simplified' && simplified < direct}
+    {#if view === 'simplified' && simplified > 0 && simplified < direct}
       <strong class="font-semibold text-text-primary">{payments(simplified)}</strong> instead of {direct}
     {:else if view === 'simplified'}
       {payments(simplified)}

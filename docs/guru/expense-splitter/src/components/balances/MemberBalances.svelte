@@ -24,7 +24,8 @@
         <div class="flex items-center gap-2">
           <Avatar {member} />
           <span class="min-w-0 flex-1 text-sm">
-            {member.name}{#if member.isSelf}<span class="text-text-tertiary"> (you)</span>{/if}
+            {member.name}
+            {#if member.isSelf}<span class="text-text-tertiary">(you)</span>{/if}
           </span>
           <span class="text-right text-sm">
             <Money

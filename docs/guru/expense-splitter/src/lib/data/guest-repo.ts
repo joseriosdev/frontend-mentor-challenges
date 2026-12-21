@@ -1,5 +1,7 @@
+import { directDebts, memberBalances } from '../domain/balances';
+import { checkPayment } from '../domain/payments';
 import { summarize, type GroupSummary } from '../domain/summary';
-import { err, ok, type Group, type GroupData, type Ledger, type Result } from '../domain/types';
+import { err, ok, type Group, type GroupData, type Ledger, type Result, type Settlement } from '../domain/types';
 import type { Repo, RepoError } from './repo';
 
 /** The version changes when the stored shape does, so old copies are ignored */
@@ -49,6 +51,43 @@ export class GuestRepo implements Repo {
   async getLedger(groupId: string): Promise<Result<Ledger, RepoError>> {
     const found = await this.#find(groupId);
     return found.ok ? ok(structuredClone(found.value.ledger)) : found;
+  }
+
+  /** Enforces the same rules as the database will: members of the group, and never more than is owed */
+  async addSettlement(groupId: string, settlement: Settlement): Promise<Result<Settlement, RepoError>> {
+    const found = await this.#find(groupId);
+    if (!found.ok) return found;
+    const { group, ledger } = found.value;
+
+    // Already saved: sending the same payment again changes nothing
+    if (ledger.settlements.some(({ id }) => id === settlement.id)) return ok(settlement);
+
+    const known = (id: string) => group.members.some((member) => member.id === id);
+    if (!known(settlement.from) || !known(settlement.to) || settlement.currency !== group.currency) {
+      return err('rejected');
+    }
+    const balances = memberBalances(group.members, ledger);
+    const check = checkPayment(settlement.from, settlement.to, settlement.baseAmount, balances, directDebts(group.members, ledger));
+    if (!check.ok) return err('rejected');
+
+    found.value.ledger = { ...ledger, settlements: [...ledger.settlements, structuredClone(settlement)] };
+    this.#save();
+    return ok(settlement);
+  }
+
+  async deleteSettlement(groupId: string, settlementId: string): Promise<Result<void, RepoError>> {
+    const found = await this.#find(groupId);
+    if (!found.ok) return found;
+    const { settlements } = found.value.ledger;
+    if (!settlements.some(({ id }) => id === settlementId)) return err('notFound');
+
+    found.value.ledger = { ...found.value.ledger, settlements: settlements.filter(({ id }) => id !== settlementId) };
+    this.#save();
+    return ok(undefined);
+  }
+
+  #save(): void {
+    if (this.#groups) store(this.#groups);
   }
 
   async #find(groupId: string): Promise<Result<GroupData, RepoError>> {

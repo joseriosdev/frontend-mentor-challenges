@@ -1,7 +1,18 @@
-import type { Repo } from '../data/repo';
+import type { Repo, RepoError } from '../data/repo';
 import { directDebts, isSettled, memberBalances, type MemberBalance } from '../domain/balances';
+import { checkPayment, type PaymentError } from '../domain/payments';
 import { simplifyDebts } from '../domain/simplify';
-import type { Group, Ledger } from '../domain/types';
+import { err, ok, type Day, type Group, type Ledger, type Minor, type Result, type Settlement } from '../domain/types';
+import { groups } from './groups.svelte';
+
+export interface PaymentInput {
+  from: string;
+  to: string;
+  amount: Minor;
+  paidOn: Day;
+}
+
+export type SaveError = { kind: 'payment'; error: PaymentError } | { kind: 'repo'; error: RepoError };
 
 type State =
   | { status: 'loading' }
@@ -47,6 +58,60 @@ export class GroupStore {
   readonly selfBalance = $derived(
     this.balances.find(({ memberId }) => memberId === this.self?.id) ?? NO_BALANCE,
   );
+
+  /**
+   * Optimistic: the payment is in the ledger at once, so every balance updates before the
+   * repo answers. If the repo refuses, only this payment is taken out again: anything else
+   * that changed meanwhile stays.
+   */
+  async addPayment(input: PaymentInput): Promise<Result<Settlement, SaveError>> {
+    if (this.#state.status !== 'ready') return err({ kind: 'repo', error: 'unavailable' });
+    const { group } = this.#state;
+
+    const check = checkPayment(input.from, input.to, input.amount, this.balances, this.direct);
+    if (!check.ok) return err({ kind: 'payment', error: check.error });
+
+    // Made here, not in the repo: a retried request carries the same id and can't save twice
+    const settlement: Settlement = {
+      ...input,
+      id: crypto.randomUUID(),
+      currency: group.currency,
+      rate: 1,
+      baseAmount: input.amount,
+      createdAt: new Date().toISOString(),
+    };
+    this.#updateLedger((ledger) => ({ ...ledger, settlements: [...ledger.settlements, settlement] }));
+
+    const saved = await this.#repo.addSettlement(this.#groupId, settlement).catch(() => err('unavailable' as const));
+    if (!saved.ok) {
+      this.#updateLedger((ledger) => ({ ...ledger, settlements: ledger.settlements.filter(({ id }) => id !== settlement.id) }));
+      return err({ kind: 'repo', error: saved.error });
+    }
+    void groups.load(this.#repo); // the sidebar's balances
+    return ok(settlement);
+  }
+
+  /** Undo and delete. The payment comes back if the repo can't remove it. */
+  async removePayment(settlementId: string): Promise<Result<void, SaveError>> {
+    if (this.#state.status !== 'ready') return err({ kind: 'repo', error: 'unavailable' });
+    const removed = this.#state.ledger.settlements.find(({ id }) => id === settlementId);
+    if (!removed) return ok(undefined);
+
+    this.#updateLedger((ledger) => ({ ...ledger, settlements: ledger.settlements.filter(({ id }) => id !== settlementId) }));
+    const result = await this.#repo.deleteSettlement(this.#groupId, settlementId).catch(() => err('unavailable' as const));
+    if (!result.ok && result.error !== 'notFound') {
+      this.#updateLedger((ledger) => ({ ...ledger, settlements: [...ledger.settlements, removed] }));
+      return err({ kind: 'repo', error: result.error });
+    }
+    void groups.load(this.#repo);
+    return ok(undefined);
+  }
+
+  #updateLedger(change: (ledger: Ledger) => Ledger): void {
+    if (this.#state.status === 'ready') {
+      this.#state = { ...this.#state, ledger: change(this.#state.ledger) };
+    }
+  }
 
   /** Only writes the state, never reads it: safe to call from an effect */
   async load(): Promise<void> {

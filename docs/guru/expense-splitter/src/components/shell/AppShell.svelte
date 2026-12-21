@@ -8,6 +8,7 @@
   import { toHash } from '../../lib/routes';
   import { groups } from '../../lib/stores/groups.svelte';
   import Logo from '../ui/Logo.svelte';
+  import Toast from '../ui/Toast.svelte';
   import Footer from './Footer.svelte';
   import Sidebar from './Sidebar.svelte';
   import ThemeSwitch from './ThemeSwitch.svelte';
@@ -86,6 +87,8 @@
     <Footer />
   </div>
 </div>
+
+<Toast />
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions: Escape is the keyboard way out, handled by the dialog itself -->
 <dialog

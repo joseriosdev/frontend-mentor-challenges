@@ -1,13 +1,21 @@
 <script lang="ts">
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Handshake from '@lucide/svelte/icons/handshake';
+  import Trash from '@lucide/svelte/icons/trash-2';
   import { formatFullDay, relativeDay } from '../../lib/domain/dates';
   import { formatRate } from '../../lib/domain/rates';
   import type { Day, Group, Settlement } from '../../lib/domain/types';
   import { memberOf } from '../../lib/members';
   import Money from '../ui/Money.svelte';
 
-  let { settlement, group, today }: { settlement: Settlement; group: Group; today: Day } = $props();
+  interface Props {
+    settlement: Settlement;
+    group: Group;
+    today: Day;
+    /** Payments can be deleted at any time, after their Undo has gone */
+    ondelete?: (settlement: Settlement) => void;
+  }
+  let { settlement, group, today, ondelete }: Props = $props();
 
   let expanded = $state(false);
   const panelId = $props.id();
@@ -81,5 +89,15 @@
         </div>
       {/if}
     </dl>
+    {#if ondelete}
+      <button
+        type="button"
+        class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-md border border-error/60 px-3 font-semibold text-error hover:bg-owe-subtle"
+        onclick={() => ondelete(settlement)}
+      >
+        <Trash size={16} strokeWidth={1.75} aria-hidden="true" />
+        Delete payment
+      </button>
+    {/if}
   </div>
 </li>

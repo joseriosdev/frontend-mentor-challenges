@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import type { TimelineEntry } from '../../lib/domain/timeline';
-  import type { Day, Group } from '../../lib/domain/types';
+  import type { Day, Group, Settlement } from '../../lib/domain/types';
   import ExpenseRow from './ExpenseRow.svelte';
   import SettlementRow from './SettlementRow.svelte';
 
@@ -9,8 +9,9 @@
     group: Group;
     entries: TimelineEntry[];
     today: Day;
+    ondeletepayment?: (settlement: Settlement) => void;
   }
-  let { group, entries, today }: Props = $props();
+  let { group, entries, today, ondeletepayment }: Props = $props();
 
   const PAGE = 30;
   let shown = $state(PAGE);
@@ -33,7 +34,7 @@
 
 <section aria-labelledby="timeline-heading">
   <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-    <h2 id="timeline-heading" class="text-lg font-semibold">Expenses and payments</h2>
+    <h2 id="timeline-heading" tabindex="-1" class="text-lg font-semibold">Expenses and payments</h2>
     <p class="font-mono text-xs text-text-tertiary">
       {plural(expenses, 'expense', 'expenses')} · {plural(payments, 'payment', 'payments')}
     </p>
@@ -52,7 +53,7 @@
         {#if entry.kind === 'expense'}
           <ExpenseRow expense={entry.expense} {group} {today} />
         {:else}
-          <SettlementRow settlement={entry.settlement} {group} {today} />
+          <SettlementRow settlement={entry.settlement} {group} {today} ondelete={ondeletepayment} />
         {/if}
       {/each}
     </ul>

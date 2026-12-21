@@ -1,6 +1,8 @@
 <script lang="ts">
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import type { Snippet } from 'svelte';
+  import { prefersReducedMotion } from 'svelte/motion';
+  import { slide } from 'svelte/transition';
   import { debtSources, type Debt } from '../../lib/domain/balances';
   import { formatDay } from '../../lib/domain/dates';
   import type { Group, Ledger } from '../../lib/domain/types';
@@ -24,7 +26,15 @@
   const sources = $derived(showSources ? debtSources(debt.from, debt.to, ledger) : []);
 </script>
 
-<li class="px-4 py-3">
+<!--
+  A recorded payment slides away; while it leaves it is inert, so a second click can't
+  record it twice. JS transitions ignore the CSS reduced-motion rule, so it is checked here.
+-->
+<li
+  class="px-4 py-3"
+  out:slide={{ duration: prefersReducedMotion.current ? 0 : 200 }}
+  onoutrostart={(event) => (event.currentTarget.inert = true)}
+>
   <div class="flex items-center gap-2">
     {#if to.isSelf}
       <Avatar member={from} />

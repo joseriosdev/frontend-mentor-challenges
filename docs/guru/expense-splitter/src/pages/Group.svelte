@@ -1,18 +1,27 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import Handshake from '@lucide/svelte/icons/handshake';
+  import { tick, untrack } from 'svelte';
   import BalanceCard from '../components/balances/BalanceCard.svelte';
   import MemberBalances from '../components/balances/MemberBalances.svelte';
+  import PaymentForm from '../components/balances/PaymentForm.svelte';
   import Suggestions from '../components/balances/Suggestions.svelte';
   import Timeline from '../components/expenses/Timeline.svelte';
   import GroupStats from '../components/groups/GroupStats.svelte';
   import GroupTabs from '../components/groups/GroupTabs.svelte';
   import Button from '../components/ui/Button.svelte';
+  import Dialog from '../components/ui/Dialog.svelte';
   import Skeleton from '../components/ui/Skeleton.svelte';
   import type { Repo } from '../lib/data/repo';
-  import { localDay } from '../lib/domain/dates';
+  import type { Debt } from '../lib/domain/balances';
+  import { formatDay, localDay } from '../lib/domain/dates';
+  import { formatMoney, spokenBalance } from '../lib/domain/money';
   import { toTimeline } from '../lib/domain/timeline';
   import { toHash, type GroupTab } from '../lib/routes';
-  import { GroupStore } from '../lib/stores/group.svelte';
+  import type { Minor, Settlement } from '../lib/domain/types';
+  import { memberOf, paidSentence } from '../lib/members';
+  import { GroupStore, type PaymentInput } from '../lib/stores/group.svelte';
+  import { prefs } from '../lib/stores/prefs.svelte';
+  import { toasts } from '../lib/stores/toasts.svelte';
 
   interface Props {
     repo: Repo;
@@ -28,12 +37,106 @@
     untrack(() => void current.load());
   });
 
-  const state = $derived(store.state);
+  // Not called `state`: Svelte would read `$state` as a store named state
+  const view = $derived(store.state);
   // Read once: "today" changing while the page is open would only move a few labels
   const today = localDay(new Date());
   const title = $derived(
-    state.status === 'ready' ? state.group.name : state.status === 'notFound' ? 'Group not found' : 'Group',
+    view.status === 'ready' ? view.group.name : view.status === 'notFound' ? 'Group not found' : 'Group',
   );
+
+  // ---- Payments -------------------------------------------------------------------------
+
+  let paymentOpen = $state(false);
+  let paymentStart = $state<{ from: string; to: string; amount?: Minor }>({ from: '', to: '' });
+
+  function openPayment(start: { from: string; to: string; amount?: Minor }) {
+    paymentStart = start;
+    paymentOpen = true;
+  }
+
+  /** Settle up starts from your own first payment, then anyone's, then from you to someone */
+  function settleUp() {
+    if (view.status !== 'ready') return;
+    const selfId = store.self?.id ?? '';
+    const first =
+      store.simplified.find((debt) => debt.from === selfId || debt.to === selfId) ?? store.simplified[0];
+    const other = view.group.members.find(({ id }) => id !== selfId)?.id ?? selfId;
+    openPayment(first ? { from: first.from, to: first.to } : { from: selfId, to: other });
+  }
+
+  const suggestionsHeading = () => document.getElementById('suggestions-heading');
+  const sentenceFor = ({ from, to, amount }: { from: string; to: string; amount: Minor }) =>
+    view.status === 'ready'
+      ? paidSentence(memberOf(view.group, from), memberOf(view.group, to), amount, view.group.currency, prefs.numberFormat)
+      : '';
+  const balanceNow = () =>
+    view.status === 'ready'
+      ? `Your balance in ${view.group.name}: ${spokenBalance(store.selfBalance.net, view.group.currency)}.`
+      : '';
+
+  async function save(input: PaymentInput, focusUndo: boolean) {
+    const result = await store.addPayment(input);
+    if (result.ok) {
+      const settlement = result.value;
+      toasts.show({
+        message: `Recorded: ${sentenceFor(settlement)}`,
+        detail: balanceNow(),
+        action: { label: 'Undo', run: () => void undo(settlement) },
+        // Record's row leaves the list, so focus goes to Undo instead of the body
+        focusAction: focusUndo,
+        returnFocus: suggestionsHeading,
+      });
+    } else if (result.error.kind === 'repo') {
+      toasts.show({ message: "The payment couldn't be saved. Check your connection and try again." });
+    }
+    return result;
+  }
+
+  /** One tap: the full suggested amount, today */
+  function record(debt: Debt) {
+    void save({ from: debt.from, to: debt.to, amount: debt.amount, paidOn: today }, true);
+  }
+
+  async function savePartial(input: PaymentInput) {
+    const result = await save(input, false);
+    if (result.ok) paymentOpen = false;
+    return result;
+  }
+
+  async function undo(settlement: Settlement) {
+    const result = await store.removePayment(settlement.id);
+    toasts.show(
+      result.ok
+        ? { message: `Undone: ${sentenceFor(settlement)}`, detail: balanceNow() }
+        : { message: "The payment couldn't be undone. You can delete it from the list below." },
+    );
+  }
+
+  // ---- Deleting a payment from the timeline ---------------------------------------------
+
+  let deleting = $state<Settlement | null>(null);
+  let deleteOpen = $state(false);
+
+  function askDelete(settlement: Settlement) {
+    deleting = settlement;
+    deleteOpen = true;
+  }
+
+  async function confirmDelete() {
+    const settlement = deleting;
+    deleteOpen = false;
+    if (!settlement) return;
+    const result = await store.removePayment(settlement.id);
+    // Its row has gone, and with it the button the dialog would give focus back to
+    await tick();
+    document.getElementById('timeline-heading')?.focus();
+    toasts.show(
+      result.ok
+        ? { message: 'Payment deleted.', detail: balanceNow() }
+        : { message: "The payment couldn't be deleted. Check your connection and try again." },
+    );
+  }
 </script>
 
 <svelte:head><title>{title} · Expense Splitter</title></svelte:head>
@@ -42,29 +145,37 @@
   <nav aria-label="Breadcrumb" class="mb-2 text-sm text-text-tertiary">
     <ol class="flex flex-wrap items-center gap-1.5">
       <li><a href={toHash({ page: 'groups' })} class="underline-offset-2 hover:text-text-primary hover:underline">Groups</a></li>
-      {#if state.status === 'ready'}
+      {#if view.status === 'ready'}
         <li aria-hidden="true">/</li>
-        <li aria-current="page" class="text-text-secondary">{state.group.name}</li>
+        <li aria-current="page" class="text-text-secondary">{view.group.name}</li>
       {/if}
     </ol>
   </nav>
 
   <!--
-    One heading for every state: a page change focuses it while the group is still loading,
+    One heading for every view: a page change focuses it while the group is still loading,
     and the focus stays on it when the name arrives
   -->
-  <h1 tabindex="-1" class="text-2xl font-extrabold tracking-tight">
-    {#if state.status === 'loading'}
-      <span class="sr-only">Loading group</span>
-      <Skeleton class="h-10 w-64 max-w-full" />
-    {:else}
-      {title}
+  <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+    <h1 tabindex="-1" class="text-2xl font-extrabold tracking-tight">
+      {#if view.status === 'loading'}
+        <span class="sr-only">Loading group</span>
+        <Skeleton class="h-10 w-64 max-w-full" />
+      {:else}
+        {title}
+      {/if}
+    </h1>
+    {#if view.status === 'ready'}
+      <Button onclick={settleUp} aria-haspopup="dialog">
+        <Handshake size={18} strokeWidth={1.75} aria-hidden="true" />
+        Settle up
+      </Button>
     {/if}
-  </h1>
+  </div>
 
-  {#if state.status === 'ready'}
-    <GroupStats group={state.group} ledger={state.ledger} />
-    <GroupTabs groupId={state.group.id} current={tab} />
+  {#if view.status === 'ready'}
+    <GroupStats group={view.group} ledger={view.ledger} />
+    <GroupTabs groupId={view.group.id} current={tab} />
 
     {#if tab === 'expenses'}
       <!--
@@ -80,25 +191,43 @@
             net={store.selfBalance.net}
             paid={store.selfBalance.paid}
             share={store.selfBalance.share}
-            currency={state.group.currency}
+            currency={view.group.currency}
             settled={store.settled}
-            groupName={state.group.name}
+            groupName={view.group.name}
           />
         </div>
         <div class="wide:[grid-area:suggestions]">
           <Suggestions
-            group={state.group}
-            ledger={state.ledger}
+            group={view.group}
+            ledger={view.ledger}
             simplified={store.simplified}
             direct={store.direct}
             settled={store.settled}
-          />
+          >
+            {#snippet actions(debt)}
+              {const sentence = $derived(sentenceFor(debt))}
+              <span class="flex gap-2">
+                <Button
+                  onclick={() => openPayment({ ...debt })}
+                  aria-haspopup="dialog"
+                  aria-label="Other amount: {sentence.replace(/ \S+$/, '')}"
+                  class="px-3"
+                >
+                  Other amount
+                </Button>
+                <Button onclick={() => record(debt)} aria-label="Record: {sentence}" class="px-3">
+                  <Handshake size={16} strokeWidth={1.75} aria-hidden="true" />
+                  Record
+                </Button>
+              </span>
+            {/snippet}
+          </Suggestions>
         </div>
         <div class="min-w-0 wide:[grid-area:timeline]">
-          <Timeline group={state.group} entries={toTimeline(state.ledger)} {today} />
+          <Timeline group={view.group} entries={toTimeline(view.ledger)} {today} ondeletepayment={askDelete} />
         </div>
         <div class="self-start wide:[grid-area:members]">
-          <MemberBalances group={state.group} balances={store.balances} />
+          <MemberBalances group={view.group} balances={store.balances} />
         </div>
       </div>
     {:else}
@@ -106,10 +235,35 @@
         {tab === 'insights' ? 'Charts and reports' : 'The activity log'} for this group will appear here.
       </p>
     {/if}
-  {:else if state.status === 'notFound'}
+
+    <Dialog bind:open={paymentOpen} title="Record a payment">
+      <PaymentForm
+        group={view.group}
+        balances={store.balances}
+        direct={store.direct}
+        initial={paymentStart}
+        {today}
+        onsave={savePartial}
+        oncancel={() => (paymentOpen = false)}
+      />
+    </Dialog>
+
+    <Dialog bind:open={deleteOpen} title="Delete this payment?" size="small">
+      {#if deleting}
+        <p class="text-text-secondary">
+          {sentenceFor(deleting)} on {formatDay(deleting.paidOn)}. Balances will change as if it never happened.
+        </p>
+        <div class="mt-6 flex justify-end gap-3">
+          <!-- svelte-ignore a11y_autofocus: the safe choice gets focus in a destructive confirmation -->
+          <Button onclick={() => (deleteOpen = false)} autofocus>Cancel</Button>
+          <Button variant="danger" onclick={confirmDelete}>Delete payment</Button>
+        </div>
+      {/if}
+    </Dialog>
+  {:else if view.status === 'notFound'}
     <p class="mt-2 mb-6 text-text-secondary">This group doesn't exist, or it was deleted.</p>
     <Button variant="primary" href={toHash({ page: 'groups' })}>Back to your groups</Button>
-  {:else if state.status === 'failed'}
+  {:else if view.status === 'failed'}
     <div role="alert" class="mt-6 rounded-lg border border-border bg-surface p-6">
       <p>This group couldn't be loaded. Check your connection and try again.</p>
       <Button class="mt-4" onclick={() => store.load()}>Try again</Button>
