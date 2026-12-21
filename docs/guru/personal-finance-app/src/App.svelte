@@ -4,6 +4,7 @@
   import Sidebar from './components/Sidebar.svelte';
   import { router } from './lib/router.svelte';
   import { routeTitle } from './lib/routes';
+  import RecurringBills from './pages/RecurringBills.svelte';
   import Transactions from './pages/Transactions.svelte';
 
   const route = $derived(router.route);
@@ -57,6 +58,8 @@
     >
       {#if route.page === 'transactions'}
         <Transactions query={route.query} />
+      {:else if route.page === 'recurring-bills'}
+        <RecurringBills query={route.query} />
       {/if}
     </main>
     <Footer />
