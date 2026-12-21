@@ -37,7 +37,7 @@ In Progress
 - [x] T1.4 `personal finance (T1): theme tokens, sidebar, bottom nav and footer` · check: the nav changes at 1024px; the minimized sidebar survives a reload; the verse tooltip shows on hover and focus
 - [x] T1.5 `personal finance (T1): transactions table with pagination` · check: 5 pages, 9 rows on the last; matches the design at 375, 768 and 1440px
 - [x] T1.6 `personal finance (T1): accessible select, search, sort and category filter` · check: every key in section 8 works; the URL follows each change; the empty state appears
-- [ ] T1.7 `personal finance (T1): transactions browser test and first build` · check: `npm run test:e2e` passes; the page loads from `/guru/personal-finance-app/dist/` with `npx serve docs`
+- [x] T1.7 `personal finance (T1): transactions browser test and first build` · check: `npm run test:e2e` passes; the page loads from `/guru/personal-finance-app/dist/` with `npx serve docs`
 
 ## Commands
 
