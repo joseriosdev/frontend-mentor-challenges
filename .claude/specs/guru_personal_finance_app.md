@@ -386,6 +386,7 @@ Each function returns `{ ok: true, value } | { ok: false, errors }`. Errors appe
 | Pot name | required after trimming | "Enter a name for this pot." |
 | Pot name | not used by another pot (ignoring case) | "You already have a pot with this name." |
 | Maximum, target, amount | a valid positive amount | "Enter an amount greater than 0, for example 50 or 49.99." |
+| Maximum, target | at most $999,999,999.99 | "Enter an amount of $999,999,999.99 or less." |
 | Pot target | at least the total already saved (edit) | "The target can't be lower than the $159.00 already saved." |
 | Deposit | no more than the balance | "You only have $4,836.00 available." |
 | Deposit | no more than is left to the target | "Only $1,841.00 is left to reach this target." |
@@ -491,7 +492,8 @@ In the root `README.md`, replace "Coming soon 🧰" under Guru with a table that
 7. **Themes** are unique among budgets and, separately, among pots, as in the seed data.
 8. **Deposits stop at the target**, so a pot never goes over 100%.
 9. **Search** matches names only, as the brief asks.
-10. **Two open tabs** don't sync; the last one to save wins.
+10. **Amount limit:** budgets and pot targets stop at $999,999,999.99. Far larger amounts break the layout, and past about $90 trillion cents are no longer exact.
+11. **Two open tabs** don't sync; the last one to save wins.
 
 ## 16. Implementation plan
 Tickets: 5 · one per page, because each page works on its own and the whole app is far more than 8 steps. The order follows the brief's advice to build Overview last, since it reuses the logic of the other pages. The nav shows only finished pages, so `main` is deployable after every ticket. Progress is tracked in `.claude/context/current-feature.md`, not here.
@@ -558,6 +560,7 @@ Tickets: 5 · one per page, because each page works on its own and the whole app
 | --- | --- | --- | --- |
 | T5.1 | `personal finance (T5): overview page as the home route` | `Overview`, `SectionLink`, `LegendItem`, `routes.ts` | matches the design at all three widths (with Total Saved $920); every link opens its page |
 | T5.2 | `personal finance (T5): reset demo data` | `Footer`, `finance.ts` | after a confirmation, budgets, pots and balance return to the seed |
-| T5.3 | `personal finance (T5): responsive and accessibility polish` | components as needed | no horizontal scroll at 320, 375, 768, 1024, 1280 and 1440px, sidebar open and minimized; a full keyboard-only run works |
-| T5.4 | `personal finance (T5): check the balance in the pots browser test` | `tests/e2e/pots.spec.ts` | all 7 unit tests and 3 browser tests pass |
-| T5.5 | `personal finance (T5): build, showcase card and readme row` | `dist/`, `rawProjectsData.json`, `README.md`, `.claude/CLAUDE.md` (Guru now has a project) | with `npx serve docs`, the Guru tab shows the card, and it opens the app with working deep links |
+| T5.3 | `personal finance (T5): upper limit for budgets and pot targets` | `validate.ts`, `finance.ts`, `constants.ts` | an amount above $999,999,999.99 shows its own message; stored data above it is refused |
+| T5.4 | `personal finance (T5): responsive and accessibility polish` | components as needed | no horizontal scroll at 320, 375, 768, 1024, 1280 and 1440px, sidebar open and minimized; a full keyboard-only run works |
+| T5.5 | `personal finance (T5): check the balance in the pots browser test` | `tests/e2e/pots.spec.ts` | all 7 unit tests and 3 browser tests pass |
+| T5.6 | `personal finance (T5): build, showcase card and readme row` | `dist/`, `rawProjectsData.json`, `README.md`, `.claude/CLAUDE.md` (Guru now has a project) | with `npx serve docs`, the Guru tab shows the card, and it opens the app with working deep links |

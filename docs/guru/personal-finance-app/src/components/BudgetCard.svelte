@@ -7,7 +7,8 @@
   import ActionMenu from './ActionMenu.svelte';
   import Avatar from './Avatar.svelte';
   import Card from './Card.svelte';
-  import Icon from './Icon.svelte';
+  import LegendItem from './LegendItem.svelte';
+  import SectionLink from './SectionLink.svelte';
 
   type Props = {
     budget: Budget;
@@ -26,17 +27,6 @@
 
   const seeAll = $derived(toHash({ page: 'transactions', query: { ...DEFAULT_QUERY, category } }));
 </script>
-
-{#snippet figure(label: string, amount: Cents, barColor: string)}
-  <!-- The color bar is a pseudo-element: a div in a dl may only hold dt and dd -->
-  <div
-    class="relative flex min-w-0 flex-col gap-1 pl-5 before:absolute before:inset-y-0 before:left-0 before:w-1 before:rounded-sm before:bg-(--bar)"
-    style:--bar={barColor}
-  >
-    <dt class="type-5 text-grey-500">{label}</dt>
-    <dd class="font-bold wrap-anywhere">{formatMoney(amount)}</dd>
-  </div>
-{/snippet}
 
 <Card class="flex flex-col gap-5">
   <div class="flex items-center gap-4">
@@ -72,21 +62,15 @@
       ></div>
     </div>
     <dl class="grid grid-cols-2 gap-4">
-      {@render figure('Spent', spent, color)}
-      {@render figure('Remaining', remaining, 'var(--color-beige-100)')}
+      <LegendItem label="Spent" amount={formatMoney(spent)} {color} />
+      <LegendItem label="Remaining" amount={formatMoney(remaining)} color="var(--color-beige-100)" />
     </dl>
   </div>
 
   <section class="rounded-xl bg-beige-100 p-4 md:p-5">
     <div class="mb-2 flex items-center justify-between gap-4">
       <h3 class="type-3">Latest Spending</h3>
-      <a
-        href={seeAll}
-        class="flex items-center gap-3 text-grey-500 hover:text-grey-900 motion-safe:transition-colors"
-      >
-        <span>See All <span class="sr-only">{category} transactions</span></span>
-        <Icon name="caret-right" />
-      </a>
+      <SectionLink href={seeAll} text="See All" name={`See All ${category} transactions`} />
     </div>
     <ul>
       {#each latest as { id, avatar, name, amount, date } (id)}

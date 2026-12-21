@@ -14,7 +14,7 @@
   Each segment is a whole circle whose stroke shows one dash. pathLength="1" measures the
   circle as 1, so a budget's share of the total is directly the length of its dash.
 -->
-<div class="relative mx-auto my-5 size-60 shrink-0">
+<div class="relative mx-auto size-60 shrink-0">
   <svg viewBox="0 0 240 240" fill="none" aria-hidden="true" class="-rotate-90">
     <circle cx="120" cy="120" r="100.5" stroke-width="39" class="stroke-beige-100" />
     {#each segments as { category, theme, start, length } (category)}

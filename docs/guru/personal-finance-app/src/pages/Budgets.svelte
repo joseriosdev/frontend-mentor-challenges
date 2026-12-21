@@ -78,7 +78,7 @@
 {#if budgets.length > 0}
   <div class="grid gap-6 xl:grid-cols-[26.75rem_minmax(0,1fr)] xl:items-start">
     <Card class="grid items-center gap-8 md:grid-cols-2 xl:grid-cols-1">
-      <Donut {budgets} spent={totalSpent} />
+      <div class="py-5"><Donut {budgets} spent={totalSpent} /></div>
       <SpendingSummary {budgets} />
     </Card>
 
