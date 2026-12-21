@@ -25,11 +25,11 @@
   const current = $derived(paginate(results, query.page, PAGE_SIZE));
 
   let searchField: SearchField;
-  let list: HTMLElement;
+  let list = $state<HTMLElement>();
 
   // On a phone the pagination is a screen below the first row
   function showListTop() {
-    if (list.getBoundingClientRect().top < 0) list.scrollIntoView({ block: 'start' });
+    if (list && list.getBoundingClientRect().top < 0) list.scrollIntoView({ block: 'start' });
   }
 
   function hrefFor(page: number): string {
