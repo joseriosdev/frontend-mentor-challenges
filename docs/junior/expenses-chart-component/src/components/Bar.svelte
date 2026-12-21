@@ -7,8 +7,7 @@
   <!-- A button, so the keyboard can reach the bar -->
   <button
     type="button"
-    class="bar"
-    class:today={bar.isToday}
+    class={['bar', { today: bar.isToday }]}
     style:--bar-height="{bar.height}%"
     aria-label="{bar.dayName}, {bar.amount}"
     aria-current={bar.isToday ? 'date' : undefined}

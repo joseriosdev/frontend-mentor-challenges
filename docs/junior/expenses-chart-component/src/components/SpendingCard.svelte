@@ -59,7 +59,8 @@
   }
 
   h1 {
-    font-size: 1.5rem;
+    /* 24px at 375px and up; shrinks a little below that so the title stays on one line */
+    font-size: clamp(1.25rem, 6.4vw, 1.5rem);
     font-weight: 700;
   }
 
