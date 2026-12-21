@@ -1,0 +1,137 @@
+/*
+  Brand tokens. @theme gives each one a CSS variable and its Tailwind utilities, with the
+  light values. The dark block below overrides the variables, so utilities follow the theme.
+
+  "adjusted" marks the values that differ from the brand kit, which fell below 4.5:1.
+  `static` keeps every variable, also those only used from inline styles.
+*/
+@theme static {
+  /* Removes Tailwind's palette and scales: only the brand's values exist */
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --breakpoint-*: initial;
+
+  --color-bg-primary: #f6f8fb;
+  --color-bg-secondary: #edf1f6;
+  --color-bg-tertiary: #e3e9f1;
+  --color-surface: #ffffff;
+  --color-border: #dbe1ea;
+  --color-border-subtle: #e7ecf3;
+
+  --color-text-primary: #131a26;
+  --color-text-secondary: #566073;
+  --color-text-tertiary: #5c6573; /* adjusted */
+
+  --color-accent: #2a62d6;
+  --color-accent-hover: #2156c9;
+  --color-accent-solid: #2a62d6; /* new: button background, with white text */
+  --color-accent-solid-hover: #2156c9; /* new */
+  --color-accent-subtle: #e7eefc;
+  --color-on-accent: #ffffff;
+
+  --color-success: #086c49; /* adjusted */
+  --color-warning: #8f5f06; /* adjusted */
+  --color-error: #be1f30; /* adjusted */
+  --color-owe: #be1f30; /* adjusted */
+  --color-owed: #086c49; /* adjusted */
+  --color-owe-subtle: #fce7ea;
+  --color-owed-subtle: #dcf1e9;
+  --color-focus: #2a62d6;
+
+  --color-category-food: #c2410c;
+  --color-category-transport: #1d6fa5;
+  --color-category-accommodation: #6d4ad6;
+  --color-category-housing: #0f766e;
+  --color-category-entertainment: #be2d78;
+  --color-category-shopping: #94650a;
+  --color-category-utilities: #4d7c0f;
+  --color-category-groceries: #15803d;
+  --color-category-other: #5b6475;
+
+  /* Initials on member colors, the same in both themes */
+  --color-avatar-text: #0a0d13;
+
+  --font-sans: 'Manrope Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', monospace;
+
+  --text-xs: 0.6875rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.55;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.5625rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 1.9375rem;
+  --text-2xl--line-height: 1.25;
+  --text-3xl: clamp(2.4375rem, 1.75rem + 2.9vw, 3.5rem);
+  --text-3xl--line-height: 1.2;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+
+  --shadow-md: 0 4px 6px -1px rgb(15 23 42 / 0.07), 0 2px 4px -2px rgb(15 23 42 / 0.05);
+  --shadow-lg: 0 10px 15px -3px rgb(15 23 42 / 0.08), 0 4px 6px -4px rgb(15 23 42 / 0.04);
+
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-wide: 75rem;
+
+  --spacing-sidebar: 16rem;
+  --container-content: 42rem;
+  --container-page: 80rem;
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* The script in index.html always sets data-theme, so the system preference needs no block here */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg-primary: #0a0d13;
+  --color-bg-secondary: #0c0f16;
+  --color-bg-tertiary: #151a24;
+  --color-surface: #10141c;
+  --color-border: #212935;
+  --color-border-subtle: #1a202b;
+
+  --color-text-primary: #e7ebf2;
+  --color-text-secondary: #8b94a6;
+  --color-text-tertiary: #838da0; /* adjusted */
+
+  --color-accent: #5b8def;
+  --color-accent-hover: #7fa6f5;
+  --color-accent-solid: #3b6fd9; /* new */
+  --color-accent-solid-hover: #2f62cc; /* new */
+  --color-accent-subtle: #15203a;
+
+  --color-success: #36d29a;
+  --color-warning: #e3b341;
+  --color-error: #f2606a;
+  --color-owe: #fb7185;
+  --color-owed: #36d29a;
+  --color-owe-subtle: #2a171c;
+  --color-owed-subtle: #102a22;
+  --color-focus: #5b8def;
+
+  --color-category-food: #fb923c;
+  --color-category-transport: #60a5fa;
+  --color-category-accommodation: #a78bfa;
+  --color-category-housing: #2dd4bf;
+  --color-category-entertainment: #f472b6;
+  --color-category-shopping: #fbbf24;
+  --color-category-utilities: #a3e635;
+  --color-category-groceries: #4ade80;
+  --color-category-other: #94a3b8;
+
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.3);
+}
