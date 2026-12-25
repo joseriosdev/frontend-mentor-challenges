@@ -125,3 +125,6 @@ docs/guru/expense-splitter/.env
 docs/guru/expense-splitter/.env.local
 docs/guru/expense-splitter/supabase/.temp/
 docs/guru/expense-splitter/supabase/.branches/
+
+# personal reference notes, temporary
+/fullstack-notes.md
