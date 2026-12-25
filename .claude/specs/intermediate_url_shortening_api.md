@@ -1,11 +1,13 @@
 # intermediate_url_shortening_api
 
-> Frontend Mentor challenge · Level: **Intermediate** · Tech: **Svelte 5 (TypeScript) + Tailwind CSS v4** · Category: **Build step**
+> Frontend Mentor challenge · Level: **Intermediate** · Tech: **Svelte 5 (TypeScript) + Tailwind CSS v4** · Category: **Build step** · Backend: **Go + SQLite (REST, local)**
 
 ## 1. Overview
 "Shortly" is a landing page for a link-shortening service. Its working part is the purple **shorten box**: the user pastes a long URL, clicks "Shorten It!", and the page calls a URL-shortening API. The result appears as a row under the box: the original URL, the short URL (in cyan) and a "Copy" button. One click copies the short link to the clipboard, and the button turns dark purple and reads "Copied!". Every shortened link is saved in `localStorage`, so the list is still there after a reload. Submitting an empty box gives the input a red border and shows "Please add a link" under it. Around the box is the static marketing page: a header with a hamburger menu on mobile, a hero ("More than just shorter links") with an illustration, an "Advanced Statistics" section with three feature cards joined by a cyan line, a "Boost your links today" call to action, and a dark footer with three link columns and social icons.
 
 The brief names the **Clean URI API**, but it is dead: on 2026-12-14 `POST https://cleanuri.com/api/v1/shorten` answered with a 308 redirect to itself (an endless loop), and `https://cleanuri.com/` returned 404. This spec uses **is.gd** instead: it needs no key and allows browser calls (`Access-Control-Allow-Origin: *`), so no proxy is needed (section 9).
+
+The project also has **its own backend**, a link shortener in Go with a SQLite database, which adds custom names and click counts (section 17). It only runs locally: the live site keeps using is.gd.
 
 ## 2. Learning goals
 ### Development workflow
@@ -33,6 +35,17 @@ The brief names the **Clean URI API**, but it is dead: on 2026-12-14 `POST https
 - **Callback props:** child components report events through function props (`oncopy`, `onsubmit`), the Svelte 5 replacement for `createEventDispatcher`.
 - **Design tokens:** the palette and the font are defined once in Tailwind's `@theme`, which creates both the utility classes and the CSS custom properties.
 
+### Backend
+`page → fetch /api/url-shortening-api/links → Vite proxy → handler (HTTP) → service (rules) → repository (SQL) → SQLite file → JSON → list`
+
+`click a short link → GET /{code} → clicks + 1 in the database → 302 redirect → original page`
+
+- **Three layers:** handlers know HTTP, services know the rules, repositories know SQL. Each can be tested or replaced alone.
+- **Interface with two versions (strategy):** the page talks to one `LinkSource`; is.gd and the Go server are two versions of it.
+- **Repository interface owned by the service:** the rules say what storage they need, so unit tests pass a fake one with no database.
+- **Let the database enforce uniqueness:** try to insert and handle the conflict, instead of checking first and inserting later.
+- **To practise:** a first Go program, REST status codes, SQL migrations, redirects, and repeating validation on the server.
+
 ### Things to practise
 - Svelte 5 runes: `$state`, `$derived`, `$effect`, `$props`, and runes in a `.svelte.ts` module.
 - Calling a third-party API from the browser: CORS, loading and error states, timeouts (`AbortSignal.timeout`), and APIs that report errors with HTTP 200.
@@ -53,9 +66,9 @@ The brief names the **Clean URI API**, but it is dead: on 2026-12-14 `POST https
 ## 4. Tech stack & project setup
 - **Tech:** Svelte **5.61+** (Vite `svelte-ts` template, plain Svelte with `mount()`, **not SvelteKit**), TypeScript (template version, `strict` via `@tsconfig/svelte`), Vite 8, `svelte-check` 4. Tailwind CSS **v4** through `@tailwindcss/vite`. No router, no state library, no UI or icon library, no HTTP library (`fetch` is enough).
 - **Decisions:**
-  - **Framework variant:** plain Svelte + Vite, not SvelteKit. It is one page with no routing and no server, so SvelteKit would only add an adapter and a router to configure.
+  - **Framework variant:** plain Svelte + Vite, not SvelteKit. It is one page with no routing, and its optional server is a separate Go program (section 17), so SvelteKit would only add an adapter and a router to configure.
   - **Language:** TypeScript (`svelte-ts` template).
-  - **API: is.gd instead of Clean URI.** Clean URI is down (section 1). is.gd: `GET https://is.gd/create.php?format=json&url=<encoded>`, no key, CORS `*`. Because the browser can call it directly, there is **no proxy, no Netlify function and no `_redirects` file**. The same code works in `npm run dev`, `npm run preview` and on Netlify.
+  - **API: is.gd instead of Clean URI.** Clean URI is down (section 1). is.gd: `GET https://is.gd/create.php?format=json&url=<encoded>`, no key, CORS `*`. Because the browser can call it directly, there is **no proxy, no Netlify function and no `_redirects` file**. The same code works in `npm run dev:demo`, `npm run preview` and on Netlify. (From T3, `npm run dev` uses the Go server instead, through Vite's proxy: section 17.)
   - **Styling: Tailwind CSS v4 only.** Utility classes in the `.svelte` markup handle layout, spacing, type and colors. `src/app.css` holds `@import "tailwindcss";`, the `@theme` tokens (section 6), a few `@utility` rules (page container, the two SVG backgrounds) and a short `@layer base` (body font and color). Svelte `<style>` blocks are not used: everything is a class, and media queries are the `md:` / `lg:` variants.
   - **State:** one `LinkHistory` instance in `src/lib/links.svelte.ts` (shared, persisted). Form state (`value`, `error`, `pending`) is local to `ShortenForm.svelte`, and the "copied" state (`copiedId`) is local to `LinkList.svelte`. The mobile menu's `open` flag is local to `Header.svelte`.
   - **Fonts:** Poppins 500/700 from Google Fonts (`<link>` in `index.html`, with `preconnect`). The starter ships no font files.
@@ -173,7 +186,7 @@ Node.js 24 LTS assumed (any version the current Vite supports). In the order the
 | 6 | `npx playwright install chromium` | `docs/intermediate/url-shortening-api/` | Downloads the Chromium browser Playwright drives. Once per machine, stored outside the repo. |
 | 7 | Edit `vite.config.ts`, `tsconfig.node.json`, `package.json`, `index.html`, write `playwright.config.ts` | `docs/intermediate/url-shortening-api/` | Applies the config from section 4 (relative base, Tailwind plugin, test include, preview port, scripts, fonts). Not a command, but it must happen before the first build. Also add the root `.gitignore` rules. |
 | 8 | Copy the starter assets | `docs/intermediate/url-shortening-api/` | Copies the favicon to `public/` and the 8 image SVGs to `src/assets/images/` (section 10). `/feature load` asks for the starter path. |
-| 9 | `npm run dev` | `docs/intermediate/url-shortening-api/` | Vite dev server with hot reload at `http://localhost:5173`. Svelte components and Tailwind classes update on save. Calls the real is.gd API. |
+| 9 | `npm run dev` | `docs/intermediate/url-shortening-api/` | Vite dev server with hot reload at `http://localhost:5173`. Svelte components and Tailwind classes update on save. Calls the real is.gd API; from T3 it calls the local Go server, and `npm run dev:demo` keeps is.gd (section 17). |
 | 10 | `npm run lint` / `npm run check` | `docs/intermediate/url-shortening-api/` | Oxlint reports likely bugs (unused variables, unreachable code) / `svelte-check` checks the types of `.ts` files **and** `.svelte` markup, and `tsc` checks the config and test files, without emitting files. |
 | 11 | `npm test` / `npm run test:run` | `docs/intermediate/url-shortening-api/` | Vitest runs the unit tests in `src/**/*.test.ts`: watch mode while coding / a single run. |
 | 12 | `npm run test:e2e` | `docs/intermediate/url-shortening-api/` | Playwright builds, starts `vite preview` on port 4278 and runs `tests/e2e/` in Chromium against the production build, with is.gd mocked. |
@@ -376,6 +389,8 @@ export type ShortenResult = { ok: true; shortUrl: string } | { ok: false; messag
 - `ERROR_MESSAGES` (in `src/lib/messages.ts`) holds every user-facing string (validation and API), so the logic, the components and the tests share them. It lives in its own module so `shorten.ts` doesn't import from `validate-url.ts`.
 
 ### API (`src/lib/shorten.ts`): is.gd
+Used by the live site and `npm run dev:demo`. The Go server's API is in section 17.
+
 - **Endpoint:** `GET https://is.gd/create.php?format=json&url=<encodeURIComponent(url)>`. No key, no body, no custom headers (a "simple" request, so the browser sends no CORS preflight). Response header `Access-Control-Allow-Origin: *`.
 - **Response (checked 2026-12-14):**
   - Success: `{ "shorturl": "https://is.gd/Ul4foH" }`
@@ -467,20 +482,29 @@ All tests mock is.gd with `page.route('https://is.gd/create.php**', …)` so the
 - **Zoom / reflow:** works at 320px wide and at 200% zoom without horizontal scroll (`overflow-x-clip` on the wrapper only hides the decorative illustration overflow).
 
 ## 13. Showcase entry
-Entry to insert at the **start** of the `projects` array for level `intermediate` in `docs/assets/rawProjectsData.json`, so the newest challenge shows first in its tab:
+The card exists since T1; T3 updates it to this entry (Go, SQLite, goose and `Fullstack` are new). Entry to insert at the **start** of the `projects` array for level `intermediate` in `docs/assets/rawProjectsData.json`, so the newest challenge shows first in its tab:
 ```json
 {
   "url": "./intermediate/url-shortening-api/dist/",
   "img": "https://res.cloudinary.com/dz209s6jk/image/upload/f_auto,q_auto,w_700/Challenges/erg4fyzl3bu0r4kwcvvq.jpg",
   "name": "URL Shortening API",
-  "title": "SVELTE - TS - TAILWIND",
-  "subtitle": ""
+  "explanation": "./explanations/IN_url-shortening-api.md",
+  "title": "Svelte - TS - Tailwind - Go - API",
+  "tools": ["npm", "Vite", "Vitest", "Playwright", "Oxlint", "SQLite", "goose"],
+  "subtitle": "Fullstack"
 }
 ```
 And a matching row in the root `README.md` project table:
 ```markdown
-| URL Shortening API | Svelte · TypeScript · Tailwind | [Code](docs/intermediate/url-shortening-api/) · [Live](https://josechallenges.netlify.app/intermediate/url-shortening-api/dist/) |
+| URL Shortening API | Svelte · TypeScript · Tailwind · Go · SQLite | [Code](docs/intermediate/url-shortening-api/) · [Backend](backend/url-shortening-api/) · [Live](https://josechallenges.netlify.app/intermediate/url-shortening-api/dist/) |
 ```
+
+T3 also adds these descriptions to `docs/assets/techInfo.json`:
+- `Go`: "A programming language made at Google for servers and tools. It is small, fast, and compiles a whole program into one file that is easy to run anywhere."
+- `SQLite`: "A database kept in a single file, with no server to install. Apps use it to store and query data with SQL in a simple, reliable way."
+- `goose`: "A tool that applies database changes in order, from numbered files. It keeps every copy of a database with the same structure."
+
+As a fullstack project, its explanation needs a Flow Diagram: run `/feature explain` after T3.
 
 ## 14. Acceptance criteria
 - [ ] Matches the mobile design at 375px and the desktop design at 1440px
@@ -495,7 +519,7 @@ And a matching row in the root `README.md` project table:
 - [ ] Showcase JSON (card first in the Intermediate tab) and README updated
 
 ## 15. Assumptions
-1. **API:** is.gd replaces the dead Clean URI API (decision in section 4). Its short links look like `https://is.gd/xxxxxx` instead of the design's `https://rel.ink/…`.
+1. **API:** is.gd replaces the dead Clean URI API (decision in section 4). Its short links look like `https://is.gd/xxxxxx` instead of the design's `https://rel.ink/…`. With the local backend they look like `http://localhost:8101/xxxxxx` (section 17).
 2. **Invalid (non-empty) input:** the brief only asks for the empty-field error. A non-URL also shows an error ("Please enter a valid link"), in the same place and style. Input without a scheme gets `https://` added.
 3. **Stored URL format:** the original URL is stored and shown normalized by `URL` (e.g. a trailing `/` on bare domains: `https://www.frontendmentor.io/`).
 4. **History order and size:** newest first, at most 10 links, and a repeated URL moves to the top instead of duplicating. There is no "clear" or "delete" button (none in the design).
@@ -508,7 +532,7 @@ And a matching row in the root `README.md` project table:
 11. **Contrast:** design colors kept even where they fail AA (section 12).
 
 ## 16. Implementation plan
-Tickets: 1 · single ticket (one page; the API layer is small and only useful together with its form). Progress is tracked in `.claude/context/current-feature.md`, not here.
+Tickets: 3 · T1 is the whole page (the API layer is small and only useful together with its form). T2 and T3 add the backend (section 17): the server works on its own first, then the page uses it. Progress is tracked in `.claude/context/current-feature.md`, not here.
 
 ### T1 · Shortly landing page with URL shortening
 - **Done when:** every user story in section 3 works and every acceptance criterion in section 14 is checked.
@@ -525,3 +549,372 @@ Tickets: 1 · single ticket (one page; the API layer is small and only useful to
 | T1.6 | `url shortening: advanced statistics cards, boost banner and footer` | `Statistics.svelte`, `FeatureCard.svelte`, `BoostCta.svelte`, `Footer.svelte`, `icons/*.svelte`, `@utility bg-boost` | the cards stack with a vertical cyan line on mobile and stagger with a horizontal line at `lg`; footer centered on mobile and in columns at `lg`; social icons and links turn cyan on hover |
 | T1.7 | `url shortening: responsive and accessibility polish plus playwright tests` | components touched for fixes, `tests/e2e/shortly.spec.ts` | compare with all 5 design images at 375 / 768 / 1024 / 1440px; no horizontal scroll at 320px; keyboard-only run through header, form and Copy; `npm run test:e2e` passes all 3 tests |
 | T1.8 | `url shortening: build, showcase card and readme row` | `dist/`, `docs/assets/rawProjectsData.json`, `README.md` | `npm run build` clean; `npx serve docs` → the card is first in the Intermediate tab and opens `/intermediate/url-shortening-api/dist/` with all images, a working shorten request and a working Copy |
+
+### T2 · Go server and database
+- **Done when:** the API of section 17 creates, lists, redirects and counts links, checked with requests from the terminal; its unit and API tests pass. The page and the live site don't change.
+- **Depends on:** T1, and Go installed (section 17, B1-B2)
+- **Branch:** `feature/url-shortening-api-t2-go-server`
+
+| Step | Commit message | Main files | Check |
+| --- | --- | --- | --- |
+| T2.1 | `url shortening (T2): go module, settings and health endpoint` | `go.mod`, `cmd/server/main.go`, `config.go`, `api.go`, `.env.example`, root `.gitignore` | `go run ./cmd/server` starts; `Invoke-RestMethod http://localhost:8101/api/url-shortening-api/health` shows `ok`; Ctrl+C stops it cleanly; the `git check-ignore` checks of section 17 match |
+| T2.2 | `url shortening (T2): link rules and code generation with unit tests` | `link.go`, `validate.go`, `service.go`, `service_test.go` | `go test ./...` passes the 6 unit tests |
+| T2.3 | `url shortening (T2): sqlite storage with migrations and example links` | `sqlite.go`, `00001_create_links.sql`, `cmd/seed/main.go`, `seed/*`, `go.sum` | the seed run twice reports 4 links added, then 0; `--reset` leaves exactly 4 |
+| T2.4 | `url shortening (T2): create, list and redirect endpoints with api tests` | `api.go`, `problem.go`, `api_test.go` | `go test ./...` passes the 5 API tests; `http://localhost:8101/mentor` opens Frontend Mentor and the list shows one more click; `gofmt -l .` prints nothing and `go vet ./...` is clean |
+
+### T3 · Connect the page to the server
+- **Done when:** every acceptance criterion of section 17 is checked, and the live build still works with is.gd.
+- **Depends on:** T2
+- **Branch:** `feature/url-shortening-api-t3-connect-page`
+
+| Step | Commit message | Main files | Check |
+| --- | --- | --- | --- |
+| T3.1 | `url shortening (T3): one link source with demo and api versions` | `.env.*`, `vite.config.ts`, `package.json`, `types.ts`, `link-source.ts`, `demo-links.svelte.ts`, `api-links.svelte.ts`, `messages.ts`, `App.svelte`, `ShortenForm.svelte` | `npm run dev` lists the 4 example links and creates one in the database; `npm run dev:demo` still uses is.gd; `npm run test:run` and `npm run test:e2e` pass unchanged |
+| T3.2 | `url shortening (T3): custom name field and click count` | `custom-code.ts`, `ShortenForm.svelte`, `LinkItem.svelte` | a custom name works; a taken one shows its message and keeps the text; the count goes up after opening a link and coming back; no overlap at 320, 768 and 1440px |
+| T3.3 | `url shortening (T3): list loading and error states, demo notice` | `ListStatus.svelte`, `DemoNotice.svelte`, `App.svelte` | stopping the server shows the error, and "Try again" works after starting it; the notice shows only in demo mode |
+| T3.4 | `url shortening (T3): browser test with the real backend` | `playwright.api.config.ts`, `tests/e2e-api/shortly-api.spec.ts`, `tsconfig.node.json` | `npm run test:e2e:api` passes; `data/shortly.db` is unchanged by it |
+| T3.5 | `url shortening (T3): backend readme, build, showcase card and readme row` | backend `README.md`, `dist/`, `rawProjectsData.json`, `techInfo.json`, root `README.md` | following the README from the start works; `dist/` has no API address; from `npx serve docs` the page creates a real is.gd link and shows the notice; the card shows Go and Fullstack |
+
+## 17. Backend
+
+Added by `/fullstack` on 2026-12-25. Code: `backend/url-shortening-api/` · Port: 8101
+
+The project gets its own link shortener, written in Go, that replaces is.gd **when you run it on your machine**. The live site keeps using is.gd. Sections 1-15 describe the page as built in T1; where they differ from this section, this section wins from T3 on.
+
+### Decisions
+| Choice | Picked | Why |
+| --- | --- | --- |
+| Backend tech (user) | Go 1.27 | Small language, one command to run, and its standard library already includes a web server. |
+| Architecture (user) | REST | There is one resource, `links`, and simple create and list actions. |
+| Auth (user) | None | Only you use it, on your own machine. |
+| Runs (user) | Local | No hosting account and no free tier spent. |
+| Live site (user) | Keeps is.gd, no sample data | Visitors can still create links that work. A server on your machine can't serve them, and simulated links wouldn't open. |
+| Extras (user) | Click count and custom name | Both need a server that owns the links. They appear only with the backend. No delete button. |
+| Database | SQLite, file `data/shortly.db` | A database in one file, with nothing to install or start. One write at a time is plenty here. |
+| HTTP | Standard library `net/http` | Its router understands methods and parameters (`GET /{code}`), so no framework is needed. |
+| SQLite driver | `modernc.org/sqlite` (v1.64.0 when written) | Lets Go's `database/sql` talk to SQLite. Pure Go, so Windows needs no C compiler. |
+| Migrations | `github.com/pressly/goose/v3` (v3.30.2 when written), as a library | A migration is a numbered SQL file that changes the database's structure. goose remembers which ones already ran. The server applies pending ones when it starts, so there is no extra command. |
+| Lint and tests | `gofmt`, `go vet`, `go test` | All come with Go. |
+
+### What the backend owns
+- **Moves to the server (API mode):** creating the short code, checking that a custom name is free, storing links, redirecting, and counting clicks.
+- **Stays in the browser:** the instant form checks, the "Copied!" state and the mobile menu.
+- **Demo mode is unchanged:** is.gd creates the link and `localStorage["shortly:links"]` keeps the list. API mode neither reads nor writes that key. Nothing is imported: is.gd links belong to is.gd, and visitors keep their lists.
+
+### File structure
+```
+backend/url-shortening-api/
+├── go.mod / go.sum             # dependencies and their checksums (both committed)
+├── README.md                   # run instructions (below)
+├── .env.example                # the settings and their defaults, for reference
+├── cmd/
+│   ├── server/main.go          # reads settings, opens the database, starts and stops the server
+│   └── seed/main.go            # loads the example links; --reset empties the table first
+├── internal/                   # Go doesn't let code outside this module import it
+│   ├── config/config.go        # settings from environment variables, with defaults
+│   ├── links/
+│   │   ├── link.go             # Link type and errors: ErrCodeTaken, ErrNotFound, ValidationError
+│   │   ├── validate.go         # PURE: NormalizeURL(), NormalizeCode()
+│   │   ├── service.go          # rules: Create, List, Visit; defines the Repository interface
+│   │   └── service_test.go     # unit tests
+│   ├── store/
+│   │   ├── sqlite.go           # opens the database, runs migrations; the only package with SQL
+│   │   └── migrations/00001_create_links.sql
+│   └── api/
+│       ├── api.go              # routes, handlers, middleware
+│       ├── problem.go          # error responses
+│       └── api_test.go         # API tests
+├── seed/
+│   ├── seed.go                 # embeds links.json in the program
+│   └── links.json              # example links
+└── data/                       # shortly.db (created on first run, git-ignored)
+```
+
+Frontend files, in `docs/intermediate/url-shortening-api/`:
+
+| File | Change |
+| --- | --- |
+| `.env.development` | New: `VITE_API_MODE=api` |
+| `.env.production`, `.env.demo` | New: `VITE_API_MODE=demo` |
+| `vite.config.ts` | `server.proxy` sends `/api/url-shortening-api` to the Go server |
+| `package.json` | Scripts `dev:demo` and `test:e2e:api` |
+| `src/lib/types.ts` | `ShortLink` gets `clicks?: number`; new `CreateInput`, `CreateResult` and `LinkSource` |
+| `src/lib/custom-code.ts` | New, pure: `validateCustomCode()` |
+| `src/lib/api-links.svelte.ts` | New: `ApiLinks`, talks to the Go server |
+| `src/lib/demo-links.svelte.ts` | New: `DemoLinks`, wraps today's `shortenUrl()` and `LinkHistory` |
+| `src/lib/link-source.ts` | New: picks one of the two; the only file that reads the mode |
+| `src/lib/messages.ts` | New messages |
+| `src/components/ShortenForm.svelte` | Custom name field; calls `source.create()` |
+| `src/components/LinkItem.svelte` | Click count, when the link has one |
+| `src/components/ListStatus.svelte` | New: loading and error states of the list |
+| `src/components/DemoNotice.svelte` | New: the notice on the live site |
+| `src/App.svelte` | Connects the source to the form, list and notice |
+| `playwright.api.config.ts`, `tests/e2e-api/shortly-api.spec.ts` | New: browser test with the real backend |
+| `tsconfig.node.json` | Includes `playwright.api.config.ts` |
+
+### Backend commands
+All work in PowerShell. "Backend" is `backend/url-shortening-api/` and "frontend" is `docs/intermediate/url-shortening-api/`.
+
+| # | Command | Run from | What it does |
+| --- | --- | --- | --- |
+| B1 | `go version` | anywhere | Checks that Go is installed. 1.27 or newer is assumed. |
+| B2 | `winget install GoLang.Go` | anywhere | Installs Go. Once per machine, only if B1 fails. Then open a **new** terminal so it finds `go`. |
+| B3 | `go mod init github.com/joseriosdev/frontend-mentor-challenges/backend/url-shortening-api` | backend | Creates `go.mod`, Go's version of `package.json`. Only when creating the project. |
+| B4 | `go get modernc.org/sqlite github.com/pressly/goose/v3` | backend | Adds the two dependencies. Only when creating the project. After a clone, `go run` downloads them by itself. |
+| B5 | `go mod tidy` | backend | Makes `go.mod` and `go.sum` match what the code really imports. |
+| B6 | `go run ./cmd/seed` | backend | Creates the database if needed and adds the example links. Running it again adds nothing. |
+| B7 | `go run ./cmd/server` | backend, **own terminal** | Applies pending migrations and starts the API at `http://localhost:8101`. Ctrl+C stops it. Go has no hot reload: restart after a change. |
+| B8 | `npm run dev` | frontend, **own terminal** | Starts the page at `http://localhost:5173` in **API mode**. Needs B7 running. |
+| B9 | `npm run dev:demo` | frontend, own terminal | Starts the page in **demo mode** (is.gd), as on the live site. Doesn't need B7. |
+| B10 | `gofmt -l .` / `go vet ./...` | backend | Lists badly formatted files (nothing printed = all good; `gofmt -w .` fixes them) / reports likely bugs. |
+| B11 | `go test ./...` | backend | Runs the unit and API tests. Doesn't need the server and never touches `data/shortly.db`. |
+| B12 | `npm run test:e2e:api` | frontend | Runs the browser test with the real backend. Starts both servers itself, on other ports and with another database. |
+| B13 | `go build -o bin/server.exe ./cmd/server` | backend | Compiles the server into one `.exe`. Optional: it proves that it builds; `go run` is enough to use it. |
+| B14 | `go run ./cmd/seed --reset` | backend | **Deletes every link** and loads the examples again. |
+
+### Environment variables
+Every setting has a default, so nothing needs to be configured. The server reads real environment variables and does **not** load `.env` files; `.env.example` only lists what exists. To change one in PowerShell: `$env:PORT = "8105"; go run ./cmd/server`.
+
+| Name | Example (default) | What it is for | Secret |
+| --- | --- | --- | --- |
+| `PORT` | `8101` | Port of the server. It always listens on `127.0.0.1`, so other devices can't reach it. | No |
+| `PUBLIC_BASE_URL` | `http://localhost:8101` | Start of every short link. Follows `PORT` when not set. | No |
+| `DATABASE_PATH` | `data/shortly.db` | The SQLite file. | No |
+| `API_TARGET` (frontend, `vite.config.ts`) | `http://127.0.0.1:8101` | Where Vite's proxy sends API calls. An IP, because on Windows `localhost` can mean an IPv6 address the server doesn't listen on. | No |
+| `VITE_API_MODE` (frontend) | `api` or `demo` | Which version of the data layer is used. Vite puts it in the build, so it must never hold a secret. | No |
+
+### Data model
+`00001_create_links.sql`:
+
+```sql
+-- +goose Up
+CREATE TABLE links (
+  id           INTEGER PRIMARY KEY,
+  code         TEXT    NOT NULL UNIQUE CHECK (length(code) BETWEEN 3 AND 30),
+  original_url TEXT    NOT NULL CHECK (length(original_url) BETWEEN 1 AND 2048),
+  is_custom    INTEGER NOT NULL DEFAULT 0 CHECK (is_custom IN (0, 1)),
+  clicks       INTEGER NOT NULL DEFAULT 0 CHECK (clicks >= 0),
+  shortened_at INTEGER NOT NULL
+) STRICT;
+
+CREATE INDEX links_by_date ON links (shortened_at DESC, id DESC);
+CREATE UNIQUE INDEX links_one_generated_per_url ON links (original_url) WHERE is_custom = 0;
+
+-- +goose Down
+DROP TABLE links;
+```
+
+- `STRICT` makes SQLite enforce the column types; by default it accepts text in a number column.
+- `code` is the end of the short link. `UNIQUE` lets the **database** decide who gets a name, so two requests at the same moment can't both take it.
+- `shortened_at` is the last time the URL was shortened, in UTC Unix milliseconds. It orders the list.
+- `links_one_generated_per_url` is a partial index: it only covers generated codes. A URL has at most one generated code and any number of custom names.
+- **Connection:** `_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)`, and `db.SetMaxOpenConns(1)`. One connection is enough here and avoids "database is locked" errors.
+- **Example links** (`seed/links.json`: `code`, `originalUrl`, `clicks`), all saved as custom names:
+
+  | Code | URL | Clicks |
+  | --- | --- | --- |
+  | `mentor` | `https://www.frontendmentor.io/` | 42 |
+  | `go-docs` | `https://go.dev/doc/` | 17 |
+  | `sqlite` | `https://sqlite.org/` | 8 |
+  | `svelte` | `https://svelte.dev/` | 0 |
+
+  The seed uses `ON CONFLICT (code) DO NOTHING`, so a second run changes nothing. `--reset` deletes and inserts in one transaction. The live site doesn't show these links: it uses is.gd and starts with an empty list.
+
+### API contract
+API paths start with `/api/url-shortening-api`, written as `…` below. The short links themselves are the exception: they sit at the root (`http://localhost:8101/mentor`) because being short is their purpose.
+
+| Method and path | Request | Success | Errors |
+| --- | --- | --- | --- |
+| `GET …/health` | none | `200` `{ "status": "ok" }` | `503` the database doesn't answer |
+| `POST …/links` | `{ "url": "https://…", "customCode": "my-link" }` (`customCode` optional) | `201` and the new link; `200` and the existing link when the URL already has a generated code | `400` broken JSON or unknown field · `403` sent by another website · `409` name taken · `413` body too large · `415` not JSON · `422` invalid value |
+| `GET …/links?limit=10` | `limit` 1-50, default 10 | `200` `{ "links": [ … ] }`, newest first | `422` bad limit |
+| `GET /{code}` | none | `302` to the original URL, with `Cache-Control: no-store` | `404` small HTML page: "This short link doesn't exist" |
+
+Any path can also return `500`, with no internal details. The real error goes to the server's log.
+
+A link:
+```json
+{
+  "code": "mentor",
+  "originalUrl": "https://www.frontendmentor.io/",
+  "shortUrl": "http://localhost:8101/mentor",
+  "clicks": 42,
+  "shortenedAt": "2026-12-25T18:30:00.000Z"
+}
+```
+
+An error (`Content-Type: application/problem+json`, the RFC 9457 standard):
+```json
+{
+  "type": "about:blank",
+  "title": "Unprocessable Entity",
+  "status": 422,
+  "errors": [{ "field": "customCode", "code": "invalid", "message": "Use 3 to 30 lowercase letters, numbers or hyphens" }]
+}
+```
+`errors[].field` is `url`, `customCode` or `limit`. `errors[].code` is `empty`, `invalid`, `too_long`, `rejected` or `taken`. The page picks its text from `code`, never from `message`, as it already does with is.gd's codes. A `409` uses the same shape.
+
+**Why 302 and not 301:** 301 means "moved forever", so browsers remember it and skip the server next time. Those clicks would never be counted.
+
+### Server rules
+The server checks everything again, because anyone can call the API without the page.
+
+- **URL** (`NormalizeURL`): trim; not empty (`empty`); at most 2048 characters (`too_long`); must have an `http` or `https` scheme, a host with a dot and no empty parts, and no `user:password@` (`invalid`). Scheme and host are saved in lowercase. The server doesn't add a missing `https://`; the page does that before sending.
+- **Own links:** a URL on the `PUBLIC_BASE_URL` host and port, `localhost` or a loopback address (`127.0.0.1`) is refused (`rejected`), because it could redirect in a circle.
+- **Custom name** (`NormalizeCode`): trim and lowercase; 3 to 30 letters `a-z`, digits or hyphens, with no hyphen at the start or end; `api` is reserved (`invalid`). A missing or empty name means "generate one".
+- **Generated code:** the first 6 characters of `crypto/rand.Text()`, in lowercase: about a billion combinations, and not guessable in order. If the code exists, try again, at most 5 times, then answer `500`.
+- **Same URL again, no custom name:** no second code. One statement (`INSERT … ON CONFLICT … DO UPDATE … RETURNING`) updates `shortened_at`, so the link moves to the top, as in section 9.
+- **Taken custom name:** always `409`, even for the same URL. No retry.
+- **Click count:** `UPDATE links SET clicks = clicks + 1 WHERE code = ? RETURNING original_url`. One statement, so two clicks at once are both counted. `HEAD` requests redirect without counting. The code is lowercased first, so `/Mentor` works.
+
+**Rules that exist on both sides:** URL validity (`validateUrlInput` / `NormalizeURL`) and custom names (`validateCustomCode` / `NormalizeCode`). Backend unit tests 1-2 use the same examples as section 11's tests 1-3. Browser test 1 covers a custom name through both.
+
+### Demo mode and API mode
+"Demo" here means **is.gd**, not sample data.
+
+| | Demo | API |
+| --- | --- | --- |
+| Used by | `npm run build` (live site), `npm run dev:demo` | `npm run dev` |
+| Creates links with | is.gd | the Go server |
+| List comes from | `localStorage` | the database |
+| Custom name, click count | No | Yes |
+
+- **One interface, two versions:**
+  ```ts
+  export type CreateInput = { url: string; customCode?: string };
+  export type CreateResult = { ok: true } | { ok: false; message: string; field?: 'url' | 'customCode' };
+
+  export interface LinkSource {
+    readonly items: ShortLink[];                      // $state in both classes
+    readonly status: 'loading' | 'ready' | 'error';   // always 'ready' in demo mode
+    readonly customNames: { prefix: string } | null;  // null hides the field
+    readonly notice: { text: string; linkText: string; href: string } | null;
+    load(): Promise<void>;
+    create(input: CreateInput): Promise<CreateResult>;
+  }
+  ```
+  Components ask what the source can do (`customNames`, `notice`, `link.clicks`), never which mode is active.
+- **Choosing:** `link-source.ts` compares `import.meta.env.VITE_API_MODE` with `'api'`. The value is fixed when Vite starts or builds; it is never guessed from a failed request. Because `.env.production` sets it, the build can drop the `ApiLinks` code. After building, `dist/` must not contain `/api/url-shortening-api` or `8101`.
+- **No CORS:** in development the page calls its own address and Vite's proxy passes the request to Go, so the browser sees one origin.
+- **`ApiLinks`:** maps `code` → `id`, `originalUrl` → `original`, `shortUrl` → `short`, `shortenedAt` → `createdAt` (number), after checking the shape. 10-second timeout, as today. Never throws.
+- **Click counts update** when the user returns to the page: `ApiLinks` reloads on `visibilitychange`, without showing the loading state. Remove the listener when the app unmounts.
+- **Nothing is optimistic:** the server creates the code, so the page can't show a link before the answer.
+
+**Custom name field** (API mode): second row inside the purple box, full width. Visible label "Custom name (optional)" in white, the prefix `localhost:8101/` before the input, same input style as the URL. Its error goes under it, linked with `aria-describedby`. With this field shown, the URL's error stays in the normal flow at every size: today it is `absolute` from `md` up and would cover the second row.
+
+**Click count** (API mode): "1 click" / "12 clicks" next to the short link, 0.875rem, gray-900.
+
+**Notice** (demo mode): one centered line under the list, 0.875rem, gray-900 with an underlined link: "This demo creates links with is.gd. **Run its own Go backend**" → `https://github.com/joseriosdev/frontend-mentor-challenges/tree/main/backend/url-shortening-api#readme` (new tab).
+
+| State (API mode) | What the user sees |
+| --- | --- |
+| Loading the list | "Loading your links…" |
+| No links | Nothing, as today |
+| The list can't load | "Couldn't load your links. Check that the server is running." and a "Try again" button. Links already shown stay. |
+| Creating | The button reads "Shortening…", as today |
+| Creating fails | A message under the form; both fields keep their text |
+
+New messages: custom name `invalid` → "Use 3 to 30 lowercase letters, numbers or hyphens"; `taken` → "That name is already taken. Try another one."; URL `too_long` → "That link is too long"; server not running → "Couldn't reach the server. Check that it's running and try again." When Go is off, Vite's proxy answers `500` without JSON, so any answer that isn't the expected JSON counts as "not running". API mode never falls back to is.gd.
+
+### Auth
+N/A. Everyone who can reach the server shares one list, and only your machine can reach it. Accounts would be needed before putting it online.
+
+### Security
+- Listens on `127.0.0.1` only.
+- **Other websites can still try to call a local server from your browser.** `http.CrossOriginProtection` (standard library) refuses changes sent by another origin (`403`), and requests whose `Host` isn't `localhost` or `127.0.0.1` are refused too. There are no CORS headers.
+- SQL always uses `?` parameters, never joined text.
+- Bodies up to 8 KB, `Content-Type: application/json` required, unknown fields refused. `ReadHeaderTimeout` is set.
+- Only `http` and `https` links are stored, so a short link can't run `javascript:`.
+- The 404 page never prints the requested code, and errors never include SQL or file paths.
+- **Not ready to go online:** a public shortener also needs rate limits and protection against phishing links.
+
+### Backend tests
+**Unit tests** (`internal/links/service_test.go`, no database):
+
+| # | Function | Case | Expected |
+| --- | --- | --- | --- |
+| 1 | `NormalizeURL` | `HTTPS://WWW.FrontendMentor.io/Path` | `https://www.frontendmentor.io/Path` |
+| 2 | `NormalizeURL` | empty, spaces, `not a link`, `ftp://files.example.com`, `https://hello`, `https://a:b@example.com` | `empty` for the first two, `invalid` for the rest |
+| 3 | `NormalizeURL` | `http://localhost:8101/mentor`, `http://127.0.0.1:8101/x` | `rejected` |
+| 4 | `NormalizeCode` | `My-Link`; `ab`, `-abc`, `a b c`, `api`, 31 characters | `my-link`; the rest `invalid` |
+| 5 | `Service.Create` | the generated code exists twice, then is free (fake repository) | success on the third try |
+| 6 | `Service.Create` | the custom name is taken (fake repository) | `ErrCodeTaken` after one try |
+
+**API tests** (`internal/api/api_test.go`, real requests with `httptest` and a new SQLite file in `t.TempDir()`):
+
+| # | Case | Expected |
+| --- | --- | --- |
+| 1 | Create a link, open it, list; then shorten the same URL again | `201`; `302` with the right `Location`; `clicks` is 1; then `200` with the same code |
+| 2 | Invalid URL and invalid custom name; broken JSON | `422` naming the field; `400` |
+| 3 | Same custom name twice | `409` with code `taken`; the first link is unchanged |
+| 4 | Unknown code; a `POST` with `Sec-Fetch-Site: cross-site` | `404`; `403` and nothing saved |
+| 5 | Close and reopen the database file | the link and its clicks are still there |
+
+**Browser test with the real backend** (1, `npm run test:e2e:api`): shorten a URL with a custom name → the row shows the short link and "0 clicks"; request the short link without following redirects → `302`; reload → the row is still there with "1 click"; use the same name again → the "taken" message, and both fields keep their text.
+
+`playwright.api.config.ts`: `testDir: 'tests/e2e-api'`, Chromium, `reuseExistingServer: false`, and two `webServer` entries: `go run ./cmd/seed --reset && go run ./cmd/server` (`cwd: '../../../backend/url-shortening-api'`, `PORT=8199`, `DATABASE_PATH=data/e2e.db`) and `npm run dev -- --port 4287 --strictPort` (`API_TARGET=http://127.0.0.1:8199`). Your own database is never touched.
+
+The 3 browser tests of section 11 don't change: they test the build, in demo mode, with is.gd mocked. The page's 7 unit tests don't change either.
+
+### Run instructions
+Content of `backend/url-shortening-api/README.md`:
+
+1. **What it is:** one paragraph, and that the live site uses is.gd instead.
+2. **You need:** Go 1.27+ (`winget install GoLang.Go`, then a new terminal) and Node.js 24+.
+3. **Terminal 1, the server:**
+   ```powershell
+   cd backend/url-shortening-api
+   go run ./cmd/seed
+   go run ./cmd/server
+   ```
+   The first run takes longer: Go downloads and compiles the dependencies.
+4. **Terminal 2, the page:**
+   ```powershell
+   cd docs/intermediate/url-shortening-api
+   npm install
+   npm run dev
+   ```
+5. **Check it:** open `http://localhost:5173` and see the 4 example links. Click one, come back, and its count goes up.
+6. **Commands, settings and API:** short tables from this section.
+7. **Common problems:**
+
+   | Problem | Solution |
+   | --- | --- |
+   | `go` is not recognized | Open a new terminal after installing Go |
+   | "Couldn't reach the server" on the page | Start terminal 1 |
+   | The port is already in use | Another copy is running: close it. Or set `PORT` in terminal 1 and `API_TARGET` in terminal 2 |
+   | The Windows firewall asks for permission | It isn't needed: the server only listens on your machine |
+   | Short links stopped opening | They only work while the server is running |
+   | You want a clean start | `go run ./cmd/seed --reset` (deletes every link) |
+
+### Deployment
+N/A: the backend is local. Only the page is deployed, in demo mode, as before.
+
+### Backend .gitignore rules
+Add to the root `.gitignore`:
+```gitignore
+# url-shortening-api backend (Go + SQLite): keep the example links, ignore data, settings and builds
+!backend/url-shortening-api/seed/links.json
+backend/url-shortening-api/data/
+backend/url-shortening-api/bin/
+backend/url-shortening-api/.env
+```
+Check with `git check-ignore -v --no-index <path>` from the repo root:
+- `backend/url-shortening-api/seed/links.json` → the `!` rule (committed)
+- `backend/url-shortening-api/data/shortly.db`, `…/bin/server.exe`, `…/.env` → ignored
+- `backend/url-shortening-api/.env.example`, `…/go.sum` → nothing printed (committed)
+- `docs/intermediate/url-shortening-api/.env.development`, `.env.production`, `.env.demo` → nothing printed (committed; they hold only the mode)
+
+### Backend acceptance criteria
+- [ ] The live build works as before with the backend off: it creates links with is.gd, and `dist/` contains neither `/api/url-shortening-api` nor `8101`
+- [ ] Following the README from a fresh clone starts the whole app
+- [ ] In API mode the page never calls is.gd and never touches `shortly:links`
+- [ ] A short link opens the original page, and its click count goes up when returning to the page
+- [ ] A custom name works; an invalid or taken one shows its message and keeps the form
+- [ ] Links and clicks survive restarting the server
+- [ ] Invalid data sent directly to the API is refused
+- [ ] With the server off, the page says so and offers "Try again"
+- [ ] Running the seed twice doesn't duplicate or change anything
+- [ ] No `.env`, database file or `.exe` is committed
+- [ ] The custom name field, click count and notice work with the keyboard and at 320px
+- [ ] `go vet`, `gofmt -l .`, `go test ./...`, `npm run test:run`, `npm run test:e2e` and `npm run test:e2e:api` pass
