@@ -27,6 +27,7 @@ docs/                     # Deploy root (Netlify / GitHub Pages)
 ├── intermediate/<project>/
 ├── advanced/<project>/
 └── guru/<project>/
+backend/<project>/        # Servers of fullstack projects (outside docs/, so never published)
 scss/                     # Sources for the showcase page only
 ├── main.scss             # imports _variables, _media
 ├── _variables.scss       # level colors, fonts
@@ -71,6 +72,13 @@ Use the `/create-spec` skill ([.claude/skills/create-spec/SKILL.md](skills/creat
 /create-spec <tech> <starter-folder> [extra notes]
 ```
 It writes `.claude/specs/<level>_<project_name>.md` (snake_case), with mandatory mobile-first media queries and a commands section (each command with what it does) for the chosen tech. When a spec exists for a challenge, follow it while building.
+
+### Add a backend to a spec
+Use the `/fullstack` skill ([.claude/skills/fullstack/SKILL.md](skills/fullstack/SKILL.md)):
+```
+/fullstack <spec-name> <backend tech> [architecture] [auth|no-auth] [local|hosted]
+```
+It edits the spec in place: a **Backend** section (17) plus backend tickets at the end of the plan. It asks for anything missing. Server code goes in `backend/<project>/`, SQLite is the default database, and the Netlify site always works on sample data without the backend. Never propose Supabase or Vercel for new backends.
 
 ### Add a new challenge
 1. Create `docs/<level>/<project-name>/` with an `index.html` and its CSS/JS.

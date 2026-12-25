@@ -39,6 +39,8 @@ Each challenge may use a different tech. The spec (from `/create-spec`) sets one
 | Static + SASS | static + `.scss` | `scss/` in the project folder | compiled `.css` in the same folder |
 | Build step | React, Vue, Svelte, SolidJS, Angular | `docs/<level>/<project-name>/` | build output in `docs/<level>/<project-name>/dist/` (committed; showcase links there) |
 
+**Backend tickets.** A spec extended by [`/fullstack`](../fullstack/SKILL.md) has a section 17 (Backend) and backend tickets at the end of its plan. Their code lives in `backend/<project-name>/`, never in `docs/`. The category above still describes the frontend. `## Project` then has a `Backend folder` line, and `## Commands` also holds section 17's commands.
+
 Whenever an action runs a command, first say in one line what the command does and why it is needed.
 
 ### Tickets and steps

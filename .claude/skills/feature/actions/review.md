@@ -14,6 +14,7 @@
    - 📱 Responsiveness (mobile-first, breakpoints from the spec)
    - 🧪 Tests (from the spec's Tests section): at most 7 unit tests, on pure logic and not on rendering; 1-3 browser tests, each walking one user story; tests check behaviour, not implementation details; no skipped (`.skip`) or focused (`.only`) tests left in
    - 📁 Repo conventions (relative paths, JSON showcase entry first in its level, README entry, no edits only in `main.min.css`, Oxlint not ESLint, test reports not tracked; build step: `node_modules/` not tracked, needed JSON files un-ignored, build output committed in `dist/`, no scaffolder `.gitignore` hiding it)
+   - 🗄️ Backend (when the spec has section 17): the rules of its Security part, input validated on the server, demo mode works with the backend off, demo and seed share one data file, no secrets, `.env` or database files tracked
    - 🚫 Scope creep (code beyond the ticket's goals, or work that belongs to a later ticket)
    - 🧾 Commits: one commit per step of the ticket, each with the plan's message and no co-author line (`git log --oneline main..HEAD`); every step ticked in `## Steps`
 5. For every ⚠️ issue, explain **why** it matters and what principle it touches (e.g. "this mixes DOM rendering with state updates, which breaks separation of concerns and makes the bug harder to find").

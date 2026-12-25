@@ -10,10 +10,11 @@
 3. If current-feature.md already has an active feature (Status is "In Progress"), warn the user and ask before overwriting it.
 
 4. Update current-feature.md:
-   - Pick the ticket: **T1**, or, when `## History` already logs tickets of this spec as done, the first one not done yet.
+   - Pick the ticket: **T1**, or, when `## History` already logs tickets of this spec as done, the first one not done yet. A project logged as completed without a ticket number has all its frontend tickets done: pick the first backend ticket (added later by `/fullstack`).
    - Update H1 heading to include the feature name, plus the ticket when there are several (e.g. `# Current Feature: Todo App` or `# Current Feature: Blog · T2 Comments`)
    - In `## Project`, write the spec path, `Ticket: T<n> of <total>` and the ticket's branch from the plan
    - Fill `## Project` with the deploy folder (`docs/<level>/<project-name>/`) or `main app`, the source folder, the tech and the category (from the spec header and its "Tech stack & project setup" section)
+   - For a spec with a **Backend** section (17), also write `Backend folder: backend/<project-name>/` in `## Project`, and for a backend ticket take goals, commands, tests and notes from section 17 too. Skip the starter folder question below when the assets are already in the project
    - Specs don't record the starter folder (it is a local folder the user deletes when done). For a challenge, ask the user for its path (it starts with the level prefix, e.g. `JR_`) and write it in `## Project`; `start` copies the assets from there. This path is local only: `complete` clears `## Project` before committing current-feature.md, and it must never be written into a spec or any other committed file
    - Write goals as bullet points under `## Goals`, taken from the ticket's **Done when** line and the spec's **User stories** and **Acceptance criteria** it covers. Keep them testable: "the form shows an error when the email is empty", not "nice validation". Add one goal for the unit tests and one for the browser tests from the spec's Tests section (e.g. "5 unit tests on `calcWpm` and `accuracy` pass"). For build-step projects add setup goals first (scaffold, config, `.gitignore` rules) and "production build works from its `docs/` sub-path" last.
    - Copy the ticket's steps under `## Steps` as a checklist: `- [ ] T1.1 <commit message> · check: <check>`

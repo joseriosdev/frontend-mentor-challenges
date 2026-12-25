@@ -22,6 +22,7 @@ Safe to run any number of times: every step either regenerates output or updates
    - Browser tests: `npx playwright test`. If Playwright says the browser is missing, run `npx playwright install chromium` once and retry.
    - If a test fails, stop: show which test failed and why, explain the likely cause, and don't touch the showcase. Don't change a test just to make it pass; if the test itself looks wrong, say so and let the user decide.
    - Projects made before tests were part of the spec skip what they don't have (no `lint` or `test` script, no `playwright.config`); say so in the report.
+   - **Backend** (only when `backend/<project-name>/` exists): also run its lint, tests and build from section 17's commands. The frontend's browser tests run without the backend; run `test:e2e:api` too when the database and server can be started, and say so in the report if it was skipped. Stop the server afterwards. For a `local` backend, check that the frontend build contains no API address.
    - Afterwards check that `test-results/` and `playwright-report/` are git-ignored (`git check-ignore -v --no-index`).
 
 4. **Register the project on the showcase.** The showcase page `docs/index.html` has no project markup of its own: `docs/assets/script.js` renders the cards from `docs/assets/rawProjectsData.json`. So:
