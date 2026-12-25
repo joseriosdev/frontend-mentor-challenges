@@ -10,6 +10,7 @@ Not Started
 <!-- Ticket: T<n> of <total> · Branch: feature/<project-name>[-t<n>-<slug>] -->
 <!-- Source folder: docs/<level>/<project-name>/ (or "main app" for the showcase page) -->
 <!-- Deploy folder: same as source for static projects, docs/<level>/<project-name>/dist/ for build-step projects -->
+<!-- Backend folder: backend/<project-name>/ (only when the spec has a Backend section) -->
 <!-- Starter: absolute path to the Frontend Mentor starter folder (local only, never commit it) -->
 <!-- Tech: <tech> · Category: Static | Static + SASS | Build step -->
 
